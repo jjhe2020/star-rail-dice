@@ -16,8 +16,10 @@ function install({price,add,scale,shape}){
     good.price=Math.round(good.referencePrice*price/100)+add;
     if(good.price<=good.referencePrice||good.price>500)throw Error("商品价格越界");
   }
+  delete S.relicBalance.stages;
+  delete S.relicBalance.repeatMain;
   Object.assign(S.relicBalance,shape,{scale});
-  if((shape.positive[1]+5*shape.bonus[1])*scale>=14)throw Error("满级遗器超过旧紫色的最低正向数值");
+  if(J.maxRelicPositive()>=14)throw Error("满级遗器超过旧紫色的最低正向数值");
 }
 function grants(mode,index){
   if(mode==="mix")return Object.fromEntries(arms.map(arm=>[arm,Object.fromEntries(arms.map(k=>[k,arm===k?600:200]))]));
@@ -58,7 +60,7 @@ function pairedSummaries(rows,mode){
   const rates=arms.map(k=>wins[k]/rows.length);
   return {wins,gap:Math.max(...rates)-Math.min(...rates),pairs};
 }
-async function run({offset,count,mode,price,scale,workers,add=0,shape=structuredClone(S.relicBalance)}){
+async function run({offset,count,mode,price,scale,workers,add=S.fragmentPriceAdd??0,shape=structuredClone(S.relicBalance)}){
   if(!Number.isSafeInteger(offset)||offset<0||offset%cells||!Number.isSafeInteger(count)||count<cells*2||count%cells||
      !["mix","dose"].includes(mode)||!Number.isSafeInteger(workers)||workers<1||workers>64)throw Error("采样数及起点须覆盖七图的完整双复本区组，至少两组");
   const signature=runner.simulationSignature(panel),runKey=createHash("sha256").update(fs.readFileSync(__filename)).digest("hex");

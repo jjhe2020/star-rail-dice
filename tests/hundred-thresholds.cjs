@@ -4,16 +4,21 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
 const {createHash,randomUUID}=require("node:crypto");
+const {parseArgs}=require("node:util");
 const {Worker,isMainThread,parentPort,workerData}=require("node:worker_threads");
 const {panel}=require("./fixtures/resource-panel.cjs");
 const {purchaseSeedAt,simulationSignature}=require("./resource-panel-run.cjs");
 const {grants}=require("./hundred-value.cjs");
 const spend=require("./fixtures/resource-spending.cjs");
 const J=globalThis.Station.Journey, arms=["base","jade","fragments","power"];
-const offset=224000,count=2240;
-const file=path.join(__dirname,"../dist/hundred/thresholds.json");
+const defaults={dir:path.join(__dirname,"../dist/hundred"),offset:224000,count:2240};
+const fileFor=dir=>path.join(dir,"thresholds.json");
+function checkRange(offset,count){
+  assert.ok(Number.isSafeInteger(offset)&&offset>=0&&offset%14===0,"起点须为 14 的非负整数倍");
+  assert.ok(Number.isSafeInteger(count)&&count>=28&&count%14===0,"采购样本至少包含两个完整七图双复本区组");
+}
 const hash=x=>createHash("sha256").update(x).digest("hex");
-function sourceKey(){
+function sourceKey({offset,count}=defaults){
   return hash(JSON.stringify([simulationSignature(panel),hash(fs.readFileSync(__filename)),
     hash(fs.readFileSync(require.resolve("./hundred-value.cjs"))),offset,count]));
 }
@@ -39,11 +44,11 @@ function sample(index){
     ...[jade,fragments,power].map(a=>+(a.roster===base.roster))];
 }
 function validate(d,dose){
-  assert.equal(d.schema,1);assert.equal(d.count,count);assert.equal(d.offset,offset);assert.equal(d.rows.length,count);
+  checkRange(d.offset,d.count);assert.equal(d.schema,1);assert.equal(d.rows.length,d.count);
   assert.equal(hash(JSON.stringify(d.rows)),d.rowsHash);
   if(dose){assert.equal(d.count,dose.count);assert.equal(d.offset,dose.offset);assert.equal(d.signature,dose.signature);}
   for(const [i,row] of d.rows.entries()){
-    const [base,jade,frags,power,same,...sameRoster]=row,budgets=grants("dose",offset+i);
+    const [base,jade,frags,power,same,...sameRoster]=row,budgets=grants("dose",d.offset+i);
     assert.equal(row.length,8);assert.ok(row.slice(4).every(k=>k===0||k===1));
     for(const [j,k] of arms.entries()){
       const m=row[j];assert.equal(m.length,5);assert.ok(m.every(x=>Number.isSafeInteger(x)&&x>=0));
@@ -55,17 +60,18 @@ function validate(d,dose){
     if(dose)for(const [j,eq] of sameRoster.entries())if(eq)assert.equal(dose.rows[i][3+j],dose.rows[i][2],"相同出战阵容必须同胜负");
   }
 }
-async function readOrRun(workers=4){
-  const key=sourceKey();
+async function readOrRun(workers=4,{dir=defaults.dir,offset=defaults.offset,count=defaults.count}={}){
+  checkRange(offset,count);
+  assert.ok(Number.isInteger(workers)&&workers>=1&&workers<=32);
+  const file=fileFor(dir),key=sourceKey({offset,count});
   if(fs.existsSync(file)){
     const data=JSON.parse(fs.readFileSync(file,"utf8"));
     if(data.key===key){validate(data);return data;}
   }
-  assert.ok(Number.isInteger(workers)&&workers>=1&&workers<=32);
   const pool=[],rows=new Array(count);
   try {
     await Promise.all(Array.from({length:workers},(_,rank)=>new Promise((resolve,reject)=>{
-      const worker=new Worker(__filename,{workerData:{rank,workers}});pool.push(worker);let done=false;
+      const worker=new Worker(__filename,{workerData:{rank,workers,offset,count}});pool.push(worker);let done=false;
       worker.on("error",reject);worker.on("message",batch=>{
         for(const [i,row] of batch)rows[i]=row;
         done=true;
@@ -73,7 +79,7 @@ async function readOrRun(workers=4){
       worker.on("exit",code=>code===0&&done?resolve():reject(Error("采购重放未完成")));
     })));
   }finally{await Promise.all(pool.map(w=>w.terminate()));}
-  assert.equal(sourceKey(),key,"采购规则在重放中发生变化");
+  assert.equal(sourceKey({offset,count}),key,"采购规则在重放中发生变化");
   const d={schema:1,signature:simulationSignature(panel),key,offset,count,
     columns:["base","jade","fragments","power","fragmentsSameGoodsAndCounts","jadeSameRoster","fragmentsSameRoster","powerSameRoster"],
     budgetColumns:["warps","newMembers","shopGoods","relicFarms","upgrades"],rowsHash:hash(JSON.stringify(rows)),rows};
@@ -103,13 +109,19 @@ function summarize(d,dose){
   }
   return {means,bucket};
 }
-module.exports={file,sourceKey,validate,readOrRun,summarize};
+async function main(){
+  const {values,positionals}=parseArgs({options:{dir:{type:"string"},offset:{type:"string"},count:{type:"string"},workers:{type:"string"}},allowPositionals:true});
+  assert.ok(positionals.length<=1 && !(positionals.length && values.workers),"只需指定一次线程数");
+  const dir=path.resolve(values.dir??defaults.dir),offset=Number(values.offset??defaults.offset),count=Number(values.count??defaults.count);
+  const d=await readOrRun(Number(values.workers??positionals[0]??4),{dir,offset,count});
+  const doseFile=path.join(dir,"dose-final.json");
+  console.log(JSON.stringify(summarize(d,fs.existsSync(doseFile)?JSON.parse(fs.readFileSync(doseFile,"utf8")):null)));
+}
+module.exports={file:fileFor(defaults.dir),fileFor,sourceKey,validate,readOrRun,summarize};
 if(!isMainThread && require.main===module){
-  const batch=[];for(let i=workerData.rank;i<count;i+=workerData.workers)batch.push([i,sample(offset+i)]);
+  const {rank,workers,offset,count}=workerData,batch=[];
+  for(let i=rank;i<count;i+=workers)batch.push([i,sample(offset+i)]);
   parentPort.postMessage(batch);
 }else if(require.main===module){
-  readOrRun(Number(process.argv[2]??4)).then(d=>{
-    const doseFile=path.join(path.dirname(file),"dose-final.json");
-    console.log(JSON.stringify(summarize(d,fs.existsSync(doseFile)?JSON.parse(fs.readFileSync(doseFile,"utf8")):null)));
-  }).catch(e=>{console.error(e);process.exitCode=1;});
+  main().catch(e=>{console.error(e);process.exitCode=1;});
 }

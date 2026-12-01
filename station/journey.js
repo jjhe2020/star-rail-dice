@@ -194,6 +194,18 @@
     const [min,max]=range;
     return Math.round((min+(max-min)*fraction)*relicBalance.scale*10000)/10000;
   }
+  const bonusRange=i=>relicBalance.stages===undefined?relicBalance.bonus:relicBalance.stages[i];
+  function maxRelicPositive(){
+    const {stages,scale,repeatMain=0,positive,negative}=relicBalance;
+    requireThat(Number.isFinite(scale)&&scale>0&&Number.isFinite(repeatMain)&&repeatMain>=0&&repeatMain<=100,'遗器强度或主属性重复概率无效。');
+    requireThat(stages===undefined||Array.isArray(stages)&&stages.length===5,'遗器需有五档强化词条区间。');
+    const extra=Array.from({length:5},(_,i)=>bonusRange(i));
+    for(const range of [positive,negative,...extra]){
+      requireThat(Array.isArray(range)&&range.length===2&&range.every(Number.isFinite)&&range[0]>0&&range[1]>=range[0]&&rollValue(range,0)>0,'遗器百分比区间无效。');
+    }
+    requireThat(rollValue(positive,0)>rollValue(negative,1),'初始正属性下限应大于负属性上限。');
+    return [positive,...extra].reduce((ticks,r)=>ticks+Math.round(rollValue(r,1)*10000),0)/10000;
+  }
   function positiveStat(stream,weights){
     if(!weights||!Object.keys(weights).length)return pick(stream,stats);
     const entries=Object.entries(weights);
@@ -213,6 +225,7 @@
       negative:{stat:pick(s,stats.filter(key=>key!==stat)),value:-rollValue(relicBalance.negative,randomIndex(s,5)/4)}};
   }
   function farmRelics(s){
+    requireThat(maxRelicPositive()<14,'满级遗器的正向属性总和须低于旧紫色遗器的 14%。');
     spend(s,'power',relicCost);
     const pair=[makeRelic(s,pick(s,slots)),makeRelic(s,pick(s,slots))];
     s.relics.push(...pair);
@@ -220,6 +233,50 @@
     return pair;
   }
   function nextRelicUpgrade(relic){return relicUpgrades[relic.level]||null}
+  function earnedTicks(relic){
+    return [relic.positive,...relic.bonusRolls].reduce((sum,r)=>sum+Math.round(r.value*10000),0);
+  }
+  function expectedBonus(relic,from,to){
+    const limit=relic.positive?139999-earnedTicks(relic)-(5-to):Infinity;
+    let max=0,sum=0;
+    for(let i=from;i<to;i++){
+      const range=bonusRange(i);
+      max+=Math.round(rollValue(range,1)*10000);
+      for(let roll=0;roll<=10;roll++)sum+=Math.round(rollValue(range,roll/10)*10000);
+    }
+    if(max<=limit)return sum/110000;
+    // Only a saved item rolled under a different balance can hit the aggregate cap.
+    // Once capped, every remaining line has exactly one tick of headroom reserved for it.
+    let counts=new Map([[0,1]]);
+    for(let i=from;i<to;i++){
+      const next=new Map(),range=bonusRange(i);
+      for(let roll=0;roll<=10;roll++){
+        const ticks=Math.round(rollValue(range,roll/10)*10000);
+        for(const [earned,count] of counts){
+          const value=Math.min(limit,earned+ticks);
+          next.set(value,(next.get(value)||0)+count);
+        }
+      }
+      counts=next;
+    }
+    let weighted=0;
+    for(const [ticks,count] of counts)weighted+=ticks*count;
+    return weighted/(11**(to-from))/10000;
+  }
+  function expectedRelicUpgrade(relic){
+    const next=nextRelicUpgrade(relic);
+    if(!next)return null;
+    let totalCost=0;
+    for(let level=relic.level;level<15;){
+      const step=relicUpgrades[level];
+      totalCost+=step.cost;
+      level=step.level;
+    }
+    const from=Math.floor(relic.level/3);
+    const immediate=expectedBonus(relic,from,Math.floor(next.level/3)),all=expectedBonus(relic,from,5);
+    return {next:{...next,mean:immediate,perCrystal:immediate/next.cost},
+      toMax:{level:15,cost:totalCost,mean:all,perCrystal:all/totalCost}};
+  }
   function upgradeRelic(s,id,expectedLevel){
     atRest(s);
     const relic=s.relics.find(r=>r.id===id);
@@ -228,9 +285,20 @@
     const next=nextRelicUpgrade(relic);
     requireThat(next,'遗器已达 15 级。');
     requireThat(s.crystals>=next.cost,'遗失晶块不足。');
+    requireThat(maxRelicPositive()<14,'满级遗器的正向属性总和须低于旧紫色遗器的 14%。');
+    requireThat(139999-earnedTicks(relic)>=5-relic.bonusRolls.length,'已有遗器词条超过强化上限。');
     for(let n=relic.bonusRolls.length+1;n<=Math.floor(next.level/3);n++){
-      const stream={rngState:pathSeed(s.seed,'relic/'+id+'/'+(n*3))};
-      relic.bonusRolls.push({stat:positiveStat(stream,relicBalance.weights),value:rollValue(relicBalance.bonus,randomIndex(stream,11)/10)});
+      const label='relic/'+id+'/'+(n*3),stream={rngState:pathSeed(s.seed,label)};
+      let stat=positiveStat(stream,relicBalance.weights);
+      if(relicBalance.repeatMain>0){
+        const repeat={rngState:pathSeed(s.seed,label+'/repeat')};
+        if(randomIndex(repeat,2**32)/2**32*100<relicBalance.repeatMain)stat=relic.positive.stat;
+      }
+      const value=rollValue(bonusRange(n-1),randomIndex(stream,11)/10);
+      // An older save can combine a strong earlier roll with a newly strengthened late stage.
+      // Preserve its earned stats and leave at least one tick for each later positive roll.
+      const headroom=(139999-earnedTicks(relic)-(5-n))/10000;
+      relic.bonusRolls.push({stat,value:Math.min(value,headroom)});
     }
     s.crystals-=next.cost;
     relic.level=next.level;
@@ -363,6 +431,6 @@
   }
   S.Journey={names,roles,cones,goods,slots,statNames,relicCost,warpCost,overflowRefund,currencies,
     offers,shareScale,rewardPreview,cardChallenge,get shareUnits(){return S.resourceValues},zones,modes,byCard,
-    initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,nextRelicUpgrade,upgradeRelic,salvageRelic,equipRelic,equipCone,
+    initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,maxRelicPositive,nextRelicUpgrade,expectedRelicUpgrade,upgradeRelic,salvageRelic,equipRelic,equipCone,
     accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy,migrateRelics};
 })();

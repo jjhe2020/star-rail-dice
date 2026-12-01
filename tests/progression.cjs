@@ -237,9 +237,7 @@ test('40 power pays for two level-one pieces and one crystal and each slot holds
 
 test('strengthening and salvage use actual crystals, stable stat rolls, and monotonic IDs',()=>{
   const s=newRun(); s.wallet.power=120;
-  const balance=globalThis.Station.relicBalance;
-  const rollMax=range=>Math.round(range[1]*balance.scale*10000)/10000;
-  assert.ok(rollMax(balance.positive)+5*rollMax(balance.bonus)<14,
+  assert.ok(J.maxRelicPositive()<14,
     'Even the strongest possible level-15 relic must have less total positive percentage than an original purple main roll.');
   const [r,spare]=J.farmRelics(s);
   J.equipRelic(s,r.id,'丹恒');
@@ -327,6 +325,67 @@ test('positive-stat weights preserve the random stream, negative magnitude, stat
     balance.weights={};const converted=reload(v1);
     balance.weights={attack:10000};assert.deepEqual(reload(v1),converted);
   }finally{balance.weights=original;}
+});
+
+test('staged upgrades expose public means, retain seeded rolls and can inherit the main stat',()=>{
+  const {createHash}=require('node:crypto');
+  const balance=globalThis.Station.relicBalance, saved={...balance};
+  function draw(seed){
+    const s=J.initial(seed,'stage-retention');s.wallet.power=40;s.crystals=5;
+    J.farmRelics(s);for(const r of s.relics)for(let step=0;step<3;step++)J.upgradeRelic(s,r.id);
+    return s;
+  }
+  try{
+    Object.assign(balance,{weights:{attack:3,mass:2},scale:1.05,positive:[1.2,2.6],negative:[.28,.4],bonus:[.9,1.6]});
+    delete balance.stages;delete balance.repeatMain;
+    const digest=createHash('sha256');
+    for(let seed=0;seed<256;seed++){
+      const s=draw(seed);
+      digest.update(JSON.stringify([s.relics,s.rngState,s.wallet.power,s.crystals]));
+    }
+    // Recorded on the implementation before stage tiers and main-stat inheritance existed.
+    assert.equal(digest.digest('hex'),'e67dfef24f8e3b9a307b0e67d26362b5fbe8e2898b061c5dea140f1cb8f24389');
+    const original=draw(4);
+    balance.stages=Array(5).fill(balance.bonus);balance.repeatMain=0;
+    assert.deepEqual(draw(4),original);
+    Object.assign(balance,{scale:1,stages:[[.25,.25],[.5,.5],[1,1],[2,2],[4,4]]});
+    assert.equal(J.maxRelicPositive(),10.35);
+    assert.deepEqual(J.expectedRelicUpgrade({level:1}),{next:{level:6,cost:1,mean:.75,perCrystal:.75},toMax:{level:15,cost:3,mean:7.75,perCrystal:7.75/3}});
+    assert.equal(J.expectedRelicUpgrade({level:6}).toMax.perCrystal,3.5);
+    assert.equal(J.expectedRelicUpgrade({level:11}).next.mean,6);
+    assert.equal(J.expectedRelicUpgrade({level:15}),null);
+    let eligible=0,repeated=0;
+    for(let seed=0;seed<120;seed++){
+      balance.repeatMain=0;const plain=draw(seed);
+      balance.repeatMain=42;const partial=draw(seed);
+      balance.repeatMain=100;const inherited=draw(seed);
+      assert.equal(plain.rngState,inherited.rngState);assert.deepEqual(plain.wallet,inherited.wallet);
+      for(let i=0;i<plain.relics.length;i++){
+        const r=plain.relics[i],p=partial.relics[i],h=inherited.relics[i];
+        assert.deepEqual(r.bonusRolls.map(x=>x.value),[.25,.5,1,2,4]);
+        assert.deepEqual(h.bonusRolls.map(x=>x.value),r.bonusRolls.map(x=>x.value));
+        for(let j=0;j<5;j++){
+          assert.equal(h.bonusRolls[j].stat,r.positive.stat);
+          const base=r.bonusRolls[j].stat,rolled=p.bonusRolls[j].stat;
+          assert.ok(rolled===base||rolled===r.positive.stat);
+          if(base!==r.positive.stat){eligible++;repeated+=Number(rolled===r.positive.stat);}
+        }
+      }
+    }
+    assert.ok(repeated/eligible>.34&&repeated/eligible<.50);
+    const old=newRun();old.wallet.power=40;
+    const [piece]=J.farmRelics(old);piece.positive.value=12;old.crystals=3;
+    assert.equal(J.expectedRelicUpgrade(piece).toMax.mean,1.9999);
+    for(let i=0;i<3;i++)J.upgradeRelic(old,piece.id);
+    assert.ok(piece.bonusRolls.every(x=>x.value>0));
+    assert.equal(piece.bonusRolls.reduce((ticks,x)=>ticks+Math.round(x.value*10000),120000),139999);
+    balance.stages[4]=[8,8];
+    const invalidBalance=newRun();invalidBalance.wallet.power=40;
+    const before=structuredClone(invalidBalance);assert.throws(()=>J.farmRelics(invalidBalance),/14%/);
+    assert.deepEqual(invalidBalance,before);
+  }finally{
+    delete balance.stages;delete balance.repeatMain;Object.assign(balance,saved);
+  }
 });
 
 function legacyFixture(phase) {

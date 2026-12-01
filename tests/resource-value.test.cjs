@@ -29,6 +29,30 @@ test("buyer equips physical relics and reaches a stable loadout without spending
   assert.ok(s.shop.offers.every(n=>J.goods[n].price>s.wallet.fragments));
   const settled=JSON.stringify(s);spend(s);assert.equal(JSON.stringify(s),settled);
 });
+test("staged buyer budgets the path to level 15 and uses the public main-stat repeat chance",()=>{
+  const S=globalThis.Station,J=S.Journey,b=S.relicBalance,original={...b};
+  try{
+    Object.assign(b,{scale:1,positive:[3,3.6],negative:[.5,.8],
+      stages:[[.4,.4],[.4,.4],[.2,.2],[2.2,2.2],[2.2,2.2]],repeatMain:100});
+    function run(crystals,secondLevel=6,secondStat="attack"){
+      const s=J.initial(38,"staged-buyer");s.crystals=crystals;
+      function item(i,level,stat){
+        return {id:"r"+(i+1),slot:J.slots[i],holder:s.members[0].name,level,
+          positive:{stat,value:3},negative:{stat:"mass",value:-.6},
+          bonusRolls:Array.from({length:Math.floor(level/3)},()=>({stat,value:.4}))};
+      }
+      s.relics=[item(0,1,"attack"),item(1,secondLevel,secondStat)];s.relicSerial=2;
+      spend.prepareRelics(s);
+      return s.relics.map(r=>r.level);
+    }
+    // Reaching 9 alone is a smaller gain than 3/6, but the funded path to 15 is stronger.
+    assert.deepEqual(run(1),[6,6]);
+    assert.deepEqual(run(2),[1,15]);
+    assert.deepEqual(run(1,1,"size"),[6,1]);
+  }finally{
+    delete b.stages;delete b.repeatMain;Object.assign(b,original);
+  }
+});
 test("neutral shop buyer values triggered damage and the shared cost of replacing basic faces",()=>{
   const J=globalThis.Station.Journey, offers=["叠影透镜","追猎","深空窥镜"];
   const prices=offers.map(n=>J.goods[n].price);

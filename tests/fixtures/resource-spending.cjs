@@ -69,8 +69,25 @@ function equipRelics(s) {
     }
   }while(changed);
 }
+// Estimate the value of a percentage point on this loadout using the public stat rules.
+// Main-stat repetition changes the expected mix, without revealing the next actual roll.
+function upgradePointValues(member, full, balance, statNames) {
+  const [item,...others]=member.relics, repeat=(balance.repeatMain||0)/100;
+  const marginal={};
+  let weighted=0,total=0;
+  for(const stat of Object.keys(statNames)){
+    const probe={...item,bonusRolls:[...item.bonusRolls,{stat,value:2}]};
+    marginal[stat]=(rating({...member,relics:[probe,...others]})-full)/2;
+    const weight=balance.weights?.[stat]??1;
+    weighted+=weight*marginal[stat];total+=weight;
+  }
+  for(const stat of Object.keys(marginal))marginal[stat]=repeat*marginal[stat]+(1-repeat)*weighted/total;
+  return marginal;
+}
 function prepareRelics(s) {
   const J=globalThis.Station.Journey;
+  const balance=globalThis.Station.relicBalance, staged=Array.isArray(balance.stages);
+  const expectations=new Map();
   const receipt={farms:0,salvaged:0,upgradeActions:0,crystalsSpent:0};
   while(s.wallet.power>=J.relicCost){J.farmRelics(s);receipt.farms++;}
   equipRelics(s);
@@ -81,10 +98,20 @@ function prepareRelics(s) {
     let best=null, bestEfficiency=0, bestQuality=-Infinity;
     for(const member of team){
       const full=rating(member);
+      let pointValues;
       for(const relic of member.relics){
         const next=J.nextRelicUpgrade(relic);
         if(!next || next.cost>s.crystals)continue;
-        const efficiency=(Math.floor(next.level/3)-relic.bonusRolls.length)/next.cost;
+        let efficiency;
+        if(staged){
+          pointValues??=upgradePointValues(member,full,balance,J.statNames);
+          if(!expectations.has(relic.level))expectations.set(relic.level,J.expectedRelicUpgrade(relic));
+          const {next:step,toMax}=expectations.get(relic.level);
+          const perCrystal=toMax.cost<=s.crystals?Math.max(step.perCrystal,toMax.perCrystal):step.perCrystal;
+          efficiency=perCrystal*pointValues[relic.positive.stat];
+        }else{
+          efficiency=(Math.floor(next.level/3)-relic.bonusRolls.length)/next.cost;
+        }
         const quality=full-rating({...member,relics:member.relics.filter(r=>r.id!==relic.id)});
         if(efficiency>bestEfficiency || efficiency===bestEfficiency && quality>bestQuality){
           best=relic;bestEfficiency=efficiency;bestQuality=quality;

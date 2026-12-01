@@ -69,10 +69,11 @@
     破阵:blessing(60,"使全队对精英、增援和首领敌棋的伤害 +12%。",{trait:{elite:12}})
   };
   // Catalogue quotes are calibrated together so the relative price of each item is preserved.
-  S.fragmentPricePercent=105;
+  S.fragmentPricePercent=100;
+  S.fragmentPriceAdd=35;
   for(const good of Object.values(goods)){
     good.referencePrice=good.price;
-    good.price=Math.round(good.referencePrice*S.fragmentPricePercent/100);
+    good.price=Math.round(good.referencePrice*S.fragmentPricePercent/100)+S.fragmentPriceAdd;
   }
   S.shopGoods=goods;
   if(typeof module!=="undefined")module.exports=goods;
