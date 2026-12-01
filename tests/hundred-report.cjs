@@ -16,7 +16,7 @@ const ranks=[1,6,11,15], blockSize=14;
 const docs=path.join(__dirname,"../完整游戏设计/体验");
 const archivePath=path.join(docs,"百点资源样本.json"), reportPath=path.join(docs,"百点资源实测.md");
 const repo=path.join(__dirname,".."), input=path.join(repo,"dist/hundred"), read=file=>JSON.parse(fs.readFileSync(file,"utf8"));
-const defaults={dir:"dist/hundred",doseOffset:224000,panelOffset:280000}, levelRolls=[3,6,9,12,15];
+const defaults={dir:"dist/hundred",doseOffset:224000,panelOffset:280000}, defaultDoseCount=2240, levelRolls=[3,6,9,12,15];
 const portable=file=>path.relative(repo,file).split(path.sep).join("/");
 // The compact comparison can be verified against the original archived bytes at 3d288ef.
 const firstRound={
@@ -24,6 +24,12 @@ const firstRound={
   price:105,add:0,maxPositive:13.85,
   dose:{offset:224000,count:2240,wins:{base:1199,jade:1359,fragments:1270,power:1282}},
   full:{offset:280000,seeds:160,cells:14,wins:{jade:1551,fragments:1392,power:1522}}
+};
+const refitRound={
+  commit:"9ecbb74",archiveSha256:"314c3c6b7147be0e30c4a5492ccf3675c2ff44c639c1f4d4efb1493aa82535b5",
+  price:100,add:35,
+  dose:{offset:336000,count:2240,wins:{base:1201,jade:1359,fragments:1206,power:1299}},
+  full:{offset:392000,seeds:160,cells:14,wins:{jade:1421,fragments:1220,power:1440}}
 };
 const digest=b=>createHash("sha256").update(b).digest("hex");
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
@@ -60,11 +66,13 @@ function validateShape(s,scale){
   assert.ok(ticks(s.positive[0],scale)>ticks(s.negative[1],scale),"基础正项下限须超过负项上限");
   assert.ok(upper(s,scale)<14,"15 级全部正属性合计必须低于 14%");
 }
-function studyPaths(dir,doseOffset,panelOffset,extras=[]){
+function studyPaths(dir,doseOffset,panelOffset,extras=[],doseCount){
+  const n=doseCount===undefined?defaultDoseCount:doseCount;
+  assert.ok(Number.isSafeInteger(n)&&n>=1120&&n%1120===0,"正式边际样本数须为 1120 的正整数倍，完整覆盖 14 个战场复本和 160 档预算余数");
   assert.ok(Number.isSafeInteger(doseOffset)&&doseOffset>=0&&doseOffset%blockSize===0,"边际起点须为 14 的非负整数倍");
   assert.ok(Number.isSafeInteger(panelOffset)&&panelOffset>=0,"完整面板的起点须为非负整数");
   assert.equal(new Set(extras).size,extras.length,"同一额外候选文件只能指定一次");
-  return {dir:portable(dir),doseOffset,panelOffset,extras:extras.map(portable)};
+  return {dir:portable(dir),doseOffset,panelOffset,extras:extras.map(portable),...(doseCount===undefined?{}:{doseCount})};
 }
 function write(file,text){const tmp=file+"."+randomUUID()+".tmp";try{fs.writeFileSync(tmp,text);fs.renameSync(tmp,file);}finally{fs.rmSync(tmp,{force:true});}}
 function captureSweep(file){
@@ -119,13 +127,13 @@ function terms(){
     catalogue:Object.fromEntries(Object.entries(J.goods).map(([n,g])=>[n,[g.referencePrice,g.price]])),
     stats:J.statNames,levels:ranks.map(level=>({level,next:J.nextRelicUpgrade({level})})),farm:J.relicCost};
 }
-function capture(panelDir,extras,thresholds,study){
+function capture(panelDir,extras,thresholds,study,compareRefit=false){
   const dir=study?path.resolve(repo,study.dir):input,extraFiles=new Set(extras.map(f=>path.resolve(f)));
   const training=fs.readdirSync(dir).filter(n=>/^(train-|dose-|mix-).*\.json$/.test(n)&&n!=="dose-final.json")
     .map(n=>path.join(dir,n)).filter(file=>!extraFiles.has(file));
   const extra=extras.map(captureSweep);
   if(study)extra.forEach((d,i)=>{d.name=portable(extras[i]).replace(/\.json$/,"");});
-  return {version:study?2:1,...(study?{study,baseline:structuredClone(firstRound)}:{}),
+  return {version:study?2:1,...(study?{study,baseline:structuredClone(firstRound),...(compareRefit?{previousRound:structuredClone(refitRound)}:{})}:{}),
     targets:{mixed:.10,dose:.05},terms:terms(),boards:panel.boards.map(b=>({id:b.boardId,title:b.title,mode:b.modeName})),
     training:training.sort().map(captureSweep),extra,
     thresholds:thresholds??read(purchases.fileFor(dir)),dose:captureSweep(path.join(dir,"dose-final.json")),full:captureFull(panelDir)};
@@ -135,7 +143,8 @@ function validate(a){
   const study=a.version===2?a.study:defaults;
   if(a.version===2){
     assert.deepEqual(a.baseline,firstRound,"首轮归档摘录发生了变化");
-    assert.deepEqual(study,studyPaths(path.resolve(repo,study.dir),study.doseOffset,study.panelOffset,study.extras.map(p=>path.resolve(repo,p))));
+    if(a.previousRound!==undefined)assert.deepEqual(a.previousRound,refitRound,"每件加价 35 碎片时的实测摘录发生了变化");
+    assert.deepEqual(study,studyPaths(path.resolve(repo,study.dir),study.doseOffset,study.panelOffset,study.extras.map(p=>path.resolve(repo,p)),study.doseCount));
     assert.deepEqual(a.extra.map(d=>d.name),study.extras.map(f=>f.replace(/\.json$/,"")));
   }
   assert.deepEqual(a.targets,{mixed:.10,dose:.05});
@@ -152,7 +161,7 @@ function validate(a){
   assert.equal(d.signature,full.grid.signature,"两组独立复验须使用同一版战斗与采购规则");
   for(const x of [...a.training,...a.extra,d])validateSweep(x);
   assert.equal(full.config.seeds,160);assert.equal(full.config.offset,study.panelOffset);assert.equal(full.config.battleSeeds,2);
-  assert.equal(d.mode,"dose");assert.equal(d.offset,study.doseOffset);assert.equal(d.count,2240);
+  assert.equal(d.mode,"dose");assert.equal(d.offset,study.doseOffset);assert.equal(d.count,study.doseCount??defaultDoseCount,"边际战斗行数与预注册的采购种子数量不符");
   purchases.validate(a.thresholds,d);
   assert.deepEqual([d.price,d.add,d.scale,d.shape],[t.price,t.add,t.scale,t.shape],"百点边际试验须使用正式价格与强度");
   const candidates=a.version===2?[...a.training,...a.extra]:a.training;
@@ -229,6 +238,19 @@ function render(a){
       "| 资源 | 首轮边际增量（百分点） | 本轮边际增量（百分点） | 首轮六份胜率 | 本轮六份胜率 |","| --- | ---: | ---: | ---: | ---: |");
     arms.forEach((k,i)=>lines.push(table([labels[k],signed((b.dose.wins[k]-b.dose.wins.base)/b.dose.count),signed(gains[i]),
       pct(b.full.wins[k]/(b.full.seeds*b.full.cells)),pct(wins[k]/fN)])));
+    if(a.previousRound){
+      const prev=a.previousRound,priceWins=prev.dose.wins,panelN=prev.full.seeds*prev.full.cells;
+      const priorGap=gap(arms.map(k=>priceWins[k]/prev.dose.count));
+      lines.push("","### 每件加价 35 碎片时的独立实测","",
+        "提交 `"+prev.commit+"` 的归档 SHA-256 为 `"+prev.archiveSha256+"`。共用底金时三种资源的边际增量最大相差 "+pp(priorGap)+
+        " 个百分点，超过 5 个百分点的目标。追加 100 碎片只比共同底金多赢 "+(priceWins.fragments-priceWins.base)+" 局，因此后续比较了较小的商品涨幅。表中分别列出两轮的实测结果，跨轮变化还会受采购种子和其他规则的影响。","",
+        "上一轮边际试验从 "+prev.dose.offset+" 号种子开始，共同底金赢 "+result(priceWins.base,prev.dose.count)+
+        "。六份偏重试验从 "+prev.full.offset+" 号种子开始，每组 "+prev.full.seeds+" 套采购结果，各测 "+prev.full.cells+" 场。","",
+        table(["资源","加价 35 时的底金＋100 胜场","加价 35 时的边际增量（百分点）","本轮边际增量（百分点）","加价 35 时的六份胜场","本轮六份胜场"]),
+        table(["---","---:","---:","---:","---:","---:"]));
+      arms.forEach((k,i)=>lines.push(table([labels[k],result(priceWins[k],prev.dose.count),signed((priceWins[k]-priceWins.base)/prev.dose.count),
+        signed(gains[i]),result(prev.full.wins[k],panelN),result(wins[k],fN)])));
+    }
   }else if(gains.every(x=>x>0)){
     lines.push("","按百点边际胜率增量归一化，令星琼为 1，星琼 / 宇宙碎片 / 开拓力的实测价值点估计为 **"+
       gains.map(g=>(g/gains[0]).toFixed(2)).join(" / ")+"**。该比例只适用于这组采购预算，区间判断以配对胜率差为准。");
@@ -328,7 +350,8 @@ function render(a){
 function reproduction(a){
   const {dir,doseOffset,panelOffset,extras}=a.study,t=a.terms;
   const sh=value=>/^[A-Za-z0-9_./-]+$/.test(value)?value:"'"+value.replaceAll("'","'\"'\"'")+"'";
-  const shapeFile=dir+"/formal-shape.json",studyArgs=" --dir="+sh(dir)+" --dose-offset="+doseOffset+" --panel-offset="+panelOffset;
+  const shapeFile=dir+"/formal-shape.json",studyArgs=" --dir="+sh(dir)+" --dose-offset="+doseOffset+" --panel-offset="+panelOffset+
+    (a.study.doseCount===undefined?"":" --dose-count="+a.study.doseCount)+(a.previousRound?" --compare-refit":"");
   const doseArgs=" --offset="+doseOffset+" --count="+a.dose.count;
   const dataPath="./完整游戏设计/体验/百点资源样本.json";
   const js='const fs=require("node:fs"),s=require('+JSON.stringify(dataPath)+').terms.shape;fs.mkdirSync('+JSON.stringify(dir)+
@@ -345,21 +368,30 @@ function reproduction(a){
 }
 async function main(){
   const {values}=parseArgs({options:{verify:{type:"boolean"},"check-runs":{type:"boolean"},panel:{type:"string"},extra:{type:"string",multiple:true},
-    dir:{type:"string"},"dose-offset":{type:"string"},"panel-offset":{type:"string"}}});
+    dir:{type:"string"},"dose-offset":{type:"string"},"panel-offset":{type:"string"},"dose-count":{type:"string"},"compare-refit":{type:"boolean"}}});
   const checking=values.verify||values["check-runs"], archived=checking?read(archivePath):null;
   const previous=archived?.study??defaults;
   const dir=path.resolve(values.dir??path.resolve(repo,previous.dir)),panelDir=values.panel??path.join(dir,"final-panel");
   const doseOffset=Number(values["dose-offset"]??previous.doseOffset),panelOffset=Number(values["panel-offset"]??previous.panelOffset);
   const extras=(values.extra??[]).map(file=>fs.existsSync(file)?path.resolve(file):path.resolve(dir,file));
-  const study=studyPaths(dir,doseOffset,panelOffset,extras),explicit=values.dir!==undefined||values["dose-offset"]!==undefined||values["panel-offset"]!==undefined;
+  const doseCount=values["dose-count"]===undefined?previous.doseCount:Number(values["dose-count"]);
+  const study=studyPaths(dir,doseOffset,panelOffset,extras,doseCount);
+  const explicit=["dir","dose-offset","panel-offset","dose-count","compare-refit"].some(k=>values[k]!==undefined);
   if(checking){
     assert.equal(doseOffset,previous.doseOffset,"边际复验起点与归档不符");
     assert.equal(panelOffset,previous.panelOffset,"七图复验起点与归档不符");
+    assert.equal(doseCount??defaultDoseCount,previous.doseCount??defaultDoseCount,"边际复验规模与归档不符");
+    if(values["compare-refit"])assert.ok(archived.previousRound,"归档未包含加价 35 碎片时的独立实测");
   }
   const newStudy=explicit||S.relicBalance.stages!==undefined||S.relicBalance.repeatMain!==undefined;
-  const thresholdOptions={dir,offset:doseOffset,count:2240};
-  const a=archived??capture(panelDir,extras,await purchases.readOrRun(4,thresholdOptions),newStudy?study:null);
-  assert.deepEqual(a.terms,terms(),"当前游戏参数与百点归档不符");
+  const thresholdOptions={dir,offset:doseOffset,count:doseCount??defaultDoseCount};
+  if(!checking){
+    const doseFile=read(path.join(dir,"dose-final.json"));
+    assert.deepEqual([doseFile.mode,doseFile.offset,doseFile.count],["dose",doseOffset,thresholdOptions.count],"正式边际样本与指定起点或规模不符");
+  }
+  const a=archived??capture(panelDir,extras,await purchases.readOrRun(4,thresholdOptions),newStudy?study:null,values["compare-refit"]);
+  // Offline archival verification remains valid after game prices change. Live replays must match.
+  if(values["check-runs"])assert.deepEqual(a.terms,terms(),"当前游戏参数与百点归档不符");
   const md=render(a);
   if(values["check-runs"]){
     assert.deepEqual((await purchases.readOrRun(4,thresholdOptions)).rows,a.thresholds.rows,"采购门槛逐局复算");
