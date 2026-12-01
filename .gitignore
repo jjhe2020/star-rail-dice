@@ -1,0 +1,27 @@
+# Locally built player packages
+/dist/
+/*.zip
+
+# Local development and test environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+coverage/
+*.log
+*.jsonl
+
+# Private settings
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp

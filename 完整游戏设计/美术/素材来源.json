@@ -1,0 +1,771 @@
+[
+  {
+    "名称": "三月七",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/三月七.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/e/ec/0nrtu7s6jqlq00wzcqqoyjl1doukder.png",
+    "图鉴原文件名": "三月七立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "3228ea7b6d946bb74d980c930ce3e2ca3d4205814c6e4f150c7ef9b5d016faa4"
+  },
+  {
+    "名称": "三月七",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/三月七.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/6/62/bke5waazntxa8nmxz85ix881v4318fv.png",
+    "图鉴原文件名": "三月七•存护.png",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "11979f9e6b55fe7ecf6d8ee7c9164d64f8c537d83e81f85507c5d391efd70efb"
+  },
+  {
+    "名称": "极寒的弓矢",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/三月七/极寒的弓矢.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/0/07/6iww3dmu7oeu67b9vkcqtikoavoe5a2.png",
+    "图鉴原文件名": "三月七•存护-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/d/d5/bqtwxsu8h6sakpheavkpu9lxlhf816x.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "ad3d226c58814aca1972945fe54fbcaf433c0cd940b203a8511a159f91f4422e"
+  },
+  {
+    "名称": "可爱即是正义",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/三月七/可爱即是正义.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/a/ae/o7tw2he9ss8f4b65cwnw4vw0ra3xqc3.png",
+    "图鉴原文件名": "三月七•存护-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/e/e7/iow85zrtsxfssppossay7z910nfajny.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "9c9fb8d2b8ad14152ae3efe4202fa980a6f810e021a2f1091a96303d98245cfe"
+  },
+  {
+    "名称": "冰刻箭雨之时",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/三月七/冰刻箭雨之时.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/d/d3/mtn8bzmzk3nivbtin0pj7ic89py74vc.png",
+    "图鉴原文件名": "三月七•存护-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/5/5a/rwhvilywk5y8hoqhgfwf9hy23lpfcx3.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "a726dbdf61c4f2dfbb8b15c9ec4bff60d4c650868699965da6eacd855b574615"
+  },
+  {
+    "名称": "丹恒",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/丹恒.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/2/24/mr59xxu5f8bf7ych9p761lw9w3clr48.png",
+    "图鉴原文件名": "丹恒立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "ce5eeb2acdac33b9c660ee7e9911ac1236180e30a654612934a8ebe846a80c9d"
+  },
+  {
+    "名称": "丹恒",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/丹恒.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/5/50/dy9w38du3j7gr0bwmkdapzx7v2yq9xu.png",
+    "图鉴原文件名": "丹恒.png",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "6b63278bba5a1c6a7710b59aca64f8159e90b26bfe5f85a079a0e999d12f4012"
+  },
+  {
+    "名称": "云骑枪术•朔风",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/丹恒/云骑枪术•朔风.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c6/oqiuwt5rqqwhizaqpf6d704ujk0p5ej.png",
+    "图鉴原文件名": "丹恒-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/4/46/4lowwguu1d8usmsfnzpot5c69kjhau7.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "6b0fe1300da5cdb5ee5064bddf8366cafd7c3bf91b7e7165a45509f384ac01ee"
+  },
+  {
+    "名称": "云骑枪术•疾雨",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/丹恒/云骑枪术•疾雨.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/e/eb/2jfc3mcfm41hmohbnhd7qbwthzuxg9l.png",
+    "图鉴原文件名": "丹恒-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/a/a7/8j38b3syvdynqep53kosn0s8i4btsxa.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "d6c2dbfa86a7de822a585e137b8f67c89a8418c1acc48fee5859e724c3f77591"
+  },
+  {
+    "名称": "洞天幻化，长梦一觉",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/丹恒/洞天幻化，长梦一觉.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c3/qi19bqtntzeuno5xsj3icr6if9n6ah9.png",
+    "图鉴原文件名": "丹恒-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/a/ad/9js5zaqcwrdw0tn7yj03nupsjz9t4ir.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "5f6c9e5bbc31d728f8732ade82f57efc532dbe74be21ab1ffa769e2b163f18d6"
+  },
+  {
+    "名称": "破敌锋芒",
+    "种类": "行迹",
+    "用途": "碰撞技（骰盘改编）",
+    "本地文件": "行迹/丹恒/破敌锋芒.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c1/27mzjkumtcvf56tiwl5atngvaugn4fj.png",
+    "图鉴原文件名": "丹恒-秘技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/a/a8/4zld2v9omtn8iytkzmle8ikaft6084r.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "84dc8ed819e427b5ce7b6ee0a1d959724d99e5b5bb22fd4998590e0da63af3de"
+  },
+  {
+    "名称": "黑塔",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/黑塔.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/7/70/r1e1jyqs1e3kn8qqjdh5s79wribucec.png",
+    "图鉴原文件名": "黑塔立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "b14255c17233ec8ceba74d1f58d933b4046bfe20b8f9acfd7f4bdb2e404ef470"
+  },
+  {
+    "名称": "黑塔",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/黑塔.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/2/29/mqe2vm7uhe42uhaw76pvhmnpsjm48s8.png",
+    "图鉴原文件名": "黑塔.png",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "f041e83d2b9610771597b5b832d9a9eae026440e856f60b552ce85026b11e6e8"
+  },
+  {
+    "名称": "看什么看",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/黑塔/看什么看.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/2/25/4xo1oxcv63uyc1odh4faiopics6bjhy.png",
+    "图鉴原文件名": "黑塔-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/5/5d/51qvh577mzx7d0k3syp6nsbc6taprr5.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "6fac642932a029fab8cb8067355c0d5bb9acd08831db0418a35464f1d066e512"
+  },
+  {
+    "名称": "一锤子买卖",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/黑塔/一锤子买卖.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/a/ab/63hw6b47ufqflll5h6z0eqc9353v2yd.png",
+    "图鉴原文件名": "黑塔-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/8/89/9k829eta8poye82vrqd82l56eg41pmr.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "5c8951cf54d55eec9127b29681faf6d75c0926ee9b6f99080cb3ebad7adf1676"
+  },
+  {
+    "名称": "是魔法，我加了魔法",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/黑塔/是魔法，我加了魔法.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/a/a7/ksb2rlzdikzwmk4rl8vksr9yjtq0ifd.png",
+    "图鉴原文件名": "黑塔-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/c/c1/hg2km12aho0kxusi16dolzcdd4784xs.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "7321005a6d00f7e8b8d5f703c9791ed330a45d0684e281494ed3f5958a8f14ce"
+  },
+  {
+    "名称": "艾丝妲",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/艾丝妲.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/e/e0/btg14pkk2n5ft4slf5n83kyicxt16a9.png",
+    "图鉴原文件名": "艾丝妲立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "251f6562576a4f90c4dac480678de5d07a8c351d38dd7fff3f09faab26a013ba"
+  },
+  {
+    "名称": "艾丝妲",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/艾丝妲.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/b/bf/st0z27ry91aovv8okirwqtbhwygaex7.png",
+    "图鉴原文件名": "艾丝妲.png",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "90edc7df96e01e56f5959c31fce241f41043029e5a136bc9097f92a399de52e5"
+  },
+  {
+    "名称": "光谱射线",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/艾丝妲/光谱射线.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/8/8e/k4ilklcgs8q0kuekpf98lm7y9kn6rgv.png",
+    "图鉴原文件名": "艾丝妲-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/9/9d/dp0di7h4h5zd1d0lni94y2li21aaxz5.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "0cce2141b2d075ff61e1075117da8beb5294816263726a46670b002335db2fd2"
+  },
+  {
+    "名称": "流星群落",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/艾丝妲/流星群落.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/f/fa/4qsp943a0mzx4nzjrjv2cd7gqqxyz79.png",
+    "图鉴原文件名": "艾丝妲-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/8/8f/e4wh4jabqagr4puidwxupozshqn8jko.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "a041056e5cf8d43b4243b2a481f5152b1d4832ff16f340b5c60d31f39c878c2f"
+  },
+  {
+    "名称": "星空祝言",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/艾丝妲/星空祝言.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/3/3f/idrsux3muy51afpekdqwvkzij20zaxv.png",
+    "图鉴原文件名": "艾丝妲-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/4/45/fs3gbbv3y5ww7z6os9dakoyz48uvjxo.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "5194dd8f3e4e1b4368ef16d7e8ffc6bf3550d7ed20c487e9ce4aaffbfa06b534"
+  },
+  {
+    "名称": "娜塔莎",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/娜塔莎.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c7/bumevvm1pg42tu569ai3ikeqaxnmkli.png",
+    "图鉴原文件名": "娜塔莎立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "e2e664c78a0c72b3d78f1236fd9adf4a726f9154333bce12926a65f93a46d37e"
+  },
+  {
+    "名称": "娜塔莎",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/娜塔莎.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c7/3hdrg1xfrx3rn18f1ynh6rxha3smmyc.png",
+    "图鉴原文件名": "娜塔莎.png",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "ffd980f17e15faae147479aa0d784339fcb05185110672492feb0e7b529fdfa2"
+  },
+  {
+    "名称": "仁慈的背面",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/娜塔莎/仁慈的背面.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/5/57/erfh6fyd5855xquekk355c488kzjmye.png",
+    "图鉴原文件名": "娜塔莎-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/6/69/obkyjfgzvj64n2qds5mzjvou2b49aj1.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "b79c3323618790b8eeb1f410a16f4c2bfaa42eeaba5a3ea6595ac59a33686913"
+  },
+  {
+    "名称": "爱，救护与抉择",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/娜塔莎/爱，救护与抉择.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/7/74/mg0coxpy8z6l0lujlxlbpl9a0nifcg4.png",
+    "图鉴原文件名": "娜塔莎-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/c/c6/tkod0fugbhdhel6qlamo4uviq2kfl81.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "f9a28adf84936e5e83e8ed80179cd08221dc5e03bccdeeee7304a2d61726bba1"
+  },
+  {
+    "名称": "新生之礼",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/娜塔莎/新生之礼.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/f/f0/tkcjxuka4a5vfhddz74py7ygsu3la23.png",
+    "图鉴原文件名": "娜塔莎-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/9/94/448d6nlf95iztx4exshig1n89i36bx7.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "7e7213004f65f3cc91c30da07f52799c3a92e8494b2d73b859ab8215434482c3"
+  },
+  {
+    "名称": "开拓者",
+    "种类": "立绘",
+    "用途": "整备页横幅及角色图鉴",
+    "本地文件": "角色/开拓者.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c4/2dishd6nydg68hp6ay0wjtpgjgjbmfz.png",
+    "图鉴原文件名": "开拓者星•毁灭立绘.png",
+    "尺寸": [
+      2048,
+      2048
+    ],
+    "sha256": "0dd752bceb4aed39da08cf4d0b3c83d4403e886b0fc074f4231edff7e70bc2d2"
+  },
+  {
+    "名称": "开拓者",
+    "种类": "头像",
+    "用途": "棋盘名牌、行动队列",
+    "本地文件": "头像/开拓者.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/9/92/mbslv8xq112rgfngd57pnnfqhnqvdig.png",
+    "图鉴原文件名": "开拓者•毁灭.png",
+    "处理": "原站动图首帧（星），固定为静态头像。",
+    "尺寸": [
+      160,
+      160
+    ],
+    "sha256": "5e5bcd616bfaf17a8b7ab5732891cd124b4d11658046a4c3acf894e247b33f1e"
+  },
+  {
+    "名称": "再见安打",
+    "种类": "行迹",
+    "用途": "普攻面与战报",
+    "本地文件": "行迹/开拓者/再见安打.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/1/19/21d589r24r4w6j961a2i45rsyb28cs0.png",
+    "图鉴原文件名": "开拓者•毁灭-普攻.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/0/0e/0imqzm3o5jg0hv67eh7dio3hwg4sylc.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "c17740890a2f38468ec0feb44286cd3e8c5ee645e70817c7760cc941dc562732"
+  },
+  {
+    "名称": "安息全垒打",
+    "种类": "行迹",
+    "用途": "战技面与战报",
+    "本地文件": "行迹/开拓者/安息全垒打.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/2/28/7vuraac7oqi6gj2mo3rx42gt5w3hxen.png",
+    "图鉴原文件名": "开拓者•毁灭-战技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/c/cc/1eif3bleii64kky2pe50aa5uy1qw70k.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "855b8a88659304bf67918248ef4f2bd2cb5c9e8dbf000159f0e9e1c3eaf6198a"
+  },
+  {
+    "名称": "星尘王牌",
+    "种类": "行迹",
+    "用途": "终结技面与战报",
+    "本地文件": "行迹/开拓者/星尘王牌.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c2/p6wfzkxqkm335oc8jomm29ek3tv2wci.png",
+    "图鉴原文件名": "开拓者•毁灭-终结技.png",
+    "原作动作": "https://patchwiki.biligame.com/images/sr/d/d6/fcz4vs9c6mma3rt567y5rqnd1mu4x8l.gif",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "4482365645df9385933b96719c6ef4c3bff80066c7d582b3b7dde42990d5e72a"
+  },
+  {
+    "名称": "虚卒•掠夺者",
+    "种类": "敌人",
+    "用途": "作战名册、敌情预告",
+    "本地文件": "敌人/虚卒•掠夺者.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%99%9A%E5%8D%92%E2%80%A2%E6%8E%A0%E5%A4%BA%E8%80%85",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c6/l3crfzizz3qes2nohbn8w8d0kok607f.png",
+    "图鉴原文件名": "立绘-敌人-虚卒•掠夺者.png",
+    "尺寸": [
+      1024,
+      1024
+    ],
+    "sha256": "12259c19dd79cc7eb25b83d1f6c1dc699efc8a79904586d679dc0fcafa3fe594"
+  },
+  {
+    "名称": "虚卒•篡改者",
+    "种类": "敌人",
+    "用途": "作战名册、敌情预告",
+    "本地文件": "敌人/虚卒•篡改者.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%99%9A%E5%8D%92%E2%80%A2%E7%AF%A1%E6%94%B9%E8%80%85",
+    "原图": "https://patchwiki.biligame.com/images/sr/4/49/1wojpavvy9w96a2tavwx5hs9xit617r.png",
+    "图鉴原文件名": "立绘-敌人-虚卒•篡改者.png",
+    "尺寸": [
+      1024,
+      1024
+    ],
+    "sha256": "2e803570836ac046e0741fdceea65574bc5f779b1cb81e58f472a60381210c25"
+  },
+  {
+    "名称": "虚卒•践踏者",
+    "种类": "敌人",
+    "用途": "作战名册、敌情预告",
+    "本地文件": "敌人/虚卒•践踏者.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%99%9A%E5%8D%92%E2%80%A2%E8%B7%B5%E8%B8%8F%E8%80%85",
+    "原图": "https://patchwiki.biligame.com/images/sr/5/5a/f3h6uq13bfccc0g27r88x8nbg77lz40.png",
+    "图鉴原文件名": "立绘-敌人-虚卒•践踏者.png",
+    "尺寸": [
+      1024,
+      1024
+    ],
+    "sha256": "654d629cfb24e19f45c1cfbce4d4e70aacd4613805620dbcc4e0de08b48ecea4"
+  },
+  {
+    "名称": "自动机兵•齿狼",
+    "种类": "敌人",
+    "用途": "作战名册、敌情预告",
+    "本地文件": "敌人/自动机兵•齿狼.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%87%AA%E5%8A%A8%E6%9C%BA%E5%85%B5%E2%80%A2%E9%BD%BF%E7%8B%BC",
+    "原图": "https://patchwiki.biligame.com/images/sr/f/f9/6s7nl69zzq8263hk38qzwwkhzl6m0hm.png",
+    "图鉴原文件名": "立绘-敌人-自动机兵•齿狼.png",
+    "尺寸": [
+      1024,
+      1024
+    ],
+    "sha256": "fc381f77062b6aed45a387439a3ba9cbb88778ff0ab4ef96b6af58489f9880e7"
+  },
+  {
+    "名称": "外宇宙之炎",
+    "种类": "敌人",
+    "用途": "作战名册、敌情预告",
+    "本地文件": "敌人/外宇宙之炎.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A4%96%E5%AE%87%E5%AE%99%E4%B9%8B%E7%82%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/e/e7/gxiivv5z6rdnpgn9hzusmapf8peu1tf.png",
+    "图鉴原文件名": "立绘-敌人-外宇宙之炎.png",
+    "尺寸": [
+      1024,
+      1024
+    ],
+    "sha256": "7173b37938d20c73ff9c85c63fd7810ffe11fba3ab514eca6e7ca5fce502e61c"
+  },
+  {
+    "名称": "博士之袍",
+    "种类": "奇物",
+    "用途": "整备、物品仓与战后奖励",
+    "本地文件": "奇物/博士之袍.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%8D%9A%E5%A3%AB%E4%B9%8B%E8%A2%8D",
+    "原图": "https://patchwiki.biligame.com/images/sr/1/10/c8jp08mztqn8gwweufz4n31lwi94q0e.png",
+    "图鉴原文件名": "博士之袍.png",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "4806e52fbf2d551561e162910c7b03ae9ce3d556495de2c4bacb2029a9fe8c53"
+  },
+  {
+    "名称": "人造陨石球",
+    "种类": "奇物",
+    "用途": "整备、物品仓与战后奖励",
+    "本地文件": "奇物/人造陨石球.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%BA%BA%E9%80%A0%E9%99%A8%E7%9F%B3%E7%90%83",
+    "原图": "https://patchwiki.biligame.com/images/sr/5/5e/5lohpuxp8z46fm1kd8flez14jc8pfno.png",
+    "图鉴原文件名": "人造陨石球.png",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "fef60b4683b0386fa63032c6762999d946f0cddc4dc49d212e170ff7b94bc4c5"
+  },
+  {
+    "名称": "福灵胶",
+    "种类": "奇物",
+    "用途": "整备、物品仓与战后奖励",
+    "本地文件": "奇物/福灵胶.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E7%A6%8F%E7%81%B5%E8%83%B6",
+    "原图": "https://patchwiki.biligame.com/images/sr/0/01/kjv0upl0o244q3zbnbch5sfiwbi8g77.png",
+    "图鉴原文件名": "福灵胶.png",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "157574a2349e0441f968adc9546b9172c7076579d93471e6c937e3612991d9fd"
+  },
+  {
+    "名称": "碎星芳饵",
+    "种类": "奇物",
+    "用途": "整备、物品仓与战后奖励",
+    "本地文件": "奇物/碎星芳饵.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E7%A2%8E%E6%98%9F%E8%8A%B3%E9%A5%B5",
+    "原图": "https://patchwiki.biligame.com/images/sr/b/bb/rn3s21qoxv5rx6oxlsp9xaartqq2fta.png",
+    "图鉴原文件名": "碎星芳饵.png",
+    "尺寸": [
+      128,
+      128
+    ],
+    "sha256": "ee4ad137ffeb897e1c7145db0b4c3ff95743a40894ac14fa4edfc1864461c770"
+  },
+  {
+    "名称": "天倾",
+    "种类": "光锥",
+    "用途": "光锥栏",
+    "本地文件": "装备/天倾.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A4%A9%E5%80%BE",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/cd/b30nrvfjhre6y0frozesrziwr8hpmqu.png",
+    "图鉴原文件名": "光锥-立绘-天倾.png",
+    "尺寸": [
+      867,
+      1230
+    ],
+    "sha256": "5bfa5108695f960c8302b238c268cc518ab59bd2db20e7ab3ba49a0f255ae7b8"
+  },
+  {
+    "名称": "莳者的复明义眼",
+    "种类": "遗器",
+    "用途": "遗器栏",
+    "本地文件": "装备/莳者的复明义眼.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%AE%9D%E5%91%BD%E9%95%BF%E5%AD%98%E7%9A%84%E8%8E%B3%E8%80%85",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/cc/jpq5q49rnwtjhc7upcx74zx2tvwxyys.png",
+    "图鉴原文件名": "莳者的复明义眼.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "9631c776c81ed7b4e616c0bf6b782d2151f9a6d2d0fb5edbed747f2e5da7e1c9"
+  },
+  {
+    "名称": "圣骑的沉默誓环",
+    "种类": "遗器",
+    "用途": "遗器栏",
+    "本地文件": "装备/圣骑的沉默誓环.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%87%80%E5%BA%AD%E6%95%99%E5%AE%97%E7%9A%84%E5%9C%A3%E9%AA%91%E5%A3%AB",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c8/0wrhdf01u1sayo200w4zuzgbxbgcd7s.png",
+    "图鉴原文件名": "圣骑的沉默誓环.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "53bf2e6f9fd3387170fac17f37b1e5d681fe23a2ec8da4972a94274cc325880b"
+  },
+  {
+    "名称": "空间站「黑塔」",
+    "种类": "场景",
+    "用途": "舱段选择页的空间站外观参考",
+    "本地文件": "场景/空间站「黑塔」.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E7%A9%BA%E9%97%B4%E7%AB%99%E3%80%8C%E9%BB%91%E5%A1%94%E3%80%8D",
+    "原图": "https://patchwiki.biligame.com/images/sr/b/b2/0xr1mu9g93sc70nsphpihmn11n3bdii.png",
+    "图鉴原文件名": "星轨航图•空间站「黑塔」.png",
+    "尺寸": [
+      512,
+      512
+    ],
+    "sha256": "9ddccc39bf90bff67ead0bb6a1cdf4c4072871eda7015a138bb6fc361a214794"
+  },
+  {
+    "名称": "可爱即是正义",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/可爱即是正义.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4",
+    "原图": "https://patchwiki.biligame.com/images/sr/e/e7/iow85zrtsxfssppossay7z910nfajny.gif",
+    "原始帧数": 121,
+    "取样帧": [
+      28,
+      74,
+      102
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "a369529669c68d23a1a385dc4c8b95b01b99f87584c64a23c9d2f2adfb0fde45"
+  },
+  {
+    "名称": "洞天幻化，长梦一觉",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/洞天幻化，长梦一觉.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92",
+    "原图": "https://patchwiki.biligame.com/images/sr/a/ad/9js5zaqcwrdw0tn7yj03nupsjz9t4ir.gif",
+    "原始帧数": 218,
+    "取样帧": [
+      50,
+      134,
+      184
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "c812407af54fd6bddc4e8a560e882e2f80d217c59746e510691658b00233ab92"
+  },
+  {
+    "名称": "一锤子买卖",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/一锤子买卖.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94",
+    "原图": "https://patchwiki.biligame.com/images/sr/8/89/9k829eta8poye82vrqd82l56eg41pmr.gif",
+    "原始帧数": 40,
+    "取样帧": [
+      12,
+      27,
+      36
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "f5acce9e47c65b23cbad6e5c4c2b5133cf54733645955e0f076c267fec667ab1"
+  },
+  {
+    "名称": "流星群落",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/流星群落.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2",
+    "原图": "https://patchwiki.biligame.com/images/sr/8/8f/e4wh4jabqagr4puidwxupozshqn8jko.gif",
+    "原始帧数": 142,
+    "取样帧": [
+      65,
+      87,
+      108
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "f47ff58d0f74ed821c172fe3678f54dceedd3eb692a2d383641cc0805b7b5993"
+  },
+  {
+    "名称": "新生之礼",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/新生之礼.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/9/94/448d6nlf95iztx4exshig1n89i36bx7.gif",
+    "原始帧数": 209,
+    "取样帧": [
+      112,
+      160,
+      176
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "3eb426993cd1c70d1928b7ae7e8369c52f7426613f9c4911ff4f5de82dafac03"
+  },
+  {
+    "名称": "星尘王牌",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/星尘王牌.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD",
+    "原图": "https://patchwiki.biligame.com/images/sr/d/d6/fcz4vs9c6mma3rt567y5rqnd1mu4x8l.gif",
+    "原始帧数": 42,
+    "取样帧": [
+      13,
+      25,
+      32
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "5690002736c309710a81171ea75395058825549cfd95495b7d56daeccfabbe98"
+  },
+  {
+    "名称": "净炎之雨",
+    "种类": "动作分镜",
+    "用途": "三帧取自原作动作演示，用于取色及方向参考",
+    "本地文件": "动作/净炎之雨.jpg",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%A4%96%E5%AE%87%E5%AE%99%E4%B9%8B%E7%82%8E",
+    "原图": "https://patchwiki.biligame.com/images/sr/c/c6/8lelapug3ssyg2ed5r2datzhisnf1b0.gif",
+    "原始帧数": 63,
+    "取样帧": [
+      14,
+      33,
+      48
+    ],
+    "尺寸": [
+      1089,
+      202
+    ],
+    "sha256": "47da9bb1b59441f7a0ff7634d521f8ca7d8669f23c029167d14d5e79d607afe7"
+  }
+]

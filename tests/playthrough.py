@@ -1,0 +1,194 @@
+"""Drive the offline game's normal UI through twelve commissions. Requires Chrome and websocket-client."""
+import base64
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+from urllib.request import urlopen
+
+import websocket
+
+ROOT = Path(os.environ.get('STATION_GAME_ROOT') or Path(__file__).resolve().parents[1])
+ROUTE = ['01A','02C','03A','04B','05B','06C','07C','08B','09B','10B','11D','12A']
+
+class Browser:
+    def __init__(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='evacuation-qa-')
+        sock = socket.socket()
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+        sock.close()
+        default = Path(os.environ.get('PROGRAMFILES','/opt')) / 'Google/Chrome/Application/chrome.exe'
+        exe = os.environ.get('CHROME_PATH') or shutil.which('google-chrome') or str(default)
+        self.proc = subprocess.Popen([exe,'--headless=new','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding','--remote-allow-origins=*','--user-data-dir='+self.tmp.name,'--remote-debugging-port='+str(port),'about:blank'], creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0), stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        for _ in range(120):
+            try:
+                target = json.load(urlopen(f'http://127.0.0.1:{port}/json/list',timeout=.4))[0]
+                break
+            except OSError: time.sleep(.1)
+        else: raise RuntimeError('Chrome failed to launch')
+        self.ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=65)
+        self.n=0
+        self.errors=[]
+        self.cmd('Page.enable')
+        self.cmd('Runtime.enable')
+        self.cmd('Network.enable')
+        self.cmd('Network.emulateNetworkConditions',dict(offline=True,latency=0,downloadThroughput=0,uploadThroughput=0))
+        self.cmd('Emulation.setDeviceMetricsOverride',dict(width=1440,height=900,deviceScaleFactor=1,mobile=False))
+        self.cmd('Page.navigate',dict(url=(ROOT/'index.html').as_uri()))
+
+    def cmd(self,method,params=None):
+        self.n+=1
+        sent=self.n
+        self.ws.send(json.dumps(dict(id=sent,method=method,params=params or {})))
+        while True:
+            item=json.loads(self.ws.recv())
+            if item.get('method')=='Runtime.exceptionThrown': self.errors.append(item['params']['exceptionDetails'])
+            if item.get('method')=='Runtime.consoleAPICalled' and item['params'].get('type')=='error':self.errors.append(item['params']['args'])
+            if item.get('id')==sent:
+                if 'error' in item: raise RuntimeError(item['error'])
+                return item['result']
+
+    def js(self,code):
+        val=self.cmd('Runtime.evaluate',dict(expression=code,returnByValue=True,awaitPromise=True))
+        if 'exceptionDetails' in val: raise RuntimeError(val['exceptionDetails'])
+        return val.get('result',{}).get('value')
+
+    def wait(self,expression,timeout=10):
+        end=time.monotonic()+timeout
+        while time.monotonic()<end:
+            if self.js('Boolean('+expression+')'):return
+            time.sleep(.04)
+        raise AssertionError((expression,self.js("document.body.innerText.slice(-1100)"),self.errors))
+
+    def click(self,selector):
+        sel=json.dumps(selector)
+        self.wait(f"document.querySelector('#app')?.getAttribute('aria-busy')!=='true' && document.querySelector({sel})?.getClientRects().length && !document.querySelector({sel}).disabled")
+        self.js(f"document.querySelector({sel}).click()")
+        self.wait("document.querySelector('#app')?.getAttribute('aria-busy')!=='true'")
+
+    def act(self,action,value=None):
+        self.click(f'[data-action="{action}"]'+(f'[data-value="{value}"]' if value is not None else ''))
+
+    def screenshot(self,name):
+        directory=os.environ.get('STATION_QA_IMAGES')
+        if directory:
+            target=Path(directory)
+            target.mkdir(parents=True,exist_ok=True)
+            (target/(name+'.png')).write_bytes(base64.b64decode(self.cmd('Page.captureScreenshot',dict(format='png'))['data']))
+
+    def disk(self):
+        return self.js("""new Promise((ok,no)=>{const r=indexedDB.open('station.evacuation.v1');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result;const read=d.transaction('slot').objectStore('slot').get('run');read.onsuccess=()=>{ok(read.result?.state);d.close()}}})""")
+
+    def close(self):
+        try:self.cmd('Browser.close')
+        except Exception:pass
+        self.ws.close()
+        try:self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:self.proc.kill()
+        try:self.tmp.cleanup()
+        except OSError:pass
+
+
+def run():
+    b=Browser()
+    try:
+        b.wait("document.querySelector('[data-action=new]')")
+        level=int(os.environ.get('STATION_QA_LEVEL',10))
+        seed=int(os.environ.get('STATION_QA_SEED',743))
+        assert b.js("Array.from(document.querySelector('#choose-newDifficulty').options,o=>Number(o.value))")==list(range(1,21))
+        assert b.js("document.querySelector('#choose-newDifficulty').value")=='10'
+        b.js(f"const selector=document.querySelector('#choose-newDifficulty'); selector.value={level};selector.dispatchEvent(new Event('change',{{bubbles:true}}))")
+        b.screenshot('01-title')
+        b.act('settings')
+        b.click('input[name=reducedMotion]')
+        b.act('close')
+        # Set the run seed once. Journey setup, physics and every throw use the production path.
+        b.js(f"crypto.getRandomValues=function(a){{delete crypto.getRandomValues;a[0]={seed};return a}}")
+        b.act('new')
+        assert b.disk()['difficulty']==level and b.disk()['seed']==seed
+        b.wait("document.querySelector('dialog[open]')")
+        b.act('close')
+        b.screenshot('02-dispatch')
+        b.act('armory')
+        b.act('pick-hero','娜塔莎')
+        b.act('recruit-preview','娜塔莎')
+        b.act('recruit','娜塔莎')
+        b.act('arm-tab','装备')
+        b.act('claim-preview','博士之袍')
+        b.act('claim','博士之袍')
+        b.act('equip-preview','博士之袍')
+        b.act('equip','博士之袍|娜塔莎')
+        b.act('board')
+        selected=set()
+        for n,card in enumerate(ROUTE,1):
+            if n==2:
+                b.act('armory');b.act('arm-tab','自定义骰');b.act('etch-preview','三月七');b.act('etch','三月七');b.act('board')
+            if n in [5,9]:
+                who={5:'开拓者',9:'艾丝妲'}[n]
+                b.act('armory');b.act('arm-tab','队伍与招募');b.act('pick-hero',who);b.act('recruit-preview',who);b.act('recruit',who);b.act('board')
+            if n in [6,12]:
+                b.act('relic-preview');b.act('relic','圣骑的沉默誓环')
+            if n in [3,6,11]:
+                b.act('armory');b.act('arm-tab','装备')
+                item,who={3:('天倾','丹恒'),6:('圣骑的沉默誓环','三月七'),11:('人造陨石球','开拓者')}[n]
+                if n==11:b.act('claim-preview',item);b.act('claim',item)
+                b.act('equip-preview',item);b.act('equip',item+'|'+who);b.act('board')
+            b.act('inspect-card',card);b.act('accept',card)
+            count=0
+            while True:
+                b.wait("document.querySelector('[data-b=assist]')")
+                if n==1 and count==0:
+                    b.wait("Array.from(document.querySelectorAll('#battle-host img')).every(i=>i.complete)")
+                    b.screenshot('03-battle')
+                if n==4 and count==1:
+                    before=b.disk()
+                    b.cmd('Page.reload');b.wait("document.querySelector('[data-b=assist]')")
+                    assert b.disk()['lock']==before['lock']
+                # One click hands the battle to the same planner used by the offline calibration runner.
+                b.click('[data-b=auto]')
+                b.wait("!document.querySelector('[data-b=auto]')",timeout=180)
+                state=b.disk()
+                if state['phase']=='lost':
+                    assert state['lock'].get('attempt',0)<2,(card,state['last'],state['seed'])
+                    b.act('next-board')
+                    continue
+                count+=1
+                if state['phase']=='between':
+                    b.act('next-board');continue
+                assert state['phase'] in ('receipt','complete'),state['phase']
+                receipt=state['receipts'][-1]
+                assert receipt['card']==card and count==len(receipt['outcomes'])
+                selected.update(o['board'][0] for o in receipt['outcomes'])
+                print(card,count,'boards,',sum(o['throws'] for o in receipt['outcomes']),'throws',flush=True)
+                if n==4:
+                    before=state
+                    b.cmd('Page.reload');b.wait("document.querySelector('[data-action=next-batch]')")
+                    assert before==b.disk(),'refresh should retain one award'
+                if n<12:
+                    b.act('next-batch')
+                    if b.js("!!document.querySelector('dialog[open][data-transit]')"):b.act('close')
+                break
+        b.wait("document.querySelector('.ending')")
+        if b.js("!!document.querySelector('dialog[open][data-transit]')"):b.act('close')
+        b.screenshot('04-extraction')
+        state=b.disk()
+        board_count=sum(len(r['outcomes']) for r in state['receipts'])
+        total=sum(o['throws'] for r in state['receipts'] for o in r['outcomes'])
+        assert state['difficulty']==level
+        assert all('remaining' in o for r in state['receipts'] for o in r['outcomes'])
+        assert len(state['receipts'])==12 and board_count==30 and len(selected)==7
+        assert len(state['members'])==6 and state['supply']==0 and state['items']['圣骑的沉默誓环']['rank']==2
+        assert b.js("Array.from(document.images).filter(i=>i.complete && !i.naturalWidth).map(i=>i.src)")==[]
+        b.cmd('Page.reload');b.wait("document.querySelector('.ending')");assert state==b.disk()
+        assert not b.errors,b.errors
+        print(f'PASS file:// browser auto journey level {level}, seed {state["seed"]}: 12 receipts, 30 boards, 7 modes, {total} throws. Saved finale survives refresh.',flush=True)
+    finally:b.close()
+
+if __name__=='__main__':
+    run()
+
