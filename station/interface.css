@@ -138,3 +138,55 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
   .warp-banner > img { right: -14%; opacity: .72; }
   .farm-option { padding: 10px; }
 }
+.mission-rewards {
+  margin: 5px 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.reward-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-bottom: 7px;
+}
+.reward-caption small, .mission-body .reward-caption small { color: #667369; letter-spacing: 0; }
+.reward-caption b { color: #305c52; font-size: .78rem; }
+.mission-rewards .currency-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; }
+.mission-rewards .currency {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  border: 0;
+  padding: 4px 0;
+  background: #eef0e5;
+  font-size: .72rem;
+  line-height: 1.25;
+}
+.mission-rewards .currency b { font-size: .93rem; }
+.mission-rewards .currency-icon { height: 22px; width: 22px; }
+.preview-rewards {
+  margin: 14px 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.preview-rewards caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.preview-rewards th, .preview-rewards td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.preview-rewards th:first-child { text-align: left; }
+.preview-rewards thead { color: #536b61; font-size: .78rem; }
+.preview-rewards .currency-icon { vertical-align: middle; margin-right: 2px; width: 20px; height: 20px; }
+.preview-rewards .current { background: #e5ede2; }
+.preview-rewards tfoot { border-top: 2px solid #acb8a9; font-weight: 700; }
+.records .currency-row { margin: 5px 0; }
+@media(max-width:500px) {
+  .mission-rewards .currency { font-size: .66rem; }
+  .preview-rewards th, .preview-rewards td { padding: 4px 2px; }
+  .preview-rewards .currency-icon { width: 16px; height: 16px; }
+}
+.team-call { flex-shrink: 0; }
+.team-call .line, .run-grade { white-space: nowrap; }
+.title-scene .difficulty-picker a { color: #e4cd9b; }

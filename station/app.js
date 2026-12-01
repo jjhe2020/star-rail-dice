@@ -37,7 +37,7 @@
   function warning(){return store.notice?`<p class="save-notice" role="status">${h(store.notice)}</p>`:''}
   function starfield(){return '<div class="stars" aria-hidden="true">'+Array.from({length:75},(_,i)=>`<i style="left:${(i*43.71)%100}%;top:${(i*i*1.7+i*.7)%100}%;opacity:${.2+i%6*.1};width:${i%13===0?3:1}px;height:${i%13===0?3:1}px"></i>`).join('')+'</div>'}
   function journeyDifficulty(s){
-    return '难度 '+J.difficultyOf(s)+(J.curveOf(s)===1?' · 旧版曲线':'');
+    return '难度 '+J.difficultyOf(s)+' · '+S.Difficulty.curveLabel(J.curveOf(s));
   }
   function enemyStats(low,high=low){
     return [['敌方生命','health'],['伤害','attack'],['行动频率','tempo']].map(([label,key])=>{
@@ -46,11 +46,14 @@
     }).join('　');
   }
   function difficultyStats(level,field){
-    if(field==='practiceDifficulty')return enemyStats(S.Difficulty.profile(level,{curveVersion:2,strengthSeed:view.practiceSeed,batch:7}));
-    const {low,high}=S.Difficulty.range(level,2);
+    if(field==='practiceDifficulty')return enemyStats(S.Difficulty.profile(level,{curveVersion:S.Difficulty.currentVersion,strengthSeed:view.practiceSeed,batch:7}));
+    const version=S.Difficulty.currentVersion, {low,high}=S.Difficulty.range(level,version);
+    const sample=S.curveResults?.version===version && S.curveResults.levels.find(row=>row.level===level);
     const target=S.Difficulty.targetProbability(level);
-    const goal=target===null?'':'\n原养成版本 AI 整程目标 '+Math.round(target*100)+'%（标准路线）';
-    return enemyStats(low,high)+goal;
+    const lines=[enemyStats(low,high)];
+    if(sample)lines.push('标准路线 AI 整程实测 '+sample.wins+'/'+sample.runs+' 趟通关（'+(100*sample.wins/sample.runs).toFixed(1)+'%）');
+    if(target!==null)lines.push('设计目标 '+Math.round(target*100)+'%');
+    return lines.join('\n');
   }
   function difficultyPicker(field){
     const level=view[field], id='choose-'+field;
@@ -58,7 +61,7 @@
       const n=i+1, label=({1:' · 入门',10:' · 标准',20:' · 极限'})[n]||'';
       return `<option value="${n}" ${n===level?'selected':''}>${n}${label}</option>`;
     }).join('');
-    return `<div class="difficulty-picker"><label for="${id}">作战难度</label><select id="${id}" data-difficulty="${field}">${options}</select><small>${field==='practiceDifficulty'?'按第 7 批强度演练':'全程倍率范围 · 同趟敌方编制固定，重试沿用。'}</small><output for="${id}" aria-live="polite">${difficultyStats(level,field)}</output></div>`;
+    return `<div class="difficulty-picker"><label for="${id}">作战难度</label><select id="${id}" data-difficulty="${field}">${options}</select><small>${field==='practiceDifficulty'?'按第 7 批强度演练':'全程倍率范围 · 同趟敌方编制固定，重试沿用。AI 实测限定每盘最多重试 2 次。'}${field==='newDifficulty'?' <a href="完整游戏设计/设计手册.html#curve" target="_blank" rel="noopener">标定报告 ↗</a>':''}</small><output for="${id}" aria-live="polite">${difficultyStats(level,field)}</output></div>`;
   }
   document.addEventListener('change',e=>{
     const field=e.target.dataset?.difficulty;
@@ -76,11 +79,25 @@
   function rewardStrip(label,reward){
     return `<div class="reward-strip"><h3>${h(label)}</h3>${S.currencyRow(reward,true)}</div>`;
   }
+  function rewardFocus(preview){
+    return preview.focus.map(key=>S.currencyNames[key]).join('、')+'优先';
+  }
+  function missionRewards(id){
+    const preview=J.rewardPreview(id);
+    return `<div class="mission-rewards"><div class="reward-caption"><small>委托合计</small><b>${rewardFocus(preview)}</b></div>${S.currencyRow(preview.total)}</div>`;
+  }
+  function rewardTable(id,selected){
+    const preview=J.rewardPreview(id), keys=J.currencies;
+    const columns=keys.map(key=>`<th scope="col">${S.currencyIcon(key)}${S.currencyNames[key]}</th>`).join('');
+    const amounts=values=>keys.map(key=>`<td>${values[key]}</td>`).join('');
+    const rows=preview.boards.map((r,i)=>`<tr class="${selected===i?'current':''}"><th scope="row">第 ${i+1} 盘</th>${amounts(r)}</tr>`).join('');
+    return `<table class="preview-rewards"><caption>胜利奖励 · ${rewardFocus(preview)}</caption><thead><tr><th scope="col">盘次</th>${columns}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">委托合计</th>${amounts(preview.total)}</tr></tfoot></table>`;
+  }
   function board(s){
     const chapter=Math.floor((s.batch-1)/4),cards=D.cards.filter(c=>c.batch===s.batch);
     return shell(`<div class="brief-hero"><div><p class="kicker ivory">模拟宇宙　/　空间站撤离</p><h1>${J.zones[chapter]}</h1><p>${['基座疏散开始。附近三路均可接通，等候现场确认。','隔舱门已开启。接应担架队，护送转运车辆通过中庭。','人群已到月台外侧。解除封锁，接引最后一班车。'][chapter]}</p></div>${img('station','空间站「黑塔」')}</div><div class="route-track">${J.zones.map((z,i)=>`<div class="${i===chapter?'here':i<chapter?'done':''}"><span>${['Ⅰ','Ⅱ','Ⅲ'][i]}　${z}</span><div>${[1,2,3,4].map(j=>{const n=i*4+j;return `<i title="第 ${n} 批" class="${n===s.batch?'current':n<s.batch?'passed':''}"></i>`}).join('')}</div></div>`).join('')}</div>
-    <div class="pagehead"><div><p class="kicker">第 ${number(s.batch)} / 12 批　·　${journeyDifficulty(s)}</p><h2>选择委托</h2></div><div class="team-call">${teamStrip(s)}${button('armory','队伍整备','line')}</div></div>
-    <div class="mission-grid n${cards.length}">${cards.map(c=>`<article class="mission"><div class="mission-map"><canvas width="320" height="152" data-map="${c.boards[0]}" aria-label="${c.name}初始战场"></canvas><span>${number(c.boards.length)} 盘</span></div><div class="mission-body"><small>委托 ${c.id}</small><h3>${c.name}</h3><div class="sequence">${c.boards.map(id=>D.modes[id[0]].kind).join(' → ')}</div><p>${shortGoal[c.boards.at(-1)[0]]}</p>${button('inspect-card','查看委托　 →','line',c.id)}</div></article>`).join('')}</div>
+    <div class="pagehead"><div><p class="kicker">第 ${number(s.batch)} / 12 批　·　<span class="run-grade">${journeyDifficulty(s)}</span></p><h2>选择委托</h2></div><div class="team-call">${teamStrip(s)}${button('armory','队伍整备','line')}</div></div>
+    <div class="mission-grid n${cards.length}">${cards.map(c=>`<article class="mission"><div class="mission-map"><canvas width="320" height="152" data-map="${c.boards[0]}" aria-label="${c.name}初始战场"></canvas><span>${number(c.boards.length)} 盘</span></div><div class="mission-body"><small>委托 ${c.id}</small><h3>${c.name}</h3><div class="sequence">${c.boards.map(id=>D.modes[id[0]].kind).join(' → ')}</div><p>${shortGoal[c.boards.at(-1)[0]]}</p>${missionRewards(c.id)}${button('inspect-card','查看委托　 →','line',c.id)}</div></article>`).join('')}</div>
     <div class="desk-foot"><span>当前持有</span>${S.currencyRow(s.wallet)}${button('history','调度记录','quiet')}</div>`);
   }
   function showCard(id,index=0,wave=0){
@@ -88,7 +105,7 @@
     view.card=id;view.board=index;view.wave=wave;
     const code=c.boards[index],layout=D.layouts[code],mode=D.modes[code[0]];
     const challenge=S.Difficulty.profile(J.difficultyOf(s),{curveVersion:J.curveOf(s),strengthSeed:s.seed>>>0,batch:s.batch});
-    dialog(c.name,`<p class="brief-intel">${c.intel}</p><p>${journeyDifficulty(s)}　·　本批${enemyStats(challenge)}</p><div class="tabs dark-tabs">${c.boards.map((b,i)=>button('detail-board',(i+1)+' · '+D.modes[b[0]].kind,i===index?'on':'',i)).join('')}</div><div class="detail-map"><canvas width="500" height="235" id="detail-map" aria-label="${layout.title}俯视图"></canvas><span>${layout.title}</span></div>${layout.waves?'<div class="map-waves">'+[0,1,2].map(i=>button('detail-wave','第 '+(i+1)+' 波',i===wave?'on':'',i)).join('')+'</div>':''}<p><strong>目标　</strong>${mode.goal}</p><p>${layout.prompt}</p>${rewardStrip('每盘胜利奖励',J.victoryReward)}${button('accept','接取委托并出发　 →','primary',id)}`);
+    dialog(c.name,`<p class="brief-intel">${c.intel}</p><p>${journeyDifficulty(s)}　·　本批${enemyStats(challenge)}</p><div class="tabs dark-tabs">${c.boards.map((b,i)=>button('detail-board',(i+1)+' · '+D.modes[b[0]].kind,i===index?'on':'',i)).join('')}</div><div class="detail-map"><canvas width="500" height="235" id="detail-map" aria-label="${layout.title}俯视图"></canvas><span>${layout.title}</span></div>${layout.waves?'<div class="map-waves">'+[0,1,2].map(i=>button('detail-wave','第 '+(i+1)+' 波',i===wave?'on':'',i)).join('')+'</div>':''}<p><strong>目标　</strong>${mode.goal}</p><p>${layout.prompt}</p>${rewardTable(id,index)}${button('accept','接取委托并出发　 →','primary',id)}`);
     S.preview(document.querySelector('#detail-map'),code,wave,s.members.length);
   }
   function resourceLine(record){
@@ -100,18 +117,18 @@
   function resultPage(s){
     const l=s.lock,c=l?J.byCard.get(l.card):J.byCard.get(s.receipts.at(-1)?.card);
     if(s.phase==='between'||s.phase==='lost'){
-      const lost=s.phase==='lost',next=c.boards[l.index];
-      return shell(`<div class="result-layout"><div class="result-visual ${lost?'lost':''}">${img('portrait',lost?'娜塔莎':'丹恒')}</div><div class="result-copy"><p class="kicker">${c.name}　/　第 ${lost?l.index+1:l.index} 盘　·　${journeyDifficulty(s)}</p><h1>${lost?'委托失利':'通路已打开'}</h1>${resultInfo(s.last)}${lost?'':rewardStrip('本盘已获得',s.last.reward || {jade:0,fragments:0,power:0})}<hr><p>${lost?'可从本盘满血重试。回委托板改选将放弃本卡进度。':'下一盘 · '+D.layouts[next].title+'　/　'+shortGoal[next[0]]}</p><div class="actions">${button('next-board',lost?'重试本盘':'进入下一盘　 →','primary')}${button('armory','队伍整备','line')}${button('abandon-preview','回本批委托','line')}${button('practice-menu','单场练习','quiet')}</div></div></div>`);
+      const lost=s.phase==='lost',next=c.boards[l.index],record=lost?s.last:l.outcomes.at(-1);
+      return shell(`<div class="result-layout"><div class="result-visual ${lost?'lost':''}">${img('portrait',lost?'娜塔莎':'丹恒')}</div><div class="result-copy"><p class="kicker">${c.name}　/　第 ${lost?l.index+1:l.index} 盘　·　${journeyDifficulty(s)}</p><h1>${lost?'委托失利':'通路已打开'}</h1>${resultInfo(record)}${lost?'':rewardStrip('本盘已获得',record.reward)}<hr><p>${lost?'本盘没有资源入账。可满血重试本盘。回委托板改选将放弃本卡进度。':'下一盘 · '+D.layouts[next].title+'　/　'+shortGoal[next[0]]}</p><div class="actions">${button('next-board',lost?'重试本盘':'进入下一盘　 →','primary')}${button('armory','队伍整备','line')}${button('abandon-preview','回本批委托','line')}${button('practice-menu','单场练习','quiet')}</div></div></div>`);
     }
     return receipt(s);
   }
   function receipt(s){
     const r=s.receipts.at(-1), c=J.byCard.get(r.card);
-    return shell(`<div class="result-layout"><div class="result-visual">${img('portrait','三月七')}</div><div class="result-copy"><p class="kicker">第 ${number(s.batch)} 批　/　委托结案　·　${journeyDifficulty(s)}</p><h1>${c.name}</h1><p class="lead">${c.report}</p>${rewardStrip('本盘已获得',r.outcomes.at(-1).reward || {jade:0,fragments:0,power:0})}${r.outcomes.length>1?rewardStrip('委托累计奖励',r.rewards):''}${chapterLines[s.batch]?'<blockquote>'+chapterLines[s.batch]+'</blockquote>':''}<div class="actions">${button('next-batch','进入第 '+(s.batch+1)+' 批委托　 →','primary')}${button('armory','队伍整备','line')}</div></div></div>`);
+    return shell(`<div class="result-layout"><div class="result-visual">${img('portrait','三月七')}</div><div class="result-copy"><p class="kicker">第 ${number(s.batch)} 批　/　委托结案　·　${journeyDifficulty(s)}</p><h1>${c.name}</h1><p class="lead">${c.report}</p>${rewardStrip('本盘已获得',r.outcomes.at(-1).reward)}${r.outcomes.length>1?rewardStrip('委托累计奖励',r.rewards):''}${chapterLines[s.batch]?'<blockquote>'+chapterLines[s.batch]+'</blockquote>':''}<div class="actions">${button('next-batch','进入第 '+(s.batch+1)+' 批委托　 →','primary')}${button('armory','队伍整备','line')}</div></div></div>`);
   }
   function historyContent(s){
     if(!s.receipts.length)return '<p>完成第一张委托后，站内回讯会保存在这里。</p>';
-    return '<div class="records">'+s.receipts.map(r=>{const c=J.byCard.get(r.card);return `<details><summary><b>${r.card}　${c.name}</b><span>${r.outcomes.length} 盘胜利</span></summary><p>${c.report}</p>${S.currencyRow(r.rewards,true)}${r.outcomes.map((o,i)=>`<div>第 ${i+1} 盘 · ${D.layouts[o.board].title}　${h(o.reason)}　${o.throws} 掷${resourceLine(o)}</div>`).join('')}</details>`}).join('')+'</div>';
+    return '<div class="records">'+s.receipts.map(r=>{const c=J.byCard.get(r.card);return `<details><summary><b>${r.card}　${c.name}</b><span>${r.outcomes.length} 盘胜利</span></summary><p>${c.report}</p>${S.currencyRow(r.rewards,true)}${r.outcomes.map((o,i)=>`<div>第 ${i+1} 盘 · ${D.layouts[o.board].title}　${h(o.reason)}　${o.throws} 掷${resourceLine(o)}${S.currencyRow(o.reward,true)}</div>`).join('')}</details>`}).join('')+'</div>';
   }
   function complete(s){
     const last=s.receipts.at(-1),card=J.byCard.get(last.card),type=card.boards.at(-1)[0];
@@ -125,7 +142,7 @@
     const counts={舱:0,车:0,站:0,战:0};
     s.receipts.flatMap(r=>r.outcomes).forEach(o=>counts[o.board[0] in counts?o.board[0]:'战']++);
     return shell(`<section class="ending">${starfield()}<div class="arrival-lamps"><i></i><i></i><i></i><i></i></div><div><span class="kicker ivory">支援舱段　/　接引月台</span><h1>全员撤离</h1><p>${epilogues[type]}</p><blockquote>「接待中心，这里是月台。人到了。灯给下一班留着。」</blockquote></div>${img('station','空间站「黑塔」')}</section>
-    <div class="pagehead"><div><p class="kicker">第 12 批　/　${card.name}　·　${journeyDifficulty(s)}</p><h2>撤离记录</h2></div>${button('title','返回标题','line')}</div><div class="final-result">${resultInfo(last.outcomes.at(-1))}${rewardStrip('末盘已获得',last.outcomes.at(-1).reward || {jade:0,fragments:0,power:0})}${button('armory','队伍整备','line')}</div><div class="end-stats">${Object.entries(counts).map(([k,v])=>`<div><b>${v}</b><span>${({舱:'救援舱获救',车:'调度车抵达',站:'双站同步',战:'战场解围'})[k]}</span></div>`).join('')}</div><h3>末盘出战队员</h3><div class="ending-party">${party}</div><h3>十二份委托</h3>${historyContent(s)}<div class="actions">${button('new-preview','开始新的旅程','primary')}${button('practice-menu','单场练习','line')}</div>`);
+    <div class="pagehead"><div><p class="kicker">第 12 批　/　${card.name}　·　${journeyDifficulty(s)}</p><h2>撤离记录</h2></div>${button('title','返回标题','line')}</div><div class="final-result">${resultInfo(last.outcomes.at(-1))}${rewardStrip('末盘已获得',last.outcomes.at(-1).reward)}${rewardStrip('末次委托累计奖励',last.rewards)}${button('armory','队伍整备','line')}</div><div class="end-stats">${Object.entries(counts).map(([k,v])=>`<div><b>${v}</b><span>${({舱:'救援舱获救',车:'调度车抵达',站:'双站同步',战:'战场解围'})[k]}</span></div>`).join('')}</div><h3>末盘出战队员</h3><div class="ending-party">${party}</div><h3>十二份委托</h3>${historyContent(s)}<div class="actions">${button('new-preview','开始新的旅程','primary')}${button('practice-menu','单场练习','line')}</div>`);
   }
   function practice(){
     const ids=['清1','精1','首1','会1','舱1','车1','站1','镜像'];
@@ -156,7 +173,7 @@
   function mountBattle(){
     const isPractice=view.page==='practice-fight',s=store.state;
     const cfg=isPractice?{boardId:view.practiceBoard,roster:J.names.slice(0,view.practiceBoard[0]==='会'?6:3).map(name=>({name,eidolon:0})),
-      seed:view.practiceSeed,strengthSeed:view.practiceSeed,curveVersion:2,batch:7,difficulty:view.practiceDifficulty,data:D}:J.config(s);
+      seed:view.practiceSeed,strengthSeed:view.practiceSeed,curveVersion:S.Difficulty.currentVersion,batch:7,difficulty:view.practiceDifficulty,data:D}:J.config(s);
     const card=isPractice?null:J.byCard.get(s.lock.card),token=isPractice?null:J.fightKey(s);
     const engine=new S.Engine(cfg);engine.chapter=isPractice?0:card.chapter;engine.zone=isPractice?'训练场':J.zones[card.chapter-1];app.innerHTML='<main id="battle-host"></main>';
     settlement=null;

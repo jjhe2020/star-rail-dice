@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
     "index.html", "游玩说明.md", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
-    "scripts/package_release.py",
+    "scripts/package_release.py", "scripts/plot_progression_curve.py",
 )
 FILE_TYPES = {
     "station": {".js", ".cjs", ".css", ".md", ".txt", ".png"},

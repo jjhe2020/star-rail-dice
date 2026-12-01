@@ -217,7 +217,7 @@
       this.nodes={};
       this.root.querySelectorAll('[data-b]').forEach(e=>this.nodes[e.dataset.b]=e);
       this.nodes.title.textContent=this.options.title||this.engine.layout?.title||'镜像对抗';
-      this.nodes.breadcrumb.textContent=(this.options.practice?'单场练习':'委托战斗')+'　/　第 '+((this.options.boardIndex||0)+1)+' / '+(this.options.boardCount||1)+' 盘　·　难度 '+(this.engine.difficulty||1)+(this.engine.curveVersion===1?' · 旧版曲线':'');
+      this.nodes.breadcrumb.textContent=(this.options.practice?'单场练习':'委托战斗')+'　/　第 '+((this.options.boardIndex||0)+1)+' / '+(this.options.boardCount||1)+' 盘　·　难度 '+(this.engine.difficulty||1)+' · '+Station.Difficulty.curveLabel(this.engine.curveVersion);
       const actions={pause:()=>this.openPause(),auto:()=>this.setAuto(!this.auto),sound:()=>this.updateSettings({muted:!this.settings.muted}),
         help:()=>this.openHelp(),objective:()=>this.openGoal(),sequence:()=>this.openSequence(),
         assist:()=>this.requestPlan('assist'),hint:()=>this.toggleHint(),log:()=>this.openJournal()};

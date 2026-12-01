@@ -116,9 +116,11 @@ def prepare_team(b):
             close_result(b)
 
     b.act('arm-tab','碎片商店')
-    offers=b.js("Array.from(document.querySelectorAll('[data-action=buy]:not(:disabled)'),el=>el.dataset.value)")
-    if offers:
-        b.act('buy',min(offers,key=lambda name:state['teamGoods'].get(name,0)))
+    while True:
+        offers=b.js("Array.from(document.querySelectorAll('[data-action=buy]:not(:disabled)'),el=>el.dataset.value)")
+        if not offers: break
+        goods=b.disk()['teamGoods']
+        b.act('buy',min(offers,key=lambda name:goods.get(name,0)))
         close_result(b)
     b.act('arm-tab','遗器')
     while b.disk()['wallet']['power']>=40:
@@ -137,6 +139,7 @@ def prepare_team(b):
 
 def run():
     b=Browser()
+    currencies=('jade','fragments','power')
     try:
         b.wait("document.querySelector('[data-action=new]')")
         level=int(os.environ.get('STATION_QA_LEVEL',10))
@@ -146,19 +149,29 @@ def run():
         b.js(f"const selector=document.querySelector('#choose-newDifficulty'); selector.value={level};selector.dispatchEvent(new Event('change',{{bubbles:true}}))")
         b.screenshot('01-title')
         b.act('settings')
-        b.click('input[name=reducedMotion]')
+        if not b.js("document.querySelector('input[name=reducedMotion]').checked"):
+            b.click('input[name=reducedMotion]')
         b.act('close')
         # Set the run seed once. Journey setup, physics and every throw use the production path.
         b.js(f"crypto.getRandomValues=function(a){{delete crypto.getRandomValues;a[0]={seed};return a}}")
         b.act('new')
-        assert b.disk()['difficulty']==level and b.disk()['seed']==seed
+        opened=b.disk()
+        assert opened['difficulty']==level and opened['seed']==seed
+        assert opened['difficultyCurve']==b.js('Station.Difficulty.currentVersion')==3
         b.wait("document.querySelector('dialog[open]')")
         b.act('close')
         b.screenshot('02-dispatch')
         selected=set()
+        lost_throws=0
+        losses=0
         for n,card in enumerate(ROUTE,1):
             if n>1: prepare_team(b)
-            b.act('inspect-card',card);b.act('accept',card)
+            b.act('inspect-card',card)
+            # Read the displayed per-board quote before accepting, independently of the receipts.
+            quotes=b.js("Array.from(document.querySelectorAll('.preview-rewards tbody tr'), row=>Array.from(row.querySelectorAll('td'),td=>Number(td.textContent)))")
+            quoted_total=b.js("Array.from(document.querySelectorAll('.preview-rewards tfoot td'),td=>Number(td.textContent))")
+            assert quotes and quoted_total==[sum(col) for col in zip(*quotes)],card
+            b.act('accept',card)
             count=0
             while True:
                 b.wait("document.querySelector('[data-b=assist]')")
@@ -170,19 +183,29 @@ def run():
                     b.cmd('Page.reload');b.wait("document.querySelector('[data-b=assist]')")
                     assert b.disk()['lock']==before['lock']
                 # One click hands the battle to the same planner used by the offline calibration runner.
+                before_wallet=b.disk()['wallet']
                 b.click('[data-b=auto]')
                 b.wait("!document.querySelector('[data-b=auto]')",timeout=180)
                 state=b.disk()
                 if state['phase']=='lost':
+                    assert state['wallet']==before_wallet and 'reward' not in state['last']
+                    losses+=1
+                    lost_throws+=state['last']['throws']
+                    print(card,state['last']['board'],'lost attempt',state['last']['attempts'],state['last']['reason'],flush=True)
                     assert state['lock'].get('attempt',0)<2,(card,state['last'],state['seed'])
                     b.act('next-board')
                     continue
+                received=[state['wallet'][key]-before_wallet[key] for key in currencies]
+                displayed=b.js("Array.from(document.querySelector('.reward-strip').querySelectorAll('.currency b'),n=>Number(n.textContent))")
+                assert received==quotes[count]==[state['last']['reward'][key] for key in currencies],(card,count,received)
+                assert displayed[:3]==received,(card,count,displayed,received)
                 count+=1
                 if state['phase']=='between':
                     b.act('next-board');continue
                 assert state['phase'] in ('receipt','complete'),state['phase']
                 receipt=state['receipts'][-1]
-                assert receipt['card']==card and count==len(receipt['outcomes'])
+                assert receipt['card']==card and count==len(receipt['outcomes'])==len(quotes)
+                assert [receipt['rewards'][key] for key in currencies]==quoted_total
                 selected.update(o['board'][0] for o in receipt['outcomes'])
                 print(card,count,'boards,',sum(o['throws'] for o in receipt['outcomes']),'throws',flush=True)
                 if n==4:
@@ -200,17 +223,21 @@ def run():
         board_count=sum(len(r['outcomes']) for r in state['receipts'])
         total=sum(o['throws'] for r in state['receipts'] for o in r['outcomes'])
         assert state['difficulty']==level
+        earned=[sum(r['rewards'][key] for r in state['receipts']) for key in currencies]
+        print('Confirmed victory payouts (jade, fragments, power):',*earned,flush=True)
         assert all('remaining' in o for r in state['receipts'] for o in r['outcomes'])
         assert len(state['receipts'])==12 and board_count==30 and len(selected)==7
+        assert losses==sum(o['attempts']-1 for r in state['receipts'] for o in r['outcomes'])
         assert 3 <= len(state['members']) <= 6 and state['teamGoods'] and state['relics']
         assert any(r['holder'] for r in state['relics'])
         for receipt in state['receipts']:
-            for outcome in receipt['outcomes']:
-                assert outcome['reward']=={'jade':160,'fragments':120,'power':20}
+            preview=b.js(f"Station.Journey.rewardPreview({json.dumps(receipt['card'])})")
+            assert [o['reward'] for o in receipt['outcomes']]==preview['boards']
+            assert receipt['rewards']==preview['total']
         assert b.js("Array.from(document.images).filter(i=>i.complete && !i.naturalWidth).map(i=>i.src)")==[]
         b.cmd('Page.reload');b.wait("document.querySelector('.ending')");assert state==b.disk()
         assert not b.errors,b.errors
-        print(f'PASS file:// browser auto journey level {level}, seed {state["seed"]}: 12 receipts, 30 boards, 7 modes, {total} throws. Saved finale survives refresh.',flush=True)
+        print(f'PASS file:// browser auto journey level {level}, seed {state["seed"]}: 12 receipts, 30 winning boards, 7 modes, {losses} retries, {total+lost_throws} total throws ({total} on wins). Saved finale survives refresh.',flush=True)
     finally:b.close()
 
 if __name__=='__main__':

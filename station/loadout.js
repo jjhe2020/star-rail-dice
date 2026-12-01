@@ -2,8 +2,8 @@
   'use strict';
   const S = globalThis.Station, J = S.Journey;
   const tabs = ['队伍', '跃迁', '碎片商店', '遗器'];
-  const currencyNames = {jade:'星琼', fragments:'宇宙碎片', power:'开拓力'};
-  const icon = key => `<img class="currency-icon" src="station/assets/${key}.png" alt="" draggable="false">`;
+  const currencyNames = S.currencyNames = {jade:'星琼', fragments:'宇宙碎片', power:'开拓力'};
+  const icon = S.currencyIcon = key => `<img class="currency-icon" src="station/assets/${key}.png" alt="" draggable="false">`;
   const amount = (key, value, gain = false) =>
     `<span class="currency">${icon(key)}<span>${currencyNames[key]}</span><b>${gain && value ? '+' : ''}${value}</b></span>`;
   S.currencyRow = (values, gain = false) => `<div class="currency-row">${Object.keys(currencyNames).map(k => amount(k, values[k], gain)).join('')}</div>`;
