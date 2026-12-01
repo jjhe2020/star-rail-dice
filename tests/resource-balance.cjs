@@ -34,36 +34,47 @@ function invoke(file,args) {
   if(p.status!==0)throw Error(file+" 未完成，退出状态 "+p.status);
 }
 const readJson=file=>JSON.parse(fs.readFileSync(file,"utf8"));
-function runPackages(dir,file,baseline,variants,count,offset,workers) {
+function runPackages(dir,file,baseline,variants,count,offset,workers,reuse) {
   const out=path.join(dir,file);
   const choices=Object.entries(variants).map(([name,u])=>name+":"+unitsText(u)).join("/");
   invoke("resource-packages.cjs",["--units="+unitsText(baseline),"--variants="+choices,"--count="+count,
-    "--offset="+offset,"--workers="+workers,"--out="+out]);
+    "--offset="+offset,"--workers="+workers,"--out="+out,...(reuse?["--reuse="+path.join(dir,reuse)]:[])]);
   return readJson(out);
 }
-async function calibrateOpening(primary,o,dir) {
+function measureOpening(primary,o,dir) {
   const f=require("./fixtures/resource-opening-fit.cjs"), baseline=primary.baselineUnits;
   const discovery=runPackages(dir,"packages-discovery.json",baseline,f.trialPrices(baseline),o.packages,0,o.workers);
   const fit=f.fitOpening(primary,discovery);
   const holdout=runPackages(dir,"packages-validation.json",baseline,{candidate:fit.units},o.packages,4096,o.workers);
   const checked=f.validateOpening(primary,fit,discovery,holdout);
-  const final=unitsText(checked.units)===unitsText(fit.units) ? holdout :
-    runPackages(dir,"packages-release.json",baseline,{candidate:checked.units},o.packages,4096,o.workers);
+  const prices=f.refinementPrices(primary,checked);
+  let refinedTraining=null,refinedHoldout=null;
+  if(Object.keys(prices).length>1) {
+    refinedTraining=runPackages(dir,"packages-refine-training.json",baseline,prices,o.packages,0,o.workers,"packages-discovery.json");
+    refinedHoldout=runPackages(dir,"packages-refine-validation.json",baseline,prices,o.packages,4096,o.workers,"packages-validation.json");
+  }
+  const refinement=f.selectRefinement(primary,checked,discovery,holdout,refinedTraining,refinedHoldout);
+  const final=unitsText(refinement.units)===unitsText(fit.units) ? holdout :
+    runPackages(dir,"packages-release.json",baseline,{candidate:refinement.units},o.packages,4096,o.workers,
+      refinedHoldout?"packages-refine-validation.json":"packages-validation.json");
+  return {fit,validation:checked,refinement,discovery,holdout,final};
+}
+async function calibrateOpening(primary,o,dir) {
+  const opening=measureOpening(primary,o,dir), selected=opening.refinement.units;
   const {confirm}=require("./resource-confirm.cjs");
   const hash=crypto.createHash("sha256");
   // The complete input, actual selected units and reconfirmation implementation govern reuse.
-  hash.update(JSON.stringify(primary)).update(unitsText(checked.units)).update(fs.readFileSync(require.resolve("./resource-confirm.cjs")));
+  hash.update(JSON.stringify(primary)).update(unitsText(selected)).update(fs.readFileSync(require.resolve("./resource-confirm.cjs")));
   const key=hash.digest("hex"), cache=path.join(dir,"confirmed.json");
   const previous=fs.existsSync(cache)?readJson(cache):null;
   let tested;
   if(previous?.key===key)tested=previous.report;
   else {
-    tested=await confirm(primary,checked.units,{workers:o.workers});
+    tested=await confirm(primary,selected,{workers:o.workers});
     fs.writeFileSync(cache+".tmp",JSON.stringify({key,report:tested})+"\n");
     fs.renameSync(cache+".tmp",cache);
   }
-  return {...tested,primaryRecommendedUnits:primary.recommendedUnits,recommendedUnits:checked.units,
-    opening:{fit,validation:checked,discovery,holdout,final}};
+  return {...tested,primaryRecommendedUnits:primary.recommendedUnits,recommendedUnits:selected,opening};
 }
 async function main(o) {
   const dir=path.resolve(o.out);
@@ -77,9 +88,15 @@ async function main(o) {
   const common=["--count="+o.routes,"--offset="+o.offset,"--workers="+o.workers];
   const before=path.join(dir,"before.json"), after=path.join(dir,"after.json");
   invoke("resource-routes.cjs",[...common,"--units="+unitsText(values.baselineUnits),"--out="+before]);
+  const coarseUnits=unitsText(values.opening.refinement.coarseUnits);
+  let coarseFile=null;
+  if(![values.baselineUnits,values.recommendedUnits].some(u=>unitsText(u)===coarseUnits)) {
+    coarseFile=path.join(dir,"coarse.json");
+    invoke("resource-routes.cjs",[...common,"--units="+coarseUnits,"--out="+coarseFile]);
+  }
   if(unitsText(values.baselineUnits)===unitsText(values.recommendedUnits)) fs.copyFileSync(before,after);
   else invoke("resource-routes.cjs",[...common,"--units="+unitsText(values.recommendedUnits),"--out="+after]);
-  const summary=writeSummary(values,before,after,path.join(dir,"summary.json"));
+  const summary=writeSummary(values,before,after,path.join(dir,"summary.json"),coarseFile);
   console.log("当前每份 → 建议每份（星琼、宇宙碎片、开拓力）");
   console.log(unitsText(summary.baselineUnits)+" → "+unitsText(summary.recommendedUnits));
   console.log("实际选关通关率（同一组种子）");
@@ -115,24 +132,28 @@ function verifyBuilds(value,route) {
     value.estimatorSignature!==digest(read("fixtures/resource-estimation.cjs")))
     throw Error("采样程序、买手、估值器或生产战斗内容与记录不符，请用当前版本复测");
 }
-function writeSummary(value,beforeFile,afterFile,file) {
+function writeSummary(value,beforeFile,afterFile,file,coarseFile=null) {
   const read=f=>JSON.parse(fs.readFileSync(f,"utf8"));
   const [before,after]=[read(beforeFile),read(afterFile)];
   verifyBuilds(value,before);
   if(before.signature!==after.signature || JSON.stringify(before.seeds)!==JSON.stringify(after.seeds) ||
      unitsText(before.units)!==unitsText(value.baselineUnits) || unitsText(after.units)!==unitsText(value.recommendedUnits))
     throw Error("路线测试版本、种子或份额与资源估值不一致");
+  const coarse=coarseFile?read(coarseFile):null;
+  if(coarse && (coarse.signature!==before.signature || JSON.stringify(coarse.seeds)!==JSON.stringify(before.seeds) ||
+      unitsText(coarse.units)!==unitsText(value.opening.refinement.coarseUnits)))
+    throw Error("中间候选路线的版本、种子或份额与验证记录不同");
   const compact=r=>({firstBoardLosses:Object.fromEntries(r.policies.map(p=>[p,r.rows.filter(x=>x.policy===p && x.wonBoards===0).length])),
-    summary:r.summary,paired:r.paired,signature:r.signature,levels:r.levels,
+    units:r.units,summary:r.summary,paired:r.paired,signature:r.signature,levels:r.levels,
     campaigns:r.rows.length,boards:r.rows.reduce((s,x)=>s+x.trace.reduce((k,t)=>k+t[2].length,0),0),
     attempts:r.rows.reduce((s,x)=>s+x.attempts,0),throws:r.rows.reduce((s,x)=>s+x.throws,0)});
   const summary={schema:1,baselineUnits:value.baselineUnits,recommendedUnits:value.recommendedUnits,
-    seeds:before.seeds,before:compact(before),after:compact(after)};
+    seeds:before.seeds,before:compact(before),...(coarse?{coarse:compact(coarse)}:{}),after:compact(after)};
   fs.writeFileSync(file,JSON.stringify(summary,null,2)+"\n");
-  require("./fixtures/resource-report.cjs").writeEvidence(value,before,after,summary,path.dirname(file));
+  require("./fixtures/resource-report.cjs").writeEvidence(value,before,after,summary,path.dirname(file),coarse);
   return summary;
 }
 if(require.main===module) {
   Promise.resolve().then(()=>main(parse(process.argv.slice(2)))).catch(e=>{console.error(e.message);process.exitCode=1;});
 }
-module.exports={writeSummary,calibrateOpening};
+module.exports={writeSummary,calibrateOpening,measureOpening};

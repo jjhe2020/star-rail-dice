@@ -80,7 +80,7 @@ function packageValues(report,variant) {
       relativeCi95:baseCI[0]>0?interval(draws.filter(row=>row[0]>0).map(row=>row[i]/row[0])):null}];
   }));
 }
-function writeEvidence(value,before,after,summary,dir) {
+function writeEvidence(value,before,after,summary,dir,coarse=null) {
   const valuationBefore=valuation(value,value.baselineUnits),valuationAfter=valuation(value,value.recommendedUnits);
   const contexts=value.configuration.contexts.map(c=>c.id);
   function compactRow(r) {
@@ -88,9 +88,14 @@ function writeEvidence(value,before,after,summary,dir) {
       r.variants.map(v=>[v.currency===null?-1:keys.indexOf(v.currency),v.amount,Number(v.win),v.throws,v.aliveHp,v.maxHp]),
       r.battles];
   }
-  function packages(r) {
+  function packages(r,includeRosters=false) {
     const labels=Object.keys(r.arms);
-    return {signature:r.signature,n:r.n,battles:r.battles,variants:r.variants,arms:r.arms,labels,
+    const rosters=includeRosters?r.rows.map(row=>{
+      const hashes=labels.map(l=>row.arms[l].rosterHash),unique=[...new Set(hashes)];
+      return [unique,hashes.map(h=>unique.indexOf(h))];
+    }):null;
+    return {signature:r.signature,priorSignature:r.priorSignature,n:r.n,battles:r.battles,computedBattles:r.computedBattles,
+      reusedBattles:r.reusedBattles,variants:r.variants,arms:r.arms,labels,...(rosters?{rosters}:{}),
       paired:r.paired,byContext:r.byContext,
       samples:r.rows.map(x=>[x.index,x.seed,x.boardId,x.level,labels.map(l=>{
         const a=x.arms[l];return [Number(a.win),a.throws,a.aliveHp,a.maxHp];
@@ -100,15 +105,18 @@ function writeEvidence(value,before,after,summary,dir) {
   const opening={fit:op.fit,validation:op.validation,purchases:require("../resource-purchase-audit.cjs").audit(op.final),
     originalCoinValues:packageValues(op.final,"baseline"),coinValues:packageValues(op.final,"candidate"),discovery:packages(op.discovery),holdout:packages(op.holdout),
     final:op.final===op.holdout?"holdout":packages(op.final)};
+  const {training:refineTraining,holdout:refineHoldout,...refinement}=op.refinement;
+  opening.refinement={...refinement,training:refineTraining?packages(refineTraining,true):null,holdout:refineHoldout?packages(refineHoldout,true):null};
   const evidence={schema:1,summary,opening,estimate:{configuration:value.configuration,signature:value.signature,estimatorSignature:value.estimatorSignature,
     baselineUnits:value.baselineUnits,fittedUnits:value.fittedUnits,primaryRecommendedUnits:value.primaryRecommendedUnits,recommendedUnits:value.recommendedUnits,
     training:value.training,validation:value.validation,candidateValidation:value.candidateValidation,
     confirmation:value.confirmation,valuationBefore,valuationAfter},
     encoding:{board:"[样本号,种子,情境编号,战斗种子,分支列表,实际物理求解数]；各分支=[币种编号(-1对照,0星琼,1碎片,2开拓力),注入量,胜1败0,投数,终局队伍剩余生命,队伍总生命]",
       package:"[样本号,旅程种子,盘,难度,按labels排列的结果]；结果=[胜1败0,投数,余血,总血]。final为holdout表示复用同一份独立检验。",
+      rosters:"余量复核 rosters 与 samples 同序，每项为 [该种子的唯一阵容SHA-256列表, 按labels排列的阵容索引]。同一行中相同索引代表相同战场、骰运与购置后的完整阵容。",
       route:"每行包含实际选卡和逐盘投数。正号为获胜、负号为失利，绝对值减一是投数。"},
     trials:{fit:value.rows.fit.map(compactRow),validation:value.rows.validation.map(compactRow)},
-    routes:{before:before.rows,after:after.rows}};
+    routes:{before:before.rows,...(coarse?{coarse:coarse.rows}:{}),after:after.rows}};
   const file=path.join(dir,"三资源等值实测.json");
   fs.writeFileSync(file,JSON.stringify(evidence)+"\n");
   fs.writeFileSync(path.join(dir,"三资源等值基准.md"),markdown(evidence));
@@ -148,12 +156,22 @@ function markdown(e) {
     "为检验开荒阶段，三名初始角色从零余额、空装备出发。对同一开局分别发放六种首盘礼包，再整备并进入同一个高风险战场。难度 10、15 的守舱和精英共四种情境等权；获得礼包的上盘难度不叠加到下盘。",
     "","标定先用 "+op.discovery.n+" 个种子，额外测量碎片及开拓力每份约为原量 50%、75%、150%、200% 的四个实测点（以整数发放）。跨阶段估值尚未给出稳定方向时，以五份单币与五份星琼的得分差选方向，再用 "+checked.n+" 个不同种子复核，双币礼包同步实打。原份额的得分差至少 2.5 分，候选在训练中至少缩短 1 分。同向远端候选需再多缩短 1 分才替换近端候选，训练及验证的配对重抽支持比例分别达到 70%、65%，且胜率差距扩大不超过 2.5 个百分点，才采用首单调整。",
     "","首单调整另检查包含该资源的两个双币礼包。如果任一礼包在多重比较后的同时区间上界仍显示胜率下降超过 2.5 个百分点，保留原份额。","",
-    "六情境独立估值建议 **"+nums(v.primaryRecommendedUnits)+"**，首单训练候选 **"+nums(op.fit.units)+"**，独立复核后本版采用 **"+nums(v.recommendedUnits)+"**。以下均是同一批新开局的下一盘实际结果。","",
-    "| 上盘已领礼包 | 原份额通关 | 本版通关 | 本版平均得分 / 100 |","| --- | ---: | ---: | ---: |");
+    "六情境独立估值建议 **"+nums(v.primaryRecommendedUnits)+"**，首单训练候选 **"+nums(op.fit.units)+"**，本版采用 **"+nums(v.recommendedUnits)+"**。以下均是同一批独立开局的下一盘实际结果。","",
+    "| 上盘已领礼包 | 原份额通关 | 首轮候选通关 | 本版通关 | 本版平均得分 / 100 |","| --- | ---: | ---: | ---: | ---: |");
   for(const arm of ["control","jade","fragments","power","jade+fragments","jade+power","fragments+power"]){
     const old=checked.arms[arm==="control"?arm:"baseline/"+arm], actual=checked.arms[arm==="control"?arm:"candidate/"+arm];
     const title=arm==="control"?"未追加资源":arm.includes("+")?arm.split("+").map(k=>names[k]).join("、")+"各 2 份":names[arm]+" 5 份";
-    report.push("| "+[title,old.wins+"/"+old.n,actual.wins+"/"+actual.n,pp(actual.meanScore)].join(" | ")+" |");
+    const first=op.holdout.arms[arm==="control"?arm:"candidate/"+arm];
+    report.push("| "+[title,old.wins+"/"+old.n,first.wins+"/"+first.n,actual.wins+"/"+actual.n,pp(actual.meanScore)].join(" | ")+" |");
+  }
+  if(op.refinement.acceptedVariant){
+    const selected=op.refinement.trials.find(t=>t.variant===op.refinement.acceptedVariant);
+    report.push("","首轮份额通过五份礼包复核后，程序把上涨的币种每份减一，检查兑换门槛。逐种子核对表明，五份单币礼包购置后的全队阵容与首轮候选完全相同，所有含该币的双币礼包购置后的阵容与原份额完全相同。训练 "+selected.training.seeds+" 组、独立复核 "+selected.holdout.seeds+" 组均满足，因此份额从 **"+nums(op.refinement.coarseUnits)+"** 细调为 **"+nums(op.refinement.units)+"**。");
+    for(const k of selected.currencies){
+      const unit=op.refinement.units[k],old=op.refinement.coarseUnits[k];
+      const single=selected.holdout.single[k].stats;
+      report.push("","首盘五份"+names[k]+"从 "+5*old+" 调至 "+5*unit+"，买手整备后的平均余额从 "+single.current.meanRemainder[k].toFixed(1)+" 变为 "+single[selected.variant].meanRemainder[k].toFixed(1)+"。双币礼包中的"+names[k]+"从 "+2*old+" 调至 "+2*unit+"。完整旅程会携带余额进入后续批次，其影响另用整趟比较衡量。");
+    }
   }
   report.push("","按首单独立验证衡量，每投一单位原币的平均价值如下。先减去不给资源的得分，再除以礼包实际发放量，以同组的 1 星琼为基准。","",
     "| 原币 | 原份额下的相对价值 | 本版份额下的相对价值（配对95%区间） |","| --- | ---: | ---: |");
@@ -186,7 +204,7 @@ function markdown(e) {
   }
   const actualPurchases=op.purchases["candidate/fragments+power"];
   report.push("","碎片与开拓力双币礼包中，"+actualPurchases.idleShop+"/"+actualPurchases.runs+" 个开局在初始货架上买不起商品。若立即付费刷新一次，其中 "+actualPurchases.affordableOnFirstRefresh+" 个会出现买得起的商品。本轮战斗按保留碎片的买手实打。用以下命令可重建每个礼包的购买、余额与穿戴记录。","",
-    "```sh","node tests/resource-purchase-audit.cjs dist/resource-balance/packages-validation.json power jade+power fragments+power","```");
+    "```sh","node tests/resource-purchase-audit.cjs dist/resource-balance/"+(op.final==="holdout"?"packages-validation":"packages-release")+".json power jade+power fragments+power","```");
   report.push("","## AI 实际选关","",
     "每套价格使用相同的 "+s.seeds.length+" 个旅程种子，均分在难度 "+s.after.levels.join("、")+"。四种策略分别优先拿星琼、碎片、开拓力，或按种子选卡、不偏向币种。优先策略选目标资源份数最高的卡，同分和无偏好策略均按独立的种子排序。接卡前用相同策略消费整备。每盘最多重试两次，完整打赢 12 张委托、30 盘才计通关。","",
     "| 选关策略 | 原份额通关 | 本版通关 | 本版通关率（逐策略95%区间） | 本版平均胜盘 / 30 | 首盘即终止 |",
@@ -199,6 +217,16 @@ function markdown(e) {
   for(const level of s.after.levels) {
     const byLevel=Object.keys(names).map(p=>s.after.summary[p].byLevel.find(r=>r.level===level));
     report.push("| "+[level,...byLevel.map(r=>r.wins+"/"+r.n)].join(" | ")+" |");
+  }
+  if(s.coarse){
+    const headings=["原份额","首轮候选","本版"];
+    report.push("","三套价格复用同一批旅程种子，可以逐趟比较。首单的训练与独立复核各用各自的种子；以下路线胜率表示这批调价对照的结果。","",
+      "| 实测份额（星琼 / 碎片 / 开拓力） | "+Object.values(names).join(" | ")+" | 三条偏好路线最大差距 |","| --- | ---: | ---: | ---: | ---: | ---: |");
+    [s.before,s.coarse,s.after].forEach((round,i)=>{
+      const rates=keys.map(k=>round.summary[k].rate);
+      report.push("| "+[headings[i]+" "+nums(round.units),...Object.keys(names).map(k=>pct(round.summary[k].rate)),
+        pp(Math.max(...rates)-Math.min(...rates))+" 个百分点"].join(" | ")+" |");
+    });
   }
   report.push("","胜率差及区间的单位为百分点。实际路线也包含首盘失利、不同目标及单币难度带来的差异。固定战场的估值用于调份额，整趟比较用于观察选关策略的实际收益。下表列同种子通关率之差，正值表示左侧策略通关更多。三组同时区间用于检验 ±10 个百分点的设计容差。","",
     "| 选关策略对照 | 原差距 | 本版差距 | 本版同时 95% 区间 | 仅左 / 仅右通关 | Holm 校正 p |",

@@ -1,5 +1,6 @@
 "use strict";
 
+const assert=require("node:assert/strict");
 const keys=["jade","fragments","power"];
 const mean=values=>values.reduce((sum,n)=>sum+n,0)/values.length;
 const label=(v,c)=>v+"/"+c;
@@ -82,4 +83,99 @@ function validateOpening(primary,discoveryFit,discovery,holdout) {
   }
   return {units,decisions};
 }
-module.exports={trialPrices,fitOpening,validateOpening};
+// At most two currencies are eligible. Try the joint one-unit step first; if it
+// fails, try each currency in catalog order. Wins and scores do not rank proposals.
+function refinementPrices(primary,checked) {
+  const current=checked.units, variants={current:{...current}};
+  const eligible=keys.filter(k=>checked.decisions[k]?.adoptedOpeningAdjustment &&
+    primary.recommendedUnits[k]===primary.baselineUnits[k] && current[k]>primary.baselineUnits[k]);
+  const subsets=eligible.length>1?[eligible,...eligible.map(k=>[k])]:eligible.map(k=>[k]);
+  for(const subset of subsets) {
+    const proposed={...current};
+    for(const k of subset) proposed[k]--;
+    variants["step_"+subset.join("_")]=proposed;
+  }
+  return variants;
+}
+
+function verifyRefinementSample(report,source,prices) {
+  assert.ok(source.rows.length>0,"首单余量比较缺少来源样本");
+  assert.deepEqual(report.variants,{baseline:source.variants.baseline,...prices},"首单余量比较的报价不符");
+  assert.deepEqual(report.packages,source.packages,"礼包份额发生变化");
+  assert.equal(report.priorSignature,source.signature,"首单余量比较没有关联对应阶段的来源");
+  const original=new Map(source.rows.map(row=>[row.seed,row]));
+  assert.equal(original.size,source.rows.length,"来源阶段的种子重复");
+  assert.equal(report.rows.length,source.rows.length,"余量比较有缺失种子");
+  const seen=new Set();
+  for(const row of report.rows) {
+    const before=original.get(row.seed);
+    assert.ok(before&&!seen.has(row.seed),"余量比较的种子不匹配");seen.add(row.seed);
+    for(const k of ["index","inventorySeed","battleSeed","formationSeed","level","batch","boardId","initial","profile","curveVersion"])
+      assert.deepEqual(row[k],before[k],"首单余量比较的起点或战场不一致 "+k);
+    assert.deepEqual(row.arms.control,before.arms.control,"首单余量比较的对照战果不一致");
+    for(const name of Object.keys(report.packages))
+      assert.deepEqual(row.arms["baseline/"+name],before.arms["baseline/"+name],"复测没有保持基线礼包 "+name);
+  }
+  return seen;
+}
+
+function checkPackage(rows, name, proposed, target, currencies) {
+  let sameRoster=0;
+  const stats=Object.fromEntries(["baseline","current",proposed].map(k=>[k,{wins:0,meanScore:0,meanRemainder:{}}]));
+  for(const stat of Object.values(stats)) for(const k of currencies) stat.meanRemainder[k]=0;
+  for(const row of rows) {
+    const arm=variant=>row.arms[label(variant,name)];
+    const option=arm(proposed), reference=arm(target);
+    assert.ok([option,reference].every(a=>/^[a-f0-9]{64}$/.test(a?.rosterHash)),"首单余量比较缺少阵容哈希");
+    if(option.rosterHash===reference.rosterHash) {
+      sameRoster++;
+      for(const k of ["win","throws","score","aliveHp","maxHp","reason"]) assert.deepEqual(option[k],reference[k],"同种子同阵容战果冲突");
+    }
+    for(const [variant,stat] of Object.entries(stats)) {
+      const a=arm(variant);
+      assert.ok(typeof a.win==="boolean" && Number.isFinite(a.score) && currencies.every(k=>Number.isSafeInteger(a.wallet[k])),"首单余量比较的战果或余额不完整");
+      stat.wins+=Number(a.win);stat.meanScore+=a.score;
+      for(const k of currencies) stat.meanRemainder[k]+=a.wallet[k];
+    }
+  }
+  for(const stat of Object.values(stats)) {
+    stat.meanScore/=rows.length;
+    for(const k of currencies) stat.meanRemainder[k]/=rows.length;
+  }
+  return {target,proposed,runs:rows.length,sameRoster,stats};
+}
+function checkRefinement(report,proposed,currencies) {
+  const single={},mixed={};
+  for(const k of currencies) {
+    single[k]=checkPackage(report.rows,k,proposed,"current",currencies);
+  }
+  for(const name of ["jade+fragments","jade+power","fragments+power"]) {
+    if(name.split("+").some(k=>currencies.includes(k)))
+      mixed[name]=checkPackage(report.rows,name,proposed,"baseline",currencies);
+  }
+  const passed=[...Object.values(single),...Object.values(mixed)].every(c=>c.sameRoster===c.runs);
+  return {seeds:report.rows.length,single,mixed,passed};
+}
+function selectRefinement(primary,checked,discovery,validation,training,holdout) {
+  const prices=refinementPrices(primary,checked),coarseUnits={...checked.units};
+  const result={coarseUnits,units:{...coarseUnits},currentVariant:"current",baselineVariant:"baseline",
+    acceptedVariant:null,rule:"只回退首单复核独立支持上涨的货币，每份减一。训练和复核逐种子检查：五份单币阵容须与粗调相同，所有受影响的双币阵容须与起始份额相同。得分和余额只作记录。",
+    trials:[],training,holdout};
+  if(Object.keys(prices).length===1) return result;
+  assert.ok(typeof training.signature==="string" && training.signature===holdout.signature,"余量训练、独立复核的采样器指纹不一致");
+  const trainingSeeds=verifyRefinementSample(training,discovery,prices);
+  const independentSeeds=verifyRefinementSample(holdout,validation,prices);
+  assert.ok(![...independentSeeds].some(seed=>trainingSeeds.has(seed)),"余量训练和独立复核种子重合");
+  for(const [variant,proposedUnits] of Object.entries(prices).slice(1)) {
+    const currencies=keys.filter(k=>proposedUnits[k]!==coarseUnits[k]);
+    const trial={variant,proposedUnits,currencies,training:checkRefinement(training,variant,currencies),
+      holdout:checkRefinement(holdout,variant,currencies)};
+    trial.passed=trial.training.passed && trial.holdout.passed;
+    result.trials.push(trial);
+    if(!result.acceptedVariant && trial.passed) {
+      result.acceptedVariant=variant;result.units={...proposedUnits};
+    }
+  }
+  return result;
+}
+module.exports={trialPrices,fitOpening,validateOpening,refinementPrices,selectRefinement};
