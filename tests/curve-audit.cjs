@@ -42,6 +42,7 @@ function compact(a){
 // the next roster; none is counted in the actual result.
 function schedule(seed,level,route,curveVersion){
   const s=J.initial(seed,"curve-"+seed,level),specs=[];
+  delete s.offerVersion;
   if(curveVersion!=null)s.difficultyCurve=curveVersion;
   for(const id of route){
     rig(s);J.accept(s,id);
@@ -85,6 +86,7 @@ function evaluateBoard(spec){
 }
 function verifyCompletedRoute(job,boards){
   const s=J.initial(job.seed,"curve-"+job.seed,job.level);
+  delete s.offerVersion;
   if(job.curveVersion!=null)s.difficultyCurve=job.curveVersion;
   const sorted=boards.slice().sort((a,b)=>a.index-b.index);
   let k=0;

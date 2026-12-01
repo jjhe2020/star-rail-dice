@@ -49,9 +49,7 @@
     previousLastBase=firstBase+card.boards.length-1;
   }
   const mixedFocus=[['jade','fragments'],['fragments','power'],['power','jade']];
-  function rewardPreview(cardId){
-    const card=byCard.get(cardId);
-    requireThat(card,'未找到委托。');
+  function legacyQuote(card){
     const route='ABCDE'.indexOf(card.id.slice(-1));
     const focus=route<3?[currencies[route]]:mixedFocus[(card.batch-5+route-3)%3].slice();
     const boost=focus.length===1?2:1, discount=focus.length===1?1:2;
@@ -61,7 +59,7 @@
         key,(base+(focus.includes(key)?boost:-discount))*rewardUnits[key]
       ]));
     });
-    return {focus,boards,total:boards.reduce(addReward,emptyWallet())};
+    return {focus,shares:null,boards,total:boards.reduce(addReward,emptyWallet())};
   }
   const clone=o=>JSON.parse(JSON.stringify(o));
   const difficultyOf=s=>S.Difficulty.normalize(s?.difficulty,1);
@@ -82,6 +80,63 @@
     return Math.floor(((x^x>>>14)>>>0)/4294967296*length);
   }
   function pick(s,values){return values[randomIndex(s,values.length)]}
+  function shuffle(values,seed,key){
+    const stream={rngState:pathSeed(seed,key)},result=values.slice();
+    for(let i=result.length-1;i>0;i--){
+      const j=randomIndex(stream,i+1);
+      [result[i],result[j]]=[result[j],result[i]];
+    }
+    return result;
+  }
+  function offers(s,batch=s.batch){
+    const pool=S.levels.cards.filter(c=>c.batch===batch);
+    if(s.offerVersion!==1)return pool;
+    const selected=new Set(shuffle(pool,s.seed,'contracts/cards/'+batch).slice(0,3));
+    return pool.filter(c=>selected.has(c));
+  }
+  function sharesFor(s,card){
+    // Card selection, assignment of the harder job and rotation of its currency
+    // have independent streams. A three-batch block offers each single focus once.
+    const batch=card.batch, cycle=Math.floor((batch-1)/3),pos=(batch-1)%3;
+    const jobs=shuffle(offers(s,batch),s.seed,'contracts/types/'+batch);
+    const slot=jobs.findIndex(c=>c.id===card.id);
+    requireThat(slot>=0,'这份委托不在本趟报价中。');
+    const order=shuffle(currencies,s.seed,'contracts/focus/'+cycle);
+    const direction=shuffle([1,2],s.seed,'contracts/pair/'+cycle)[0];
+    const single=order[pos],partner=order[(pos+direction)%3],shares=emptyWallet();
+    for(const key of currencies){
+      if(slot===0)shares[key]=key===single?5:0;
+      else if(slot===1)shares[key]=key===single?0:2;
+      else shares[key]=key===single||key===partner?2:0;
+    }
+    return shares;
+  }
+  function shareScale(card,index){
+    if(typeof card==='string')card=byCard.get(card);
+    requireThat(card && Number.isInteger(index) && index>=0 && index<card.boards.length,'委托盘序无效。');
+    return (batchRewardBase.get(card.batch)+index)/batchRewardBase.get(1);
+  }
+  function rewardPreview(id,s){
+    const card=byCard.get(id);
+    requireThat(card,'未找到委托。');
+    if(s?.offerVersion!==1)return legacyQuote(card);
+    const shares=sharesFor(s,card),focus=currencies.filter(key=>shares[key]>0);
+    const units=s.lock?.card===id?s.lock.shareUnits:S.resourceValues;
+    const boards=card.boards.map((_,index)=>{
+      const scale=shareScale(card,index);
+      return Object.fromEntries(currencies.map(key=>[key,shares[key]*Math.round(units[key]*scale)]));
+    });
+    return {focus,shares,boards,total:boards.reduce(addReward,emptyWallet())};
+  }
+  function challengeOptions(s,id){
+    const card=byCard.get(id);
+    requireThat(card,'未找到委托。');
+    const singleCurrency=s.offerVersion===1 && Object.values(sharesFor(s,card)).includes(5);
+    return {curveVersion:curveOf(s),strengthSeed:s.seed>>>0,batch:card.batch,singleCurrency};
+  }
+  function cardChallenge(s,id){
+    return S.Difficulty.profile(difficultyOf(s),challengeOptions(s,id));
+  }
   function refreshOffers(s){
     const pool=Object.keys(goods).filter(n=>goods[n].kind==='blessing'||!s.teamGoods[n]);
     const offers=[];
@@ -91,7 +146,7 @@
     s.shop.offers=offers;
   }
   function initial(seed,id,difficulty=10){
-    const s={version:2,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:S.Difficulty.currentVersion,
+    const s={version:2,offerVersion:1,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:S.Difficulty.currentVersion,
       phase:'board',batch:1,members:names.slice(0,3).map(name=>({name,eidolon:0})),wallet:emptyWallet(),
       cones:{},teamGoods:{},relics:[],shop:{offers:[],refreshCost:10},rngState:pathSeed(seed,'progression'),
       contractSerial:0,lock:null,receipts:[],last:null};
@@ -172,8 +227,10 @@
   function accept(s,id){
     requireThat(s.phase==='board','需要在委托板接取。');
     requireThat(byCard.get(id)?.batch===s.batch,'这份委托不属于当前批次。');
+    requireThat(offers(s).some(card=>card.id===id),'这份委托不在本趟报价中。');
     s.contractSerial++;
     s.lock={card:id,index:0,attempt:0,roster:hand(s),outcomes:[]};
+    if(s.offerVersion===1)s.lock.shareUnits={...S.resourceValues};
     s.phase='playing';s.last=null;
   }
   function addReward(wallet,reward){
@@ -188,7 +245,7 @@
     if(result.remaining)record.remaining={...result.remaining};
     s.last=record;
     if(!record.win){s.phase='lost';return true}
-    record.reward=rewardPreview(card.id).boards[l.index];
+    record.reward=rewardPreview(card.id,s).boards[l.index];
     addReward(s.wallet,record.reward);
     l.outcomes.push(record);
     if(l.index+1<card.boards.length){l.index++;s.phase='between';return true}
@@ -210,10 +267,11 @@
     const l=s.lock,c=byCard.get(l.card),attempt=l.attempt||0;
     const path=c.id+'/'+l.index+(attempt?'/retry/'+attempt:'');
     return {boardId:c.boards[l.index],data:S.levels,seed:pathSeed(s.seed,path),difficulty:difficultyOf(s),
-      curveVersion:curveOf(s),strengthSeed:s.seed>>>0,batch:s.batch,attempt,roster:clone(l.roster)};
+      ...challengeOptions(s,c.id),attempt,roster:clone(l.roster)};
   }
   function migrateLegacy(old){
     const s=initial(old.seed,old.id,old.difficulty);
+    delete s.offerVersion;
     for(const key of ['batch','phase','difficulty','difficultyCurve'])s[key]=old[key];
     s.members=old.members.map(m=>({name:m.name,eidolon:m.level-1+Number(!!m.engraved)}));
     s.wallet.jade=warpCost*(Number(!!old.freeRecruit)+old.supply+Number(old.etch==='open'));
@@ -250,7 +308,8 @@
     if(old.last)s.last=old.last.win?{...old.last,reward:{...legacyVictoryReward}}:{...old.last};
     return s;
   }
-  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,currencies,rewardPreview,zones,modes,byCard,
+  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,currencies,
+    offers,shareScale,rewardPreview,cardChallenge,get shareUnits(){return S.resourceValues},zones,modes,byCard,
     initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,equipRelic,equipCone,
     accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy};
 })();

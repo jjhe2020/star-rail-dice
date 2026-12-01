@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-for(const file of ['levels','difficulty','journey','storage','physics','combat-rules','engine']){
+for(const file of ['levels','difficulty','resource-values','journey','storage','physics','combat-rules','engine']){
   require('../station/'+file);
 }
 const {Difficulty,Journey:J,Storage,Engine}=globalThis.Station;
@@ -34,6 +34,7 @@ test('archived v2 enemy formation retains the original three campaign anchors',(
 test('active archived journeys retain their original chosen difficulty and exact enemy stats after retry',()=>{
   const original=J.initial(405,'legacy-10',10);
   delete original.difficultyCurve;
+  delete original.offerVersion;
   J.accept(original,'01A');
   const s=reload(original),cfg=J.config(s);
   assert.equal(cfg.curveVersion,1);assert.equal(cfg.difficulty,10);
@@ -51,7 +52,7 @@ test('active archived journeys retain their original chosen difficulty and exact
 for(const version of [2,3])test('campaign curve v'+version+' retains the saved seed and batch through refresh, retry and next commission',()=>{
   const s=J.initial(148,'new-10',10);
   assert.equal(s.difficultyCurve,3);
-  if(version===2)s.difficultyCurve=2;
+  if(version===2){s.difficultyCurve=2;delete s.offerVersion}
   J.accept(s,'01A');
   const cfg=J.config(s),first=enemies(s);
   assert.equal(cfg.curveVersion,version);assert.equal(cfg.strengthSeed,148);assert.equal(cfg.batch,1);

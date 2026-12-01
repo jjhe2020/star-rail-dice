@@ -3,7 +3,7 @@
 const {Worker,isMainThread,parentPort,workerData}=require("node:worker_threads");
 const fs=require("node:fs");
 const os=require("node:os");
-for(const file of ["levels","difficulty","physics","combat-rules","engine","tactician","journey"])require("../station/"+file+".js");
+for(const file of ["levels","difficulty","physics","combat-rules","engine","tactician","resource-values","journey"])require("../station/"+file+".js");
 const S=globalThis.Station,J=S.Journey;
 const currentTactician=S.Tactician,currentPlan=S.Engine.prototype.plan;
 let baselineTactician,baselinePlan;
@@ -53,6 +53,7 @@ function campaign(job){
   const {level,seed,route,retries,limit}=job;
   usePolicy(job.policy);
   const s=J.initial(seed,"calibration-"+seed,level),attempts=[],times=[];
+  delete s.offerVersion; // Historical fixed-route difficulty benchmark.
   if(job.curveversion!=null)s.difficultyCurve=job.curveversion;
   for(const card of route){
     rig(s);J.accept(s,card);

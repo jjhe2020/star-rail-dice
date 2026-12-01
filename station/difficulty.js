@@ -61,19 +61,23 @@
     const unit=((x^(x>>>16))>>>0)/4294967296;
     return formationSpread*(2*unit-1);
   }
-  function profile(value,{curveVersion=currentVersion,batch=7,strengthSeed}={}){
-    const level=normalize(value);
-    if(curveVersion===1)return legacyProfile(level);
-    const offset=strengthSeed==null?0:formationOffset(strengthSeed);
-    return atBatch(level,curveVersion,Math.max(1,Math.min(12,batch)),offset);
+  function applyContract(profile,singleCurrency){
+    if(!singleCurrency)return profile;
+    return {...profile,health:profile.health*1.04,attack:profile.attack*1.04};
   }
-  function range(value,curveVersion=currentVersion){
+  function profile(value,{curveVersion=currentVersion,batch=7,strengthSeed,singleCurrency=false}={}){
     const level=normalize(value);
-    if(curveVersion===1)return {low:legacyProfile(level),high:legacyProfile(level)};
+    if(curveVersion===1)return applyContract(legacyProfile(level),singleCurrency);
+    const offset=strengthSeed==null?0:formationOffset(strengthSeed);
+    return applyContract(atBatch(level,curveVersion,Math.max(1,Math.min(12,batch)),offset),singleCurrency);
+  }
+  function range(value,curveVersion=currentVersion,includeSingle=false){
+    const level=normalize(value);
+    if(curveVersion===1)return {low:legacyProfile(level),high:applyContract(legacyProfile(level),includeSingle)};
     const turningPoints=[1,3,8,12].flatMap(batch=>[-formationSpread,formationSpread]
       .map(offset=>atBatch(level,curveVersion,batch,offset)));
     turningPoints.sort((a,b)=>a.tempo-b.tempo);
-    return {low:turningPoints[0],high:turningPoints.at(-1)};
+    return {low:turningPoints[0],high:applyContract(turningPoints.at(-1),includeSingle)};
   }
   function targetProbability(value,curveVersion=currentVersion){
     const level=normalize(value);

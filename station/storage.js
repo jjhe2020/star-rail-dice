@@ -39,6 +39,7 @@
   function valid(s){
     const J=S.Journey,legacy=s?.version===1;
     if((!legacy&&s?.version!==2)||typeof s.id!=='string'||!integer(s.seed,0,0xffffffff)||!integer(s.batch,1,12))return false;
+    if(s.offerVersion!==undefined&&(legacy||s.offerVersion!==1))return false;
     if(s.difficulty!=null&&S.Difficulty.normalize(s.difficulty,null)!==s.difficulty)return false;
     if(s.difficultyCurve!==undefined&&!S.Difficulty.isSupported(s.difficultyCurve))return false;
     if(!['board','playing','between','lost','receipt','complete'].includes(s.phase)||!Array.isArray(s.members)||s.members.length<3||s.members.length>6)return false;
@@ -51,13 +52,16 @@
     const won=(o,id)=>o?.win===true&&o.board===id&&typeof o.reason==='string'&&integer(o.throws)&&(legacy||wallet(o.reward));
     if(!s.receipts.every((r,i)=>{
       const c=J.byCard.get(r?.card);
-      return c?.batch===i+1&&r.batch===c.batch&&(legacy?Array.isArray(r.rewards):wallet(r.rewards))&&
+      return c?.batch===i+1&&r.batch===c.batch&&(!s.offerVersion||J.offers(s,c.batch).includes(c))&&
+        (legacy?Array.isArray(r.rewards):wallet(r.rewards))&&
         Array.isArray(r.outcomes)&&r.outcomes.length===c.boards.length&&r.outcomes.every((o,j)=>won(o,c.boards[j]))&&
         (legacy||J.currencies.every(key=>r.rewards[key]===r.outcomes.reduce((total,o)=>total+o.reward[key],0)));
     }))return false;
     if(['playing','between','lost'].includes(s.phase)){
       const l=s.lock,c=J.byCard.get(l?.card);
       if(c?.batch!==s.batch||!integer(l.index,0,c.boards.length-1)||!integer(l.attempt??0))return false;
+      if(s.offerVersion===1&&(!J.offers(s).includes(c)||!object(l.shareUnits)||
+        !J.currencies.every(key=>Number.isFinite(l.shareUnits[key])&&l.shareUnits[key]>0)))return false;
       if(!Array.isArray(l.outcomes)||l.outcomes.length!==l.index||!l.outcomes.every((o,i)=>won(o,c.boards[i])))return false;
       const originalDice=legacy||l.legacyRoster===true;
       if(!Array.isArray(l.roster)||l.roster.length<3||l.roster.length>s.members.length||

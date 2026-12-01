@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const file of ['levels', 'difficulty', 'journey', 'storage']) require('../station/' + file);
+for (const file of ['levels', 'difficulty', 'resource-values','journey', 'storage']) require('../station/' + file);
 const {Journey: J, Storage} = globalThis.Station;
 const newRun = () => J.initial(235, 'economy-test');
 const win = {win:true, reason:'通路已打开', throws:4};
@@ -16,12 +16,14 @@ function reload(state) {
 
 test('each real battle pays once, including another contract on the same route', () => {
   const s = newRun();
-  const [firstPrize] = J.rewardPreview('01A').boards;
-  const [secondPrize, thirdPrize] = J.rewardPreview('02A').boards;
-  J.accept(s, '01A');
+  const paysPower=batch=>J.offers(s,batch).find(c=>J.rewardPreview(c.id,s).shares.power>0).id;
+  const firstId=paysPower(1),secondId=paysPower(2);
+  const [firstPrize] = J.rewardPreview(firstId,s).boards;
+  const [secondPrize, thirdPrize] = J.rewardPreview(secondId,s).boards;
+  J.accept(s, firstId);
   const abandoned = J.fightKey(s);
   J.abandon(s);
-  J.accept(s, '01A');
+  J.accept(s, firstId);
   assert.equal(J.outcome(s, abandoned, win), false);
   const first = J.fightKey(s);
   assert.throws(() => J.warp(s));
@@ -33,28 +35,28 @@ test('each real battle pays once, including another contract on the same route',
   assert.deepEqual(s.wallet, firstPrize);
   assert.deepEqual(s.receipts[0].rewards, firstPrize);
   J.nextBatch(s);
-  J.accept(s, '02A');
+  J.accept(s, secondId);
   const token = J.fightKey(s);
   J.outcome(s, token, win);
   assert.equal(s.phase, 'between');
   assert.deepEqual(s.last.reward, secondPrize);
   assert.equal(J.outcome(reload(s), token, win), false);
   J.abandon(s);
-  J.accept(s, '02A');
+  J.accept(s, secondId);
   J.outcome(s, J.fightKey(s), win);
   assert.deepEqual(s.wallet, sum(firstPrize,secondPrize,secondPrize));
-  const [relic] = J.farmRelics(s, 'gold');
+  const [relic] = J.farmRelics(s, 'purple');
   J.equipRelic(s, relic.id, '三月七');
   J.startNext(s);
   assert.equal(J.config(reload(s)).roster[0].relics[0].id, relic.id);
   J.outcome(s, J.fightKey(s), win);
   assert.deepEqual(s.receipts.at(-1).rewards, sum(secondPrize,thirdPrize));
   const expected = sum(firstPrize,secondPrize,secondPrize,thirdPrize);
-  expected.power -= 40;
+  expected.power -= J.relicCosts.purple;
   assert.deepEqual(s.wallet, expected);
 });
 
-test('all twelve batches offer three distinct single-resource routes with equal buying-power budgets', () => {
+test('archived journeys keep their original static three-currency offers and receipts', () => {
   let previousLastBoards = [], boardCount = 0;
   const firstBase = [18,22,27,32,38,44,51,58,65,72,79,86];
   const units = {jade:8,fragments:6,power:1};
@@ -69,7 +71,7 @@ test('all twelve batches offer three distinct single-resource routes with equal 
       assert.equal(preview.boards.length,cards[index].boards.length);
       assert.deepEqual(preview.total,sum(...preview.boards));
       // Evaluate each actual contract against its displayed amounts, including mixed late routes.
-      const s = newRun(); s.batch = batch;
+      const s = newRun(); delete s.offerVersion; s.batch = batch;
       J.accept(s,cards[index].id);
       for(let i=0;i<length;i++){
         const payout=preview.boards[i];
@@ -134,6 +136,7 @@ test('one draw consumes 160 jade and every copy obeys its own rank and overflow 
 
 test('an existing wallet and settled flat-rate victories survive a mid-contract reward schedule change', () => {
   const s = newRun();
+  delete s.offerVersion;
   s.difficultyCurve=2;
   J.accept(s,'01A'); J.outcome(s,J.fightKey(s),win); J.nextBatch(s);
   J.accept(s,'02C'); J.outcome(s,J.fightKey(s),win);

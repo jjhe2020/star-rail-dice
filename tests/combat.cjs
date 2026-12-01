@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-for(const file of ["levels","difficulty","physics","combat-rules","engine","journey"]) require("../station/"+file+".js");
+for(const file of ["levels","difficulty","physics","combat-rules","engine","resource-values","journey"]) require("../station/"+file+".js");
 const spendRewards=require("./fixtures/spend-rewards.cjs");
 const S=globalThis.Station;
 const R=S.combat;
@@ -213,6 +213,7 @@ test("mirror practice can produce both a player victory and a defeat through rea
 
 test("complete 30 boards on a legal campaign, including all seven modes, through real throws",()=>{
   const J=S.Journey,s=J.initial(148,"run-verified",1);
+  delete s.offerVersion;
   s.difficultyCurve=1; // Replay the archived starter-strength combat fixture.
   const route=["01A","02C","03A","04B","05B","06C","07C","08B","09B","10B","11D","12A"];
   const count=new Set();let boards=0,throws=0,retries=0;
@@ -266,6 +267,7 @@ test("legal three, four and six person campaigns can complete every final contra
   }
   for(const size of [3,4,6]) {
     const s=J.initial(743+size,"crew-"+size,1);
+    delete s.offerVersion;
     s.difficultyCurve=1;
     for(const id of lead) {
       spendRewards(s,size);

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-for(const file of ['levels','difficulty','journey','physics','combat-rules','engine','tactician']){
+for(const file of ['levels','difficulty','resource-values','journey','physics','combat-rules','engine','tactician']){
   require('../station/'+file+'.js');
 }
 const {Difficulty,Journey:J,Engine,Tactician}=globalThis.Station;

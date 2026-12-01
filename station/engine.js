@@ -60,12 +60,12 @@
 
   class Engine {
     constructor({boardId="清1", data=S.levels, roster, seed=1, recordFrames=true, difficulty, attempt=0,
-      curveVersion=difficulty==null?1:S.Difficulty.currentVersion, strengthSeed=seed, batch=7}) {
+      curveVersion=difficulty==null?1:S.Difficulty.currentVersion, strengthSeed=seed, batch=7, singleCurrency=false}) {
       this.data=data;
       this.curveVersion=S.Difficulty.isSupported(curveVersion)?curveVersion:S.Difficulty.currentVersion;
       this.strengthSeed=strengthSeed>>>0;
       this.batch=batch;
-      this.challenge=S.Difficulty.profile(difficulty??1,{curveVersion:this.curveVersion,strengthSeed:this.strengthSeed,batch});
+      this.challenge=S.Difficulty.profile(difficulty??1,{curveVersion:this.curveVersion,strengthSeed:this.strengthSeed,batch,singleCurrency});
       this.difficulty=this.challenge.level;
       this.attempt=attempt;
       this.boardId=boardId;
