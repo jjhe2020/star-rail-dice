@@ -153,7 +153,7 @@ function levelsOf(s){
 }
 function fingerprint(){
   const hash=crypto.createHash("sha256");
-  for(const name of ["../station/levels.js","../station/difficulty.js","../station/physics.js","../station/vendor/cannon.min.js",
+  for(const name of ["../station/levels.js","../station/difficulty.js","../station/shop-goods.js","../station/physics.js","../station/vendor/cannon.min.js",
     "../station/combat-rules.js","../station/engine.js","../station/tactician.js","../station/journey.js","calibrate.cjs","fixtures/spend-rewards.cjs","curve-audit.cjs"]){
     hash.update(name);hash.update(fs.readFileSync(path.join(__dirname,name)));
   }

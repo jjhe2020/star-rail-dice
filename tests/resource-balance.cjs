@@ -120,10 +120,10 @@ function verifyBuilds(value,route) {
   // Rebuild the two worker signatures before combining data produced in separate commands.
   const digest=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
   const read=name=>fs.readFileSync(path.join(__dirname,name));
-  const sampler=["levels","difficulty","physics","combat-rules","engine","tactician","journey"].map(n=>"../station/"+n+".js")
+  const sampler=["levels","difficulty","shop-goods","physics","combat-rules","engine","tactician","journey"].map(n=>"../station/"+n+".js")
     .concat(["../station/vendor/cannon.min.js","fixtures/resource-spending.cjs","resource-value.cjs"]);
   const valueSig=digest(sampler.map(f=>path.basename(f)+":"+digest(read(f))).join("\n"));
-  const routeFiles=["../station/levels.js","../station/difficulty.js","../station/journey.js","../station/physics.js",
+  const routeFiles=["../station/levels.js","../station/difficulty.js","../station/shop-goods.js","../station/journey.js","../station/physics.js",
     "../station/vendor/cannon.min.js","../station/combat-rules.js","../station/engine.js","../station/tactician.js",
     "fixtures/resource-spending.cjs","calibrate.cjs","resource-routes.cjs"];
   const h=crypto.createHash("sha256");

@@ -18,16 +18,7 @@
     琥珀:{desc:'每阶叠影提高 10% 防御。'},
     物穰:{desc:'每阶叠影提高 10% 生命上限。'}
   };
-  const goods = {
-    博士之袍:{kind:'curio',price:200,desc:'每位队员最后一个普攻面变为终结面。普攻、成功战技与受击各多回 10 点能量。'},
-    人造陨石球:{kind:'curio',price:150,desc:'全队质量 ×1.38，边长 ×1.15，弹性 ×0.90。'},
-    福灵胶:{kind:'curio',price:130,desc:'全队弹性 ×1.28，质量 ×0.84。'},
-    碎星芳饵:{kind:'curio',price:160,desc:'全队出手力道 ×1.22，边长 ×0.90。'},
-    锋镝:{kind:'blessing',price:150,desc:'每层提高全队 8% 攻击。'},
-    坚壁:{kind:'blessing',price:120,desc:'每层提高全队 8% 防御。'},
-    回春:{kind:'blessing',price:100,desc:'每层提高全队 8% 生命上限。'},
-    疾行:{kind:'blessing',price:180,desc:'每层提高全队 5% 行动速度。'}
-  };
+  const goods=S.shopGoods ||= require('./shop-goods.js');
   const slots=['头部','手部','躯干','脚部','位面球','连结绳'];
   const statNames={attack:'攻击',defense:'防御',strength:'战技强度',maxHp:'生命上限',interval:'行动速度',maxEnergy:'终结技效率',startEnergy:'开场能量',mass:'质量',bounce:'弹性',power:'出手力道',size:'边长'};
   const stats=Object.keys(statNames);
@@ -275,7 +266,8 @@
     for(const key of ['batch','phase','difficulty','difficultyCurve'])s[key]=old[key];
     s.members=old.members.map(m=>({name:m.name,eidolon:m.level-1+Number(!!m.engraved)}));
     s.wallet.jade=warpCost*(Number(!!old.freeRecruit)+old.supply+Number(old.etch==='open'));
-    if(old.freeCurio)s.wallet.fragments=Math.max(...Object.values(goods).filter(g=>g.kind==='curio').map(g=>g.price));
+    // The unspent pick in a v1 save was worth the original shop maximum.
+    if(old.freeCurio)s.wallet.fragments=200;
     if(old.pending)s.wallet.power=relicCosts[old.pending==='upgrade'?'gold':'purple'];
     for(const [name,item] of Object.entries(old.items)){
       if(goods[name]?.kind==='curio')s.teamGoods[name]=1;

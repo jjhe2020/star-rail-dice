@@ -90,8 +90,13 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
 }
 .goods-art.blessing { background: radial-gradient(ellipse at center,#ece3c9,#e1d8bd); }
 .goods-art img { width: 75px; height: 75px; object-fit: contain; }
-.blessing-mark { font: 2.6rem Georgia,serif; color: #9e814e; }
-.goods-body { flex: 1; }
+.goods-emblem {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  color: #496458; border: 3px double currentColor; transform: rotate(45deg);
+}
+.goods-emblem b { font: 600 1.25rem/1 serif; transform: rotate(-45deg); }
+.blessing .goods-emblem { color: #826838; border-radius: 50%; }
+.goods-body { flex: 1; min-width: 0; }
 .empty-inventory { padding: 16px; border: 1px dashed #b5c0b0; color: #566a61; font-size: .88rem; }
 .farm-option { flex-wrap: wrap; }
 .relic-card.rarity-gold, .farm-option.rarity-gold, .slot.rarity-gold { background: #faf4e6; border-top: 3px solid #b38c45; color: var(--ink); }
@@ -131,6 +136,7 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
   .currency-icon { width: 23px; height: 23px; }
   .farm-grid, .reward-relics { grid-template-columns: 1fr; }
   .goods-card { flex-direction: row; }
+  .goods-grid { grid-template-columns: 1fr; }
   .goods-art { min-width: 60px; }
   .goods-art img { width: 54px; height: 56px; }
   .warp-banner { min-height: 0; }

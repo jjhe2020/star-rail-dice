@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const S = globalThis.Station ||= {};
+  const goods=S.shopGoods ||= require("./shop-goods.js");
   const energy = S.energyRules = Object.freeze({
     basic:20, skill:30, hit:10, heavyHit:15, fireHit:5, kill:10,
     ultimateRefund:5, charge:20, robe:10
@@ -39,7 +40,7 @@
     const stats = {...base, level, cone, ring, faces, eidolon, lightCone, relics, teamGoods,
       maxHp: base.maxHp + 2*(level-1) + (eye ? eye+1 : 0), strength: base.strength+level-1+Number(eidolon>=3),
       attack:1,defense:1};
-    const bonuses={};
+    const bonuses={},traits={};
     function add(key,value){bonuses[key]=(bonuses[key]||0)+value}
     const coneStat={天倾:"attack",琥珀:"defense",物穰:"maxHp"}[lightCone?.name];
     if(coneStat) add(coneStat,10*lightCone.rank);
@@ -47,18 +48,18 @@
       add(item.positive.stat,item.positive.value);
       add(item.negative.stat,-Math.abs(item.negative.value));
     }
-    for(const good of teamGoods){
-      switch(good){
-        case "博士之袍": { const face=faces.lastIndexOf("普"); if(face>=0) faces[face]="终"; break; }
-        case "人造陨石球": stats.mass *= 1.38; stats.size *= 1.15; stats.bounce *= .90; break;
-        case "福灵胶": stats.bounce *= 1.28; stats.mass *= .84; break;
-        case "碎星芳饵": stats.power *= 1.22; stats.size *= .9; break;
-        case "锋镝": add("attack",8); break;
-        case "坚壁": add("defense",8); break;
-        case "回春": add("maxHp",8); break;
-        case "疾行": add("interval",5); break;
+    for(const name of teamGoods){
+      const good=goods[name];
+      if(!good)continue;
+      if(good.face){
+        const face=faces.lastIndexOf("普");
+        if(face>=0)faces[face]=good.face;
       }
+      if(good.bonus)for(const [key,value] of Object.entries(good.bonus))add(key,value);
+      if(good.scale)for(const [key,value] of Object.entries(good.scale))stats[key]*=value;
+      if(good.trait)for(const [key,value] of Object.entries(good.trait))traits[key]=(traits[key]||0)+value;
     }
+    stats.traits=traits;
     const factor=key=>Math.max(.25,1+(bonuses[key]||0)/100);
     for(const key of ["attack","defense","size","mass","bounce","power"])stats[key]*=factor(key);
     stats.interval=round(base.interval/factor("interval"));
@@ -75,9 +76,23 @@
     const delta = dist(source,a)-dist(source,b);
     return (far ? -1 : 1) * (Math.abs(delta) <= 1e-8 ? a.id-b.id : delta);
   })[0];
-  const robeBonus = unit => unit.teamGoods?.includes("博士之袍") ? energy.robe : 0;
   function damageAmount(source,target,baseAmount) {
-    return Math.max(.1,oneDecimal(baseAmount*(source?.attack||1)/(target?.defense||1)));
+    const offense=source?.traits,guard=target?.traits;
+    let bonus=0,protection=0;
+    if(offense){
+      if(source.hp*2>source.maxHp)bonus+=offense.healthy||0;
+      else if(source.hp*2<=source.maxHp)bonus+=offense.comeback||0;
+      if(source.shield>0)bonus+=offense.guarded||0;
+      if(target){
+        if(target.hp===target.maxHp)bonus+=offense.opening||0;
+        if(target.hp*2<=target.maxHp)bonus+=offense.execute||0;
+        if(target.slow||target.frozen)bonus+=offense.impaired||0;
+        if(["精","援","首"].includes(target.role))bonus+=offense.elite||0;
+        if(offense.close||offense.far)bonus+=(within(source,target,3)?offense.close:offense.far)||0;
+      }
+    }
+    if(guard)protection=(target.hp*2>target.maxHp?guard.bulwark:guard.brace)||0;
+    return Math.max(.1,oneDecimal(baseAmount*(source?.attack||1)*(1+bonus/100)/((target?.defense||1)*(1+protection/100))));
   }
   function giveEnergy(game, unit, amount, reason) {
     const before = unit.energy;
@@ -130,7 +145,7 @@
       target.hp = Math.max(0,oneDecimal(target.hp - amount + blocked));
       game.event("hit", source, target, name, target.name+" 受到 "+amount+" 点"+(blocked?"（盾抵挡 "+blocked+"）":""),amount);
       if (target.kind==="die" && target.hp>0) {
-        giveEnergy(game,target,onHitEnergy+robeBonus(target),"受击回能");
+        giveEnergy(game,target,onHitEnergy+(target.traits?.hitEnergy||0),"受击回能");
         if(target.name==="娜塔莎" && target.eidolon>=4 && !target.usedFirstAid && target.hp*2<target.maxHp){
           target.usedFirstAid=true;heal(game,target,target,3,"星魂 · 急救");
         }
@@ -147,7 +162,8 @@
         }
         game.event("defeat", source, target, name, target.name+" 退场");
         if(source?.kind==="die" && source.hp>0 && source.side!==target.side && target.kind!=="pod") {
-          giveEnergy(game,source,energy.kill,"击倒回能");
+          giveEnergy(game,source,energy.kill+(source.traits?.killEnergy||0),"击倒回能");
+          if(source.traits?.killHeal)heal(game,source,source,source.traits.killHeal,"击倒恢复");
           if(source.eidolon>=4){
             if(source.name==="丹恒")advanceAction(game,source,source,.25,"星魂 · 追击");
             if(source.name==="开拓者")heal(game,source,source,3,"星魂 · 战意");
@@ -174,7 +190,7 @@
       return;
     }
     if(type==="终" && actor.energy<actor.maxEnergy) {
-      const amount=giveEnergy(game,actor,energy.charge,"终结面蓄能");
+      const amount=giveEnergy(game,actor,energy.charge+(actor.traits?.charge||0),"终结面蓄能");
       game.event("charge",actor,actor,name,actor.name+" · 终结面蓄能 +"+amount+"（"+actor.energy+"/"+actor.maxEnergy+"）",amount,
         {face,energyAfter:actor.energy,maxEnergy:actor.maxEnergy});
       return;
@@ -186,10 +202,10 @@
     game.event("skill",actor,null,name,actor.name+" · "+name+marker,0,{face,category:type});
     if(type==="终") {
       giveEnergy(game,actor,-actor.maxEnergy,"终结技消耗");
-      giveEnergy(game,actor,energy.ultimateRefund,"终结技回能");
+      giveEnergy(game,actor,energy.ultimateRefund+(actor.traits?.refund||0),"终结技回能");
     } else {
       const basic=type==="普";
-      giveEnergy(game,actor,(basic?energy.basic:energy.skill)+robeBonus(actor),basic?"普攻回能":"战技回能");
+      giveEnergy(game,actor,(basic?energy.basic:energy.skill)+(actor.traits?.castEnergy||0),basic?"普攻回能":"战技回能");
     }
     function deal(hits) {
       if(hits.length) hitGroup(game,actor,hits,name);
@@ -322,7 +338,7 @@
     const s=unit.strength,legacy=Number(unit.cone>0),extra=unit.eidolon>=5?2:0;
     // The displayed outgoing damage is against a target with neutral defense.
     const dmg=base=>damageAmount(unit,null,base);
-    if(index===0)return "攻击最近敌人，造成 "+dmg(2+unit.cone)+" 点伤害。全队增加 1 点战技点，本人恢复 "+(energy.basic+robeBonus(unit))+" 能量。";
+    if(index===0)return "攻击最近敌人，造成 "+dmg(2+unit.cone)+" 点伤害。全队增加 1 点战技点，本人恢复 "+(energy.basic+(unit.traits?.castEnergy||0))+" 能量。";
     const descriptions={
       三月七:["为最近的另一名友方施加 "+(s+unit.ring)+" 点护盾，可保护救援舱。独自留在盘上时，为自己施加 "+s+" 点护盾。","周围 4.1 内每名敌人受到 "+dmg(3+extra)+" 点伤害。最近的幸存者冻结，首领改为迟缓。"],
       丹恒:["最近敌人受到 "+dmg(s+legacy)+" 点伤害。距离不超过 3.6 时使其迟缓。","最远敌人受到 "+dmg(6+extra)+" 点伤害，目标已经迟缓时提高至 "+dmg(8+extra)+"。"],

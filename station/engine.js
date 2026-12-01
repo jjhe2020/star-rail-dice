@@ -118,7 +118,8 @@
     addHero(load,side,p,next) {
       const stats=S.heroStats(load);
       next=round(next*stats.interval/S.heroes[load.name].interval);
-      return this.entity({...stats,kind:"die",side,...point(p),radius:stats.size/2,force:stats.power,face:1,energy:stats.startEnergy,next});
+      return this.entity({...stats,kind:"die",side,...point(p),radius:stats.size/2,force:stats.power,
+        face:1,energy:stats.startEnergy,shield:stats.traits.openingShield||0,shieldUntil:stats.traits.openingShield?1:0,next});
     }
     addEnemy(role,pos,maxHp,first,interval) {
       const elite=role==="精"||role==="援",boss=role==="首";

@@ -16,6 +16,13 @@
   const heldCone = (s, who) => Object.keys(s.cones).find(name => s.cones[name].holder === who);
   const holding = (s, slot, who) => s.relics.find(r => r.slot === slot && r.holder === who);
   const kindLabel = def => def.kind === 'curio' ? '奇物' : '祝福';
+  const goodsMarks = {
+    attack:'攻', close:'攻', far:'攻', execute:'攻', opening:'攻', healthy:'攻', comeback:'攻', guarded:'攻', impaired:'攻', elite:'攻',
+    defense:'守', brace:'守', bulwark:'守', openingShield:'守', maxHp:'生', killHeal:'生',
+    maxEnergy:'能', startEnergy:'能', castEnergy:'能', hitEnergy:'能', killEnergy:'能', charge:'能', refund:'能',
+    strength:'技', interval:'速', mass:'重', bounce:'弹', power:'力', size:'形'
+  };
+  const catalog = Object.values(J.goods), curios = catalog.filter(def => def.kind === 'curio').length;
   const returnLabels = {board:'返回委托板', between:'返回盘前简报', lost:'返回重试', receipt:'返回委托结算', complete:'返回撤离记录'};
 
   function relicCard(r, ui, action = true) {
@@ -54,12 +61,15 @@
   }
   function goodsCard(name, s, ui, offered) {
     const {h,img,button:b} = ui, def = J.goods[name], count = s.teamGoods[name] || 0;
-    const art = def.kind === 'curio' ? img('curio',name) : '<span aria-hidden="true" class="blessing-mark">✦</span>';
-    return `<article class="goods-card"><div class="goods-art ${def.kind}">${art}</div><div class="goods-body"><small>${kindLabel(def)}　·　全队${count ? '　·　持有 ×'+count : ''}</small><h3>${h(name)}</h3><p>${h(def.desc)}</p>${offered ? b('buy','购买 · '+def.price+' 宇宙碎片','line',name,s.wallet.fragments<def.price) : ''}</div></article>`;
+    const effect = Object.keys(def.trait || def.bonus || def.scale || {})[0];
+    const mark = def.face || goodsMarks[effect] || (def.kind === 'curio' ? '◇' : '✦');
+    const art = def.art ? img('curio',def.art) : `<span class="goods-emblem"><b>${h(mark)}</b></span>`;
+    const ownedLabel = def.kind === 'curio' ? (count ? '已持有' : '限购一件') : (count ? '已生效 '+count+' 层' : '可叠层');
+    return `<article class="goods-card"><div class="goods-art ${def.kind}" aria-hidden="true">${art}</div><div class="goods-body"><small>${kindLabel(def)} · 全队 · ${ownedLabel}</small><h3>${h(name)}</h3><p>${h(def.desc)}</p>${offered ? b('buy','购买 · '+def.price+' 宇宙碎片','line',name,s.wallet.fragments<def.price) : ''}</div></article>`;
   }
   function shopPage(s, ui) {
     const b=ui.button, cost=s.shop.refreshCost, owned=Object.keys(s.teamGoods).filter(n=>s.teamGoods[n]>0);
-    return `<div class="shop-heading"><div><h2>碎片商店</h2><p>购买任意一件后更换三件商品。连续手动刷新每次加价 10，最高 100，购买后恢复为 10。</p></div>${b('refresh-shop','刷新 · '+cost+' 宇宙碎片','line','',s.wallet.fragments<cost)}</div><div class="progression-grid">${s.shop.offers.map(n=>goodsCard(n,s,ui,true)).join('')}</div><div class="section-heading"><h3>全队生效中</h3><small>${owned.length} 种</small></div>${owned.length ? '<div class="progression-grid">'+owned.map(n=>goodsCard(n,s,ui,false)).join('')+'</div>' : '<p class="empty-inventory">尚未获得奇物或祝福。</p>'}`;
+    return `<div class="shop-heading"><div><h2>碎片商店</h2><p>货池有 ${curios} 种奇物、${catalog.length-curios} 种祝福。每次上架三件，购买后换货。连续刷新每次加价 10，最高 100，购买后恢复为 10。</p></div>${b('refresh-shop','刷新 · '+cost+' 宇宙碎片','line','',s.wallet.fragments<cost)}</div><div class="progression-grid goods-grid">${s.shop.offers.map(n=>goodsCard(n,s,ui,true)).join('')}</div><div class="section-heading"><h3>全队生效中</h3><small>${owned.length} 种</small></div>${owned.length ? '<div class="progression-grid goods-grid">'+owned.map(n=>goodsCard(n,s,ui,false)).join('')+'</div>' : '<p class="empty-inventory">尚未获得奇物或祝福。</p>'}`;
   }
   function relicPage(s, ui, view) {
     const {h,button:b}=ui, filter=view.slotFilter || '', inventory=s.relics.filter(r=>!filter||r.slot===filter).slice().reverse();

@@ -42,7 +42,7 @@ function battleKey(panel, entry, replicate) {
     formationSeed:J.pathSeed(replicate, label+"/formation")};
 }
 
-function purchase(initial, arm, units) {
+function purchase(initial, arm, units, options) {
   const state = structuredClone(initial);
   const grant = Object.fromEntries(currencies.map(k => [k, units[k]*shares[arm][k]]));
   const initialOffers = state.shop.offers.slice();
@@ -55,7 +55,7 @@ function purchase(initial, arm, units) {
     wallet[currency] = value;
     return true;
   }});
-  spend(state);
+  spend(state, options);
   const wallet = {...state.wallet};
   const spent = Object.fromEntries(currencies.map(k => [k, grant[k]-wallet[k]]));
   const roster = J.hand(state), rosterHash = hash(JSON.stringify(roster));
@@ -94,11 +94,19 @@ function sample(index, units, battleSeeds, panel) {
   return {index, purchaseSeed, purchases, battles};
 }
 
-function simulationSignature(panel) {
-  const sources = ["levels","difficulty","resource-values","journey","physics","vendor/cannon.min","combat-rules","engine","tactician"]
+function simulationSignature(panel, {excludeShopPrices=false}={}) {
+  const sources = ["levels","difficulty","resource-values","shop-goods","journey","physics","vendor/cannon.min","combat-rules","engine","tactician"]
     .map(n => require.resolve("../station/"+n+".js"));
   sources.push(require.resolve("./calibrate.cjs"), require.resolve("./fixtures/resource-spending.cjs"), __filename);
-  const inputs = sources.map(file => [path.basename(file), hash(fs.readFileSync(file))]);
+  const inputs = sources.map(file => {
+    const name = path.basename(file);
+    // shop-goods exports pure catalogue data. A price study keys the purchase
+    // cache by its entire effective price table and only shares identical fights.
+    const data = name==="shop-goods.js" && excludeShopPrices
+      ? JSON.stringify(Object.entries(J.goods).map(([id,{price,...effects}]) => [id,effects]))
+      : fs.readFileSync(file);
+    return [name,hash(data)];
+  });
   return hash(JSON.stringify([process.version, process.versions.v8, process.platform, process.arch, panel, inputs]));
 }
 
@@ -182,4 +190,4 @@ if (!isMainThread && require.main===module) {
   parentPort.postMessage({ready:true});
 }
 
-module.exports = {run, settings, shares, sample, purchase, purchaseSeedAt, battleKey, simulationSignature};
+module.exports = {run, settings, shares, sample, purchase, purchaseSeedAt, battleKey, simulationSignature, fight};

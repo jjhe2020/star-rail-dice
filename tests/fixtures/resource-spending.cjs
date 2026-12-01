@@ -38,10 +38,19 @@ function upgradeGear(s) {
     }
   }while(changed);
 }
-function spend(s) {
+function spend(s, {firstGood, onBuy, onShelf} = {}) {
   const J=globalThis.Station.Journey;
   while(s.wallet.jade>=J.warpCost)J.warp(s);
+  function buy(name) {
+    J.buy(s,name);
+    onBuy?.(name);
+  }
+  if(firstGood!==undefined){
+    onShelf?.(s.shop.offers,s.wallet.fragments);
+    buy(firstGood);
+  }
   while(true){
+    onShelf?.(s.shop.offers,s.wallet.fragments);
     const offers=s.shop.offers.filter(n=>J.goods[n].price<=s.wallet.fragments);
     if(!offers.length)break;
     const crew=J.hand(s);
@@ -53,7 +62,7 @@ function spend(s) {
       return {name,value:gain/J.goods[name].price};
     });
     values.sort((a,b)=>b.value-a.value||J.goods[a.name].price-J.goods[b.name].price);
-    J.buy(s,values[0].name);
+    buy(values[0].name);
   }
   while(s.wallet.power>=J.relicCosts.purple){
     const gold=s.relics.length>=3*s.members.length&&s.wallet.power>=J.relicCosts.gold;
