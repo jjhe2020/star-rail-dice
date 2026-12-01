@@ -64,7 +64,7 @@ function campaign(job){
       catch(err){throw Error(`Lv${level} seed=${seed} ${card}/${e.boardId} 重试${e.attempt} 第${e.throwCount+1}投：${err.message}`,{cause:err})}
       const {result,times:timing}=evaluation;
       times.push(...timing);attempts.push({card,position:s.lock.index+1,boardSeed:config.seed,
-        ...(e.curveVersion===2?{enemyProfile:e.challenge}:{}),...result});
+        ...(e.curveVersion>=2?{enemyProfile:e.challenge}:{}),...result});
       if(!e.result)break;
       J.outcome(s,J.fightKey(s),e.result);
       if(s.phase==="lost"&&e.attempt>=retries)break;
@@ -102,14 +102,14 @@ function range(text,min,max,label){
   return values;
 }
 function parse(){
-  const options={levels:"1,10,20",seeds:"148",workers:String(Math.min(4,os.availableParallelism())),retries:"2",limit:"350",route:standardRoute.join(","),out:"",policy:"current",curveversion:"2"};
+  const options={levels:"1,10,20",seeds:"148",workers:String(Math.min(4,os.availableParallelism())),retries:"2",limit:"350",route:standardRoute.join(","),out:"",policy:"current",curveversion:String(S.Difficulty.currentVersion||2)};
   for(const arg of process.argv.slice(2)){
     const m=/^--([a-z]+)=(.+)$/.exec(arg);
     if(!m||!(m[1] in options))throw Error("参数格式 --levels=1-20 --seeds=148,357 --workers=4 --retries=2 --limit=350 --route=01A,...,12A --out=result.json");
     options[m[1]]=m[2];
   }
   const {levels,seeds,workers,retries,limit,out,policy,curveversion}=options,route=options.route.split(",");
-  if(!["1","2"].includes(curveversion))throw Error("曲线版本须为 --curveversion=1 或 --curveversion=2");
+  if(!["1","2","3"].includes(curveversion))throw Error("曲线版本须为 --curveversion=1、2 或 3");
   if(!["baseline","current"].includes(policy))throw Error("策略须为 --policy=baseline 或 --policy=current");
   if(route.length!==12||route.some((c,i)=>J.byCard.get(c)?.batch!==i+1))throw Error("路线须为按批次顺序的12张有效委托");
   if(![workers,retries,limit].every(v=>/^\d+$/.test(v))||+workers<1||+workers>64||+limit<1||+limit>10000||+retries>99)throw Error("工作线程、重试或投掷上限超出范围");

@@ -13,9 +13,13 @@ module.exports = function spendRewards(state, partyLimit = 6) {
     if (free) J.equipCone(state, name, free.name);
   }
 
-  const affordable = state.shop.offers.filter(name => J.goods[name].price <= state.wallet.fragments);
-  affordable.sort((a, b) => (state.teamGoods[a] || 0) - (state.teamGoods[b] || 0));
-  if (affordable.length) J.buy(state, affordable[0]);
+  // Keep shopping after a purchase refreshes the shelf. Spend only the balance earned so far.
+  while (true) {
+    const affordable = state.shop.offers.filter(name => J.goods[name].price <= state.wallet.fragments);
+    if (!affordable.length) break;
+    affordable.sort((a, b) => (state.teamGoods[a] || 0) - (state.teamGoods[b] || 0));
+    J.buy(state, affordable[0]);
+  }
 
   while (state.wallet.power >= J.relicCosts.gold) {
     for (const relic of J.farmRelics(state, "gold")) {

@@ -5,7 +5,8 @@ for (const file of ['levels', 'difficulty', 'journey', 'storage']) require('../s
 const {Journey: J, Storage} = globalThis.Station;
 const newRun = () => J.initial(235, 'economy-test');
 const win = {win:true, reason:'通路已打开', throws:4};
-const wallet = (n = 0) => Object.fromEntries(Object.entries(J.victoryReward).map(([k, v]) => [k, v * n]));
+const legacyRewards = (wins = 0) => ({jade:160*wins, fragments:120*wins, power:20*wins});
+const sum = (...rewards) => Object.fromEntries(J.currencies.map(key => [key,rewards.reduce((n,r) => n+r[key],0)]));
 function reload(state) {
   const storage = new Storage();
   storage.load({revision:7, state:JSON.parse(JSON.stringify(state)), previous:null});
@@ -15,6 +16,8 @@ function reload(state) {
 
 test('each real battle pays once, including another contract on the same route', () => {
   const s = newRun();
+  const [firstPrize] = J.rewardPreview('01A').boards;
+  const [secondPrize, thirdPrize] = J.rewardPreview('02A').boards;
   J.accept(s, '01A');
   const abandoned = J.fightKey(s);
   J.abandon(s);
@@ -23,30 +26,74 @@ test('each real battle pays once, including another contract on the same route',
   const first = J.fightKey(s);
   assert.throws(() => J.warp(s));
   J.outcome(s, first, {win:false, reason:'失利'});
-  assert.deepEqual(s.wallet, wallet());
+  assert.deepEqual(s.wallet, sum());
   J.startNext(s);
   assert.equal(J.outcome(s, first, win), false);
   J.outcome(s, J.fightKey(s), win);
-  assert.deepEqual(s.wallet, wallet(1));
-  assert.deepEqual(s.receipts[0].rewards, wallet(1));
+  assert.deepEqual(s.wallet, firstPrize);
+  assert.deepEqual(s.receipts[0].rewards, firstPrize);
   J.nextBatch(s);
   J.accept(s, '02A');
   const token = J.fightKey(s);
   J.outcome(s, token, win);
   assert.equal(s.phase, 'between');
-  assert.deepEqual(s.last.reward, wallet(1));
+  assert.deepEqual(s.last.reward, secondPrize);
   assert.equal(J.outcome(reload(s), token, win), false);
   J.abandon(s);
   J.accept(s, '02A');
   J.outcome(s, J.fightKey(s), win);
-  assert.deepEqual(s.wallet, wallet(3));
+  assert.deepEqual(s.wallet, sum(firstPrize,secondPrize,secondPrize));
   const [relic] = J.farmRelics(s, 'gold');
   J.equipRelic(s, relic.id, '三月七');
   J.startNext(s);
   assert.equal(J.config(reload(s)).roster[0].relics[0].id, relic.id);
   J.outcome(s, J.fightKey(s), win);
-  assert.deepEqual(s.receipts.at(-1).rewards, wallet(2));
-  assert.deepEqual(s.wallet, {...wallet(4), power:40});
+  assert.deepEqual(s.receipts.at(-1).rewards, sum(secondPrize,thirdPrize));
+  const expected = sum(firstPrize,secondPrize,secondPrize,thirdPrize);
+  expected.power -= 40;
+  assert.deepEqual(s.wallet, expected);
+});
+
+test('all twelve batches offer three distinct single-resource routes with equal buying-power budgets', () => {
+  let previous = null, boardCount = 0;
+  const units = {jade:8,fragments:6,power:1};
+  for(let batch=1;batch<=12;batch++){
+    const cards = [...J.byCard.values()].filter(c=>c.batch===batch);
+    const options = cards.map(card=>J.rewardPreview(card.id));
+    const [a,b,c] = options;
+    assert.deepEqual([a.focus,b.focus,c.focus],[['jade'],['fragments'],['power']]);
+    assert.equal(new Set(options.map(p=>p.focus.join('/'))).size,cards.length);
+    const length = cards[0].boards.length;
+    for(const [index,preview] of options.entries()){
+      assert.equal(preview.boards.length,cards[index].boards.length);
+      assert.deepEqual(preview.total,sum(...preview.boards));
+      // Evaluate each actual contract against its displayed amounts, including mixed late routes.
+      const s = newRun(); s.batch = batch;
+      J.accept(s,cards[index].id);
+      for(let i=0;i<length;i++){
+        const payout=preview.boards[i];
+        const weighted=J.currencies.map(key=>payout[key]/units[key]);
+        assert.equal(weighted.reduce((n,v)=>n+v,0),3*(16+boardCount+i));
+        for(const key of J.currencies){
+          assert.ok(payout[key]>0&&Number.isInteger(payout[key]));
+          assert.equal(preview.focus.includes(key),payout[key]/units[key]>16+boardCount+i);
+          if(i)assert.ok(payout[key]>preview.boards[i-1][key]);
+        }
+        J.outcome(s,J.fightKey(s),win);
+        assert.deepEqual(s.last.reward,payout);
+        if(s.phase==='between')J.startNext(s);
+      }
+      assert.deepEqual(s.receipts.at(-1).rewards,preview.total);
+      assert.deepEqual(s.wallet,preview.total);
+    }
+    if(previous)for(const key of J.currencies)assert.ok(a.boards[0][key]>previous[key]);
+    previous = a.boards.at(-1);
+    boardCount += length;
+  }
+  assert.equal(boardCount,30);
+  assert.deepEqual(J.rewardPreview('01A').total,{jade:160,fragments:84,power:14});
+  assert.deepEqual(J.rewardPreview('01B').total,{jade:112,fragments:120,power:14});
+  assert.deepEqual(J.rewardPreview('01C').total,{jade:112,fragments:84,power:20});
 });
 
 test('one draw consumes 160 jade and every copy obeys its own rank and overflow boundary', () => {
@@ -74,6 +121,30 @@ test('one draw consumes 160 jade and every copy obeys its own rank and overflow 
   J.equipCone(s, '琥珀', '黑塔');
   assert.equal(J.hand(s).find(m => m.name === '丹恒').lightCone, null);
   assert.deepEqual(J.hand(reload(s)).find(m => m.name === '黑塔').lightCone, {name:'琥珀', rank:5});
+});
+
+test('an existing wallet and settled flat-rate victories survive a mid-contract reward schedule change', () => {
+  const s = newRun();
+  s.difficultyCurve=2;
+  J.accept(s,'01A'); J.outcome(s,J.fightKey(s),win); J.nextBatch(s);
+  J.accept(s,'02C'); J.outcome(s,J.fightKey(s),win);
+  const first=s.receipts[0];
+  first.rewards=legacyRewards(1);
+  first.outcomes[0].reward=legacyRewards(1);
+  s.lock.outcomes[0].reward=legacyRewards(1);
+  s.last.reward=legacyRewards(1);
+  s.wallet={jade:160,fragments:40,power:30};
+  const saved=reload(s), before={...saved.wallet};
+  assert.deepEqual(saved.wallet,s.wallet);
+  assert.deepEqual(saved.receipts[0],first);
+  assert.deepEqual(saved.last.reward,legacyRewards(1));
+  assert.equal(J.curveOf(saved),2);
+  J.startNext(saved);
+  const next=J.rewardPreview('02C').boards[1];
+  J.outcome(saved,J.fightKey(saved),win);
+  assert.deepEqual(saved.wallet,sum(before,next));
+  assert.deepEqual(saved.receipts[1].rewards,sum(legacyRewards(1),next));
+  assert.deepEqual(reload(saved).receipts[0],first);
 });
 
 test('shops persist three distinct offers, cap paid refreshes and reset the price on purchase', () => {
@@ -164,7 +235,7 @@ test('v1 checkpoints across all phases migrate gear, star levels and recorded wi
     assert.equal(s.relics[0].holder, '三月七');
     assert.equal(s.teamGoods['博士之袍'], 1);
     const cleared = old.receipts.reduce((n,r) => n + r.outcomes.length, old.lock?.outcomes.length || 0);
-    assert.deepEqual(s.wallet, wallet(cleared));
+    assert.deepEqual(s.wallet, legacyRewards(cleared));
     const saved = reload(s);
     assert.deepEqual(saved.wallet, s.wallet);
     if (phase === 'playing') {
@@ -180,7 +251,7 @@ test('unspent legacy picks and engravings retain value in the new inventory', ()
   const old = legacyFixture('board');
   Object.assign(old, {supply:2, freeRecruit:true, freeCurio:true, etch:'open', pending:'relic'});
   const s = reload(old), wins = old.receipts[0].outcomes.length;
-  const base = wallet(wins);
+  const base = legacyRewards(wins);
   assert.deepEqual(s.wallet, {jade:base.jade + 640, fragments:base.fragments + 200, power:base.power + 10});
   old.pending = 'upgrade';
   old.etch = 'used';

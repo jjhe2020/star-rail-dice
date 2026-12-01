@@ -33,14 +33,37 @@
   const stats=Object.keys(statNames);
   const relicCosts={gold:40,purple:10};
   const warpCost=160, overflowRefund=32;
-  const victoryReward=Object.freeze({jade:160,fragments:120,power:20});
+  const legacyVictoryReward={jade:160,fragments:120,power:20};
+  const rewardUnits={jade:8,fragments:6,power:1};
+  const currencies=Object.freeze(Object.keys(rewardUnits));
   const emptyWallet=()=>({jade:0,fragments:0,power:0});
   const zones=['基座舱段','收容舱段','支援舱段'];
   const modes=Object.keys(S.levels.modes);
   const byCard=new Map(S.levels.cards.map(c=>[c.id,c]));
+  const batchStart=new Map();
+  let completedBoards=0;
+  for(const card of S.levels.cards.filter(c=>c.id.endsWith('A')).sort((a,b)=>a.batch-b.batch)){
+    batchStart.set(card.batch,completedBoards);
+    completedBoards+=card.boards.length;
+  }
+  const mixedFocus=[['jade','fragments'],['fragments','power'],['power','jade']];
+  function rewardPreview(cardId){
+    const card=byCard.get(cardId);
+    requireThat(card,'未找到委托。');
+    const route='ABCDE'.indexOf(card.id.slice(-1));
+    const focus=route<3?[currencies[route]]:mixedFocus[(card.batch-5+route-3)%3].slice();
+    const boost=focus.length===1?4:2, discount=focus.length===1?2:4;
+    const boards=card.boards.map((board,index)=>{
+      const base=16+batchStart.get(card.batch)+index;
+      return Object.fromEntries(currencies.map(key=>[
+        key,(base+(focus.includes(key)?boost:-discount))*rewardUnits[key]
+      ]));
+    });
+    return {focus,boards,total:boards.reduce(addReward,emptyWallet())};
+  }
   const clone=o=>JSON.parse(JSON.stringify(o));
   const difficultyOf=s=>S.Difficulty.normalize(s?.difficulty,1);
-  const curveOf=s=>s?.difficultyCurve===2?2:1;
+  const curveOf=s=>S.Difficulty.isSupported(s?.difficultyCurve)?s.difficultyCurve:1;
   function pathSeed(seed,word){
     let hash=2166136261 ^ seed;
     for(const c of word)hash=Math.imul(hash^c.charCodeAt(0),16777619);
@@ -66,7 +89,7 @@
     s.shop.offers=offers;
   }
   function initial(seed,id,difficulty=10){
-    const s={version:2,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:2,
+    const s={version:2,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:S.Difficulty.currentVersion,
       phase:'board',batch:1,members:names.slice(0,3).map(name=>({name,eidolon:0})),wallet:emptyWallet(),
       cones:{},teamGoods:{},relics:[],shop:{offers:[],refreshCost:10},rngState:pathSeed(seed,'progression'),
       contractSerial:0,lock:null,receipts:[],last:null};
@@ -152,7 +175,7 @@
     s.phase='playing';s.last=null;
   }
   function addReward(wallet,reward){
-    for(const key of Object.keys(victoryReward))wallet[key]+=reward[key];
+    for(const key of currencies)wallet[key]+=reward[key];
     return wallet;
   }
   function outcome(s,token,result){
@@ -163,7 +186,7 @@
     if(result.remaining)record.remaining={...result.remaining};
     s.last=record;
     if(!record.win){s.phase='lost';return true}
-    record.reward={...victoryReward};
+    record.reward=rewardPreview(card.id).boards[l.index];
     addReward(s.wallet,record.reward);
     l.outcomes.push(record);
     if(l.index+1<card.boards.length){l.index++;s.phase='between';return true}
@@ -205,8 +228,8 @@
     }
     refreshOffers(s);
     function credit(o){
-      addReward(s.wallet,victoryReward);
-      return {...o,reward:{...victoryReward}};
+      addReward(s.wallet,legacyVictoryReward);
+      return {...o,reward:{...legacyVictoryReward}};
     }
     s.receipts=old.receipts.map(r=>{
       const outcomes=r.outcomes.map(credit);
@@ -222,10 +245,10 @@
         s.lock.legacyRoster=true;
       }
     }
-    if(old.last)s.last=old.last.win?{...old.last,reward:{...victoryReward}}:{...old.last};
+    if(old.last)s.last=old.last.win?{...old.last,reward:{...legacyVictoryReward}}:{...old.last};
     return s;
   }
-  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,victoryReward,zones,modes,byCard,
+  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,currencies,rewardPreview,zones,modes,byCard,
     initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,equipRelic,equipCone,
     accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy};
 })();

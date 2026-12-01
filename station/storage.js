@@ -6,7 +6,7 @@
   const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
   const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
   const unique=values=>new Set(values).size===values.length;
-  const wallet=value=>object(value)&&Object.keys(S.Journey.victoryReward).every(key=>integer(value[key]));
+  const wallet=value=>object(value)&&S.Journey.currencies.every(key=>integer(value[key]));
   const legacyItems=['博士之袍','人造陨石球','福灵胶','碎星芳饵','天倾','莳者的复明义眼','圣骑的沉默誓环'];
   const legacyDie=m=>integer(m.level,1,4)&&(!m.curio||legacyItems.slice(0,4).includes(m.curio))&&
     ['cone','eye','ring'].every(key=>integer(m[key]??0,0,2));
@@ -40,7 +40,7 @@
     const J=S.Journey,legacy=s?.version===1;
     if((!legacy&&s?.version!==2)||typeof s.id!=='string'||!integer(s.seed,0,0xffffffff)||!integer(s.batch,1,12))return false;
     if(s.difficulty!=null&&S.Difficulty.normalize(s.difficulty,null)!==s.difficulty)return false;
-    if(s.difficultyCurve!==undefined&&![1,2].includes(s.difficultyCurve))return false;
+    if(s.difficultyCurve!==undefined&&!S.Difficulty.isSupported(s.difficultyCurve))return false;
     if(!['board','playing','between','lost','receipt','complete'].includes(s.phase)||!Array.isArray(s.members)||s.members.length<3||s.members.length>6)return false;
     const member=m=>object(m)&&J.names.includes(m.name)&&(legacy?integer(m.level,1,4):integer(m.eidolon,0,6));
     if(!s.members.every(member)||!unique(s.members.map(m=>m.name)))return false;
