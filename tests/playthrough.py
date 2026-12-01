@@ -124,11 +124,8 @@ def prepare_team(b):
     b.act('arm-tab','遗器')
     while True:
         state=b.disk()
-        # Pick up the first affordable pair, then save for gold relics.
-        rarity='gold' if state['relics'] else 'purple'
-        price=40 if rarity=='gold' else 10
-        if state['wallet']['power']<price: break
-        b.act('farm-relics',rarity)
+        if state['wallet']['power']<40: break
+        b.act('farm-relics')
         close_result(b)
         state=b.disk()
         for relic in state['relics'][-2:]:
@@ -138,6 +135,17 @@ def prepare_team(b):
                 b.act('equip-relic-preview',relic['id'])
                 b.act('equip-relic',relic['id']+'|'+free)
                 close_result(b)
+            else:
+                b.act('salvage-relic-preview',relic['id'])
+                b.act('salvage-relic',relic['id'])
+        # Spend crystals on occupied slots, starting with the lowest level.
+        state=b.disk()
+        while state['crystals']:
+            eligible=[r for r in state['relics'] if r['holder'] and r['level']<15]
+            if not eligible: break
+            target=min(eligible,key=lambda r:r['level'])
+            b.act('upgrade-relic',target['id']+'|'+str(target['level']))
+            state=b.disk()
     b.act('board')
 
 
@@ -147,7 +155,7 @@ def run():
     try:
         b.wait("document.querySelector('[data-action=new]')")
         level=int(os.environ.get('STATION_QA_LEVEL',10))
-        seed=int(os.environ.get('STATION_QA_SEED',148))
+        seed=int(os.environ.get('STATION_QA_SEED',42))
         assert b.js("Array.from(document.querySelector('#choose-newDifficulty').options,o=>Number(o.value))")==list(range(1,21))
         assert b.js("document.querySelector('#choose-newDifficulty').value")=='10'
         b.js(f"const selector=document.querySelector('#choose-newDifficulty'); selector.value={level};selector.dispatchEvent(new Event('change',{{bubbles:true}}))")

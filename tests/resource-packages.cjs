@@ -18,7 +18,7 @@ const average = xs => xs.reduce((sum,v) => sum+v,0)/xs.length;
 const hash = data => crypto.createHash("sha256").update(data).digest("hex");
 
 function signature(runnerHash) {
-  const files = ["levels","difficulty","shop-goods","journey","combat-rules","physics","engine","tactician","vendor/cannon.min"]
+  const files = ["levels","difficulty","shop-goods","relic-balance","journey","combat-rules","physics","engine","tactician","vendor/cannon.min"]
     .map(name => require.resolve("../station/"+name+".js"));
   files.push(require.resolve("./calibrate.cjs"),require.resolve("./fixtures/resource-spending.cjs"),__filename);
   return hash(files.map(file => path.basename(file)+":"+

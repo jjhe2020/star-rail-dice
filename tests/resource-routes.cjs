@@ -117,7 +117,7 @@ function parse(args) {
 }
 
 function fingerprint() {
-  const names=["../station/levels.js","../station/difficulty.js","../station/shop-goods.js","../station/journey.js","../station/physics.js",
+  const names=["../station/levels.js","../station/difficulty.js","../station/shop-goods.js","../station/relic-balance.js","../station/journey.js","../station/physics.js",
     "../station/vendor/cannon.min.js","../station/combat-rules.js","../station/engine.js","../station/tactician.js",
     "fixtures/resource-spending.cjs","calibrate.cjs","resource-routes.cjs"];
   const hash=crypto.createHash("sha256");

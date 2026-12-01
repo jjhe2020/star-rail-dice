@@ -17,7 +17,7 @@ function audit(report) {
   const battles = new Map(samples.map(row => [row.index, new Map()]));
   for (const label of labels) {
     const [variant, name] = label.split("/");
-    const totals = {goods:0, blessings:0, curios:0, purple:0, gold:0, equipped:0,
+    const totals = {goods:0, blessings:0, curios:0, relics:0, equipped:0, farms:0, salvaged:0, upgrades:0, crystals:0,
       jadeLeft:0, fragmentsLeft:0, powerLeft:0};
     let wins = 0, idleShop = 0, affordableOnFirstRefresh = 0;
     for (const row of samples) {
@@ -44,7 +44,7 @@ function audit(report) {
         J.refreshShop(probe);
         if (probe.shop.offers.some(n => J.goods[n].price <= probe.wallet.fragments)) affordableOnFirstRefresh++;
       }
-      spend(state);
+      const receipt=spend(state);
       assert.deepEqual(state.wallet, arm.wallet);
       const hand = J.hand(state);
       assert.deepEqual(hand.map(m => m.name), arm.party);
@@ -64,9 +64,12 @@ function audit(report) {
         if (J.goods[item].kind === "blessing") totals.blessings += count;
         else {assert.equal(count, 1); totals.curios++;}
       }
+      totals.farms+=receipt.farms;totals.salvaged+=receipt.salvaged;totals.upgrades+=receipt.upgradeActions;
+      totals.relics+=2*receipt.farms;totals.crystals+=state.crystals;
+      assert.equal(state.relics.length+receipt.salvaged,2*receipt.farms);
+      assert.equal(state.crystals+receipt.crystalsSpent,receipt.farms+receipt.salvaged);
       for (const relic of state.relics) {
-        assert.ok(["purple", "gold"].includes(relic.rarity));
-        totals[relic.rarity]++;
+        assert.ok([1,6,11,15].includes(relic.level));
         if (relic.holder) totals.equipped++;
       }
       for (const k of keys) totals[k+"Left"] += state.wallet[k];

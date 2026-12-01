@@ -235,14 +235,18 @@
       render();return;
     }
     if(S.armoryDialog(a,v,s,ui,view))return;
-    const ops={warp:J.warp,buy:J.buy,'refresh-shop':J.refreshShop,'farm-relics':J.farmRelics,'equip-cone':J.equipCone,'equip-relic':J.equipRelic};
+    const ops={warp:J.warp,buy:J.buy,'refresh-shop':J.refreshShop,'farm-relics':J.farmRelics,'upgrade-relic':J.upgradeRelic,'salvage-relic':J.salvageRelic,'equip-cone':J.equipCone,'equip-relic':J.equipRelic};
     if(!ops[a])return;
-    const args=a==='equip-cone'||a==='equip-relic' ? v.split('|') : v ? [v] : [];
+    const paired=a==='equip-cone'||a==='equip-relic'||a==='upgrade-relic';
+    const args=paired ? v.split('|') : v ? [v] : [];
+    if(a==='upgrade-relic')args[1]=Number(args[1]);
     let result;
     await store.transaction(d=>{result=ops[a](d,...args);return d});
     closeDialog();render();
     if(a==='warp')S.warpResult(result,ui);
-    else if(a==='farm-relics')S.farmResult(result,ui);
+    else if(a==='farm-relics')S.farmResult(result,ui,store.state);
+    else if(a==='upgrade-relic')toast(result.name+'已强化至 '+result.level+' 级。');
+    else if(a==='salvage-relic')toast('已分解'+result.name+'，获得 1 个遗失晶块。');
     else if(a==='buy')toast('已购买'+v+'，效果已应用于全队。');
     else if(a==='refresh-shop')toast('商品已刷新。');
     else toast(args[1]?'已装备给'+args[1]:'已卸下装备。');

@@ -1,6 +1,7 @@
 "use strict";
 
 // A reproducible shopping policy for end-to-end campaigns and difficulty measurements.
+const {prepareRelics}=require("./resource-spending.cjs");
 module.exports = function spendRewards(state, partyLimit = 6) {
   const J = globalThis.Station.Journey;
   while (state.wallet.jade >= J.warpCost && (partyLimit === 6 || state.members.length < partyLimit)) {
@@ -21,10 +22,5 @@ module.exports = function spendRewards(state, partyLimit = 6) {
     J.buy(state, affordable[0]);
   }
 
-  while (state.wallet.power >= J.relicCosts.gold) {
-    for (const relic of J.farmRelics(state, "gold")) {
-      const free = state.members.find(m => !state.relics.some(r => r.slot === relic.slot && r.holder === m.name));
-      if (free) J.equipRelic(state, relic.id, free.name);
-    }
-  }
+  prepareRelics(state);
 };

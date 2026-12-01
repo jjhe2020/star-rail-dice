@@ -15,12 +15,15 @@
       Object.entries(s.items).every(([name,e])=>legacyItems.includes(name)&&object(e)&&integer(e.rank,1,2)&&(!e.holder||owns(e.holder)))&&
       integer(s.supply)&&['locked','open','used','skipped','expired'].includes(s.etch)&&[null,'relic','upgrade'].includes(s.pending);
   }
-  function validRelic(r){
+  function validRelic(r,old){
     const J=S.Journey;
-    return object(r)&&typeof r.id==='string'&&typeof r.name==='string'&&J.slots.includes(r.slot)&&
-      Object.hasOwn(J.relicCosts,r.rarity)&&object(r.positive)&&object(r.negative)&&
-      Object.hasOwn(J.statNames,r.positive.stat)&&Object.hasOwn(J.statNames,r.negative.stat)&&r.positive.stat!==r.negative.stat&&
-      integer(r.positive.value,1,100)&&integer(-r.negative.value,1,r.positive.value-1);
+    const stat=roll=>object(roll)&&Object.hasOwn(J.statNames,roll.stat)&&Number.isFinite(roll.value);
+    if(!object(r)||typeof r.id!=='string'||typeof r.name!=='string'||!J.slots.includes(r.slot)||
+      !stat(r.positive)||!stat(r.negative)||r.positive.stat===r.negative.stat)return false;
+    if(old)return ['purple','gold'].includes(r.rarity)&&integer(r.positive.value,1,100)&&integer(-r.negative.value,1,r.positive.value-1);
+    return r.rarity===undefined&&[1,6,11,15].includes(r.level)&&r.positive.value>0&&r.negative.value<0&&
+      r.positive.value>-r.negative.value&&Array.isArray(r.bonusRolls)&&r.bonusRolls.length===Math.floor(r.level/3)&&
+      r.bonusRolls.every(roll=>stat(roll)&&roll.value>0);
   }
   function validInventory(s,owns){
     const J=S.Journey, knownHolder=e=>e.holder===null||owns(e.holder);
@@ -33,12 +36,15 @@
     if(!Array.isArray(s.shop.offers)||s.shop.offers.length!==3||!unique(s.shop.offers)||
       !s.shop.offers.every(n=>Object.hasOwn(J.goods,n)&&(J.goods[n].kind==='blessing'||!s.teamGoods[n]))||
       !integer(s.shop.refreshCost,10,100)||s.shop.refreshCost%10!==0)return false;
-    return s.relics.every((r,i)=>validRelic(r)&&r.id==='r'+(i+1)&&knownHolder(r))&&
+    const old=s.version===2;
+    if(!old&&(!integer(s.crystals)||!integer(s.relicSerial)||!unique(s.relics.map(r=>r?.id))))return false;
+    return s.relics.every((r,i)=>validRelic(r,old)&&knownHolder(r)&&
+      (old?r.id==='r'+(i+1):/^r[1-9]\d*$/.test(r.id)&&integer(Number(r.id.slice(1)),1,s.relicSerial)))&&
       unique(s.relics.filter(r=>r.holder).map(r=>r.holder+'/'+r.slot));
   }
   function valid(s){
     const J=S.Journey,legacy=s?.version===1;
-    if((!legacy&&s?.version!==2)||typeof s.id!=='string'||!integer(s.seed,0,0xffffffff)||!integer(s.batch,1,12))return false;
+    if((!legacy&&s?.version!==2&&s?.version!==3)||typeof s.id!=='string'||!integer(s.seed,0,0xffffffff)||!integer(s.batch,1,12))return false;
     if(s.offerVersion!==undefined&&(legacy||s.offerVersion!==1))return false;
     if(s.difficulty!=null&&S.Difficulty.normalize(s.difficulty,null)!==s.difficulty)return false;
     if(s.difficultyCurve!==undefined&&!S.Difficulty.isSupported(s.difficultyCurve))return false;
@@ -68,7 +74,7 @@
         !l.roster.every(m=>object(m)&&owns(m.name)&&(originalDice?legacyDie(m):member(m)))||!unique(l.roster.map(m=>m.name)))return false;
       if(!originalDice&&!l.roster.every(m=>
         (m.lightCone===null||(object(m.lightCone)&&Object.hasOwn(J.cones,m.lightCone.name)&&integer(m.lightCone.rank,1,5)))&&
-        Array.isArray(m.relics)&&m.relics.every(validRelic)&&unique(m.relics.map(r=>r.slot))&&
+        Array.isArray(m.relics)&&m.relics.every(r=>validRelic(r,s.version===2||l.legacyRelics===true))&&unique(m.relics.map(r=>r.slot))&&
         Array.isArray(m.teamGoods)&&m.teamGoods.every(n=>Object.hasOwn(J.goods,n))))return false;
     }else if(s.lock)return false;
     return true;
@@ -76,16 +82,17 @@
   function usable(name){try{const store=globalThis[name];const k=key+'.check';store.setItem(k,'1');store.removeItem(k);return store}catch{return null}}
   function recover(envelope){
     if(!envelope)return {revision:0,state:null,previous:null};
-    const upgrade=s=>valid(s)?(s.version===1?S.Journey.migrateLegacy(s):s):null;
+    const upgrade=s=>valid(s)?(s.version===1?S.Journey.migrateLegacy(s):s.version===2?S.Journey.migrateRelics(s):s):null;
     const state=upgrade(envelope.state);
-    if(state&&state===envelope.state)return envelope;
+    if(state&&state===envelope.state&&![1,2].includes(envelope.previous?.version))return envelope;
     const previous=upgrade(envelope.previous);
-    if(state)return {...envelope,state,previous:previous||state,notice:'旧旅程已转换，已补发胜利奖励并折算剩余补给与待领权益。'};
+    if(state)return {...envelope,state,previous:previous||state,notice:envelope.state.version===1?
+      '旧旅程已转换，已补发胜利奖励并折算剩余补给与待领权益。':'旧遗器已转为 1 级，部位、主副属性种类和装备归属均已保留。'};
     if(previous)return {...envelope,state:previous,previous:null,notice:'已恢复上一处有效检查点。'};
     return {revision:envelope.revision||0,state:null,previous:null,notice:'此前旅程无法读取，请重新进入空间站。'};
   }
   function upgradeArchive(raw){
-    if(!raw||(raw.state?.version!==1&&(raw.previous?.version!==1||valid(raw.state))))return raw;
+    if(!raw||![raw.state?.version,raw.previous?.version].some(v=>v===1||v===2))return raw;
     const upgraded=recover(raw);
     return upgraded.state?{...upgraded,revision:raw.revision+1}:raw;
   }

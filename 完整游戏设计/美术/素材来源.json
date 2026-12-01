@@ -808,6 +808,20 @@
     "sha256": "83a70ff47f3a667a4f9422163a6ad7328056b75467a005690f76d6046ec27dd3"
   },
   {
+    "名称": "遗失晶块",
+    "种类": "强化材料",
+    "用途": "遗器背包、刷取结算与强化",
+    "本地文件": "../../station/assets/lost-crystal.png",
+    "原作条目": "https://wiki.hoyolab.com/pc/hsr/entry/283?lang=zh-cn",
+    "原图": "https://patchwiki.biligame.com/images/sr/4/46/s9a1egem99noqaj8xaovglywqkueds8.png",
+    "图鉴原文件名": "遗失晶块.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "aa1180eea3007179233d01e1add0dcf9b4602d546db318629620e615a2ac597f"
+  },
+  {
     "名称": "琥珀",
     "种类": "光锥",
     "用途": "跃迁与光锥栏",

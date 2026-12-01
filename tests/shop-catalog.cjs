@@ -22,6 +22,15 @@ test("every catalog entry reaches the ordinary shop and has a distinct loadout e
   }
 });
 
+test("all three shares are 100 and every shop quote uses the same increase",()=>{
+  assert.deepEqual(J.shareUnits,{jade:100,fragments:100,power:100});
+  assert.ok(S.fragmentPricePercent>100);
+  for(const [name,good] of Object.entries(J.goods)){
+    assert.ok(good.price>good.referencePrice,name);
+    assert.equal(good.price,Math.round(good.referencePrice*S.fragmentPricePercent/100),name);
+  }
+});
+
 test("purchase rules preserve every item and pass previously bought layers to a new recruit",()=>{
   const state=J.initial(14,"shop-save"),entries=Object.entries(J.goods);
   state.wallet.fragments=100000;

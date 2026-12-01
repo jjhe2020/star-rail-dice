@@ -55,7 +55,7 @@ function purchase(initial, arm, units, options) {
     wallet[currency] = value;
     return true;
   }});
-  spend(state, options);
+  const relicReceipt=spend(state, options);
   const wallet = {...state.wallet};
   const spent = Object.fromEntries(currencies.map(k => [k, grant[k]-wallet[k]]));
   const roster = J.hand(state), rosterHash = hash(JSON.stringify(roster));
@@ -63,7 +63,7 @@ function purchase(initial, arm, units, options) {
     members:state.members, cones:state.cones, teamGoods:state.teamGoods, relics:state.relics,
     counts:{warps:ledger.filter(e => e.currency==="jade" && e.delta<0).length,
       goods:Object.values(state.teamGoods).reduce((n,v) => n+v, 0),
-      relics:state.relics.length, equippedRelics:state.relics.filter(r => r.holder).length,
+      ...relicReceipt, relics:2*relicReceipt.farms, crystalsLeft:state.crystals, equippedRelics:state.relics.filter(r => r.holder).length,
       uniqueHeroes:state.members.length, uniqueCones:Object.keys(state.cones).length}};
 }
 
@@ -95,7 +95,7 @@ function sample(index, units, battleSeeds, panel) {
 }
 
 function simulationSignature(panel, {excludeShopPrices=false}={}) {
-  const sources = ["levels","difficulty","resource-values","shop-goods","journey","physics","vendor/cannon.min","combat-rules","engine","tactician"]
+  const sources = ["levels","difficulty","resource-values","shop-goods","relic-balance","journey","physics","vendor/cannon.min","combat-rules","engine","tactician"]
     .map(n => require.resolve("../station/"+n+".js"));
   sources.push(require.resolve("./calibrate.cjs"), require.resolve("./fixtures/resource-spending.cjs"), __filename);
   const inputs = sources.map(file => {

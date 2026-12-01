@@ -103,6 +103,10 @@ function shoppingStats(purchases) {
     exactRosters:new Set(purchases.map(p => p.rosterHash)).size,
     warps:avgCount("warps"), uniqueHeroes:avgCount("uniqueHeroes"), uniqueCones:avgCount("uniqueCones"),
     goods:avgCount("goods"), relics:avgCount("relics"), equippedRelics:avgCount("equippedRelics"),
+    relicWork:purchases.every(p=>Number.isInteger(p.counts.farms)) ? {
+      farms:avgCount("farms"),salvaged:avgCount("salvaged"),upgrades:avgCount("upgradeActions"),
+      crystalsSpent:avgCount("crystalsSpent"),crystalsLeft:avgCount("crystalsLeft")
+    } : null,
     noShopPurchase:purchases.filter(p => p.counts.goods === 0).length,
     recruited, cones, teamGoods:ranked(acquired)};
 }
@@ -138,6 +142,14 @@ function validate(raw) {
       }
       for (const k of ["warps","goods","relics","equippedRelics","uniqueHeroes","uniqueCones"])
         assert.ok(Number.isSafeInteger(p.counts[k]) && p.counts[k] >= 0, "采购计数无效");
+      if (Object.hasOwn(p.counts,"farms")) {
+        const c=p.counts;
+        for(const field of ["farms","salvaged","upgradeActions","crystalsSpent","crystalsLeft"])
+          assert.ok(Number.isSafeInteger(c[field]) && c[field]>=0,"遗器采购计数无效");
+        assert.equal(c.farms*2,c.relics,"刷取总件数与次数不符");
+        assert.equal(c.equippedRelics+c.salvaged,c.relics,"已穿戴和分解数须解释全部掉落");
+        assert.equal(c.crystalsSpent+c.crystalsLeft,c.farms+c.salvaged,"晶块来源与去向不符");
+      }
     }
     const seen = new Set();
     for (const f of row.battles) {
@@ -266,6 +278,15 @@ function renderPanelReport(raw, s = summarizePanel(raw)) {
     lines.push(table([names[k], coinLine(b.spent,1), coinLine(b.wallet,1), fixed(b.warps),
       fixed(b.uniqueHeroes)+" / "+fixed(b.uniqueCones), fixed(b.goods), b.noShopPurchase+"/"+s.seeds,
       fixed(b.relics)+" / "+fixed(b.equippedRelics), b.exactRosters+"/"+s.seeds]));
+  }
+  if(currencies.every(k=>s.shopping[k].relicWork)){
+    lines.push("","| 六份给谁 | 平均刷取次数 | 平均分解件数 | 平均强化操作 | 平均晶块消耗 / 留存 |",
+      "| --- | ---: | ---: | ---: | ---: |");
+    for(const k of currencies){
+      const r=s.shopping[k].relicWork;
+      lines.push(table([names[k],fixed(r.farms),fixed(r.salvaged),fixed(r.upgrades),
+        fixed(r.crystalsSpent)+" / "+fixed(r.crystalsLeft)]));
+    }
   }
   lines.push("", "净支出按到账减余额计算，已扣除满阶返还。下表列各组最常见的三项购买结果。新角色和光锥按获得它的采购样本数计，全队商品按买入件数计。", "",
     "| 六份给谁 | 新招角色 | 持有光锥 | 购入全队商品 |", "| --- | --- | --- | --- |");

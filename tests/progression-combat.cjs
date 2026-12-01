@@ -59,6 +59,10 @@ test("party curios coexist, blessings stack, and relic roll directions reach eac
   }
   const stats=["attack","defense","strength","maxHp","interval","maxEnergy","startEnergy","mass","bounce","power","size"];
   const base=S.heroStats({name:"三月七"});
+  const maxed={positive:{stat:"attack",value:2},negative:{stat:"mass",value:-.6},
+    bonusRolls:[{stat:"attack",value:.6},{stat:"attack",value:.7},{stat:"mass",value:.5},{stat:"defense",value:.8},{stat:"defense",value:.6}]};
+  const current=S.heroStats({name:"三月七",relics:[maxed]});
+  near(current.attack,1.033);near(current.defense,1.014);near(current.mass,base.mass*.999);
   for(const stat of stats){
     const decrease=["interval","maxEnergy"].includes(stat);
     for(const positive of [true,false]){

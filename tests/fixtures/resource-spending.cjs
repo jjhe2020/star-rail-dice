@@ -2,14 +2,42 @@
 
 // A deterministic buyer for both the resource experiment and route audits.
 // Combat measurement always uses the live AI, independently of this loadout heuristic.
-function rating(loadout) {
-  const s=globalThis.Station.heroStats(loadout);
+function statRating(s) {
   return .30*Math.log(s.attack)+.20*Math.log(s.defense)+.24*Math.log(s.maxHp)+.14*Math.log(s.strength)
     -.14*Math.log(s.interval)-.055*Math.log(s.maxEnergy)+.04*Math.log(s.power)
     +.03*(Math.log(s.mass)+Math.log(s.bounce)+Math.log(s.size))+.025*s.startEnergy/s.maxEnergy
     +.015*s.faces.filter(face=>face==="终").length;
 }
-function upgradeGear(s) {
+function rating(loadout) { return statRating(globalThis.Station.heroStats(loadout)); }
+
+// Eligibility weights are fixed neutral buying assumptions. The buyer does not see the next
+// board, incoming attacks, combat seeds or any future rolls. heroStats supplies actual effects.
+function combatShopRating(team) {
+  let score=0, basic=0, skill=0, ult=0;
+  for(const member of team){
+    const h=globalThis.Station.heroStats(member), t=h.traits;
+    for(const face of h.faces){
+      if(face==="普")basic++;
+      else if(face==="技")skill++;
+      else ult++;
+    }
+    const damage=(t.opening||0)*.25+(t.execute||0)*.5+(t.impaired||0)*.2+
+      ((t.close||0)+(t.far||0))*.5+(t.guarded||0)*.2+(t.healthy||0)*.65+
+      (t.comeback||0)*.35+(t.elite||0)*.3;
+    const guard=(t.bulwark||0)*.65+(t.brace||0)*.35;
+    const sustain=(t.openingShield||0)*.5+(t.killHeal||0)*.4;
+    const energy=(t.castEnergy||0)*.65+(t.hitEnergy||0)*.6+(t.killEnergy||0)*.2+
+      (t.charge||0)*.12+(t.refund||0)*.1;
+    score+=statRating(h)-.015*h.faces.filter(face=>face==="终").length+
+      .30*Math.log1p(damage/100)+.20*Math.log1p(guard/100)+.24*Math.log1p(sustain/h.maxHp)+
+      .07*Math.log1p(energy/globalThis.Station.energyRules.basic);
+  }
+  // Basic faces supply the shared point required for each successful skill. Amortize the
+  // initial point over 15 face activations. An uncharged ultimate face charges instead.
+  const faces=basic+skill+ult, useful=basic+Math.min(skill,basic+faces/15)+.6*ult;
+  return score/team.length+.55*Math.log(useful/faces);
+}
+function equipCones(s) {
   const J=globalThis.Station.Journey,team=J.hand(s);
   for(const [name,entry] of Object.entries(s.cones)){
     if(entry.holder)continue;
@@ -21,6 +49,9 @@ function upgradeGear(s) {
     J.equipCone(s,name,available[0].name);
     available[0].lightCone=cone;
   }
+}
+function equipRelics(s) {
+  const J=globalThis.Station.Journey,team=J.hand(s);
   // Reconsider pieces displaced in a previous pass until allocation is stable.
   let changed;
   do{
@@ -38,7 +69,37 @@ function upgradeGear(s) {
     }
   }while(changed);
 }
-function spend(s, {firstGood, onBuy, onShelf} = {}) {
+function prepareRelics(s) {
+  const J=globalThis.Station.Journey;
+  const receipt={farms:0,salvaged:0,upgradeActions:0,crystalsSpent:0};
+  while(s.wallet.power>=J.relicCost){J.farmRelics(s);receipt.farms++;}
+  equipRelics(s);
+  // Keep all pieces that improve the fielded party, then salvage displaced and spare pieces.
+  for(const item of s.relics.filter(r=>!r.holder)){J.salvageRelic(s,item.id);receipt.salvaged++;}
+  while(s.crystals>0){
+    const team=J.hand(s);
+    let best=null, bestEfficiency=0, bestQuality=-Infinity;
+    for(const member of team){
+      const full=rating(member);
+      for(const relic of member.relics){
+        const next=J.nextRelicUpgrade(relic);
+        if(!next || next.cost>s.crystals)continue;
+        const efficiency=(Math.floor(next.level/3)-relic.bonusRolls.length)/next.cost;
+        const quality=full-rating({...member,relics:member.relics.filter(r=>r.id!==relic.id)});
+        if(efficiency>bestEfficiency || efficiency===bestEfficiency && quality>bestQuality){
+          best=relic;bestEfficiency=efficiency;bestQuality=quality;
+        }
+      }
+    }
+    if(!best)break;
+    receipt.crystalsSpent+=J.nextRelicUpgrade(best).cost;
+    J.upgradeRelic(s,best.id,best.level);
+    receipt.upgradeActions++;
+  }
+  return receipt;
+}
+function spend(s, {firstGood, onBuy, onShelf, shopPolicy="combat"} = {}) {
+  if(shopPolicy!=="combat" && shopPolicy!=="paper")throw Error("未知商店采购策略 "+shopPolicy);
   const J=globalThis.Station.Journey;
   while(s.wallet.jade>=J.warpCost)J.warp(s);
   function buy(name) {
@@ -54,7 +115,12 @@ function spend(s, {firstGood, onBuy, onShelf} = {}) {
     const offers=s.shop.offers.filter(n=>J.goods[n].price<=s.wallet.fragments);
     if(!offers.length)break;
     const crew=J.hand(s);
+    const current=shopPolicy==="combat" ? combatShopRating(crew) : null;
     const values=offers.map(name=>{
+      if(shopPolicy==="combat"){
+        const team=crew.map(m=>({...m,teamGoods:[...m.teamGoods,name]}));
+        return {name,value:(combatShopRating(team)-current)/J.goods[name].price};
+      }
       // A small acquisition bonus makes a unique, situational curio competitive
       // even if its triggered effect is absent from the static stat panel.
       const novelty=J.goods[name].kind==="curio"&&!s.teamGoods[name]?0.025:0;
@@ -64,10 +130,8 @@ function spend(s, {firstGood, onBuy, onShelf} = {}) {
     values.sort((a,b)=>b.value-a.value||J.goods[a.name].price-J.goods[b.name].price);
     buy(values[0].name);
   }
-  while(s.wallet.power>=J.relicCosts.purple){
-    const gold=s.relics.length>=3*s.members.length&&s.wallet.power>=J.relicCosts.gold;
-    J.farmRelics(s,gold?"gold":"purple");
-  }
-  upgradeGear(s);
+  equipCones(s);
+  return prepareRelics(s);
 }
 module.exports=spend;
+module.exports.prepareRelics=prepareRelics;

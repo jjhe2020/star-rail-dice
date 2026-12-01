@@ -45,14 +45,14 @@ test('each real battle pays once, including another contract on the same route',
   J.accept(s, secondId);
   J.outcome(s, J.fightKey(s), win);
   assert.deepEqual(s.wallet, sum(firstPrize,secondPrize,secondPrize));
-  const [relic] = J.farmRelics(s, 'purple');
+  const [relic] = J.farmRelics(s);
   J.equipRelic(s, relic.id, '三月七');
   J.startNext(s);
   assert.equal(J.config(reload(s)).roster[0].relics[0].id, relic.id);
   J.outcome(s, J.fightKey(s), win);
   assert.deepEqual(s.receipts.at(-1).rewards, sum(secondPrize,thirdPrize));
   const expected = sum(firstPrize,secondPrize,secondPrize,thirdPrize);
-  expected.power -= J.relicCosts.purple;
+  expected.power -= J.relicCost;
   assert.deepEqual(s.wallet, expected);
 });
 
@@ -177,7 +177,7 @@ test('an existing wallet and settled flat-rate victories survive a mid-contract 
 
 test('shops persist three distinct offers, cap paid refreshes and reset the price on purchase', () => {
   const s = newRun();
-  for (const op of [() => J.warp(s), () => J.refreshShop(s), () => J.buy(s, s.shop.offers[0]), () => J.farmRelics(s, 'purple')]) {
+  for (const op of [() => J.warp(s), () => J.refreshShop(s), () => J.buy(s, s.shop.offers[0]), () => J.farmRelics(s)]) {
     const before = JSON.stringify(s);
     assert.throws(op);
     assert.equal(JSON.stringify(s), before);
@@ -205,25 +205,25 @@ test('shops persist three distinct offers, cap paid refreshes and reset the pric
   for (const [name, count] of Object.entries(s.teamGoods)) assert.equal(team.filter(n => n === name).length, count);
 });
 
-test('relic farming charges once per pair, keeps six exclusive slots, and preserves random rolls on reload', () => {
+test('40 power pays for two level-one pieces and one crystal and each slot holds one piece', () => {
   const s = newRun();
   s.wallet.power = 10000;
-  for (const rarity of ['purple', 'gold']) {
-    for (let n = 0; n < 32; n++) {
-      const before = s.wallet.power, copy = reload(s);
-      const pair = J.farmRelics(s, rarity);
-      assert.deepEqual(pair, J.farmRelics(copy, rarity));
-      assert.equal(pair.length, 2);
-      assert.equal(s.wallet.power, before - (rarity === 'gold' ? 40 : 10));
-      for (const r of pair) {
-        assert.equal(r.rarity, rarity);
-        assert.ok(J.slots.includes(r.slot));
-        assert.notEqual(r.positive.stat, r.negative.stat);
-        assert.ok(r.positive.value > Math.abs(r.negative.value) && r.negative.value < 0);
-        assert.ok(rarity === 'gold' ? r.positive.value >= 26 && r.negative.value >= -6 : r.positive.value <= 20);
-        J.equipRelic(s, r.id, '丹恒');
-        assert.equal(s.relics.filter(x => x.slot === r.slot && x.holder === '丹恒').length, 1);
-      }
+  for (let n = 0; n < 32; n++) {
+    const before = s.wallet.power, copy = reload(s);
+    const pair = J.farmRelics(s);
+    assert.deepEqual(pair, J.farmRelics(copy));
+    assert.equal(pair.length, 2);
+    assert.equal(s.wallet.power, before - 40);
+    assert.equal(s.crystals,n+1);
+    for (const r of pair) {
+      assert.equal(r.level,1);
+      assert.deepEqual(r.bonusRolls,[]);
+      assert.ok(!Object.hasOwn(r,'rarity'));
+      assert.ok(J.slots.includes(r.slot));
+      assert.notEqual(r.positive.stat, r.negative.stat);
+      assert.ok(r.positive.value > Math.abs(r.negative.value) && r.negative.value < 0);
+      J.equipRelic(s, r.id, '丹恒');
+      assert.equal(s.relics.filter(x => x.slot === r.slot && x.holder === '丹恒').length, 1);
     }
   }
   const alice = J.hand(s).find(m => m.name === '丹恒');
@@ -233,6 +233,100 @@ test('relic farming charges once per pair, keeps six exclusive slots, and preser
   assert.equal(J.hand(s).find(m => m.name === '丹恒').relics.length, 5);
   J.equipRelic(s, moved.id, null);
   assert.equal(reload(s).relics.find(r => r.id === moved.id).holder, null);
+});
+
+test('strengthening and salvage use actual crystals, stable stat rolls, and monotonic IDs',()=>{
+  const s=newRun(); s.wallet.power=120;
+  const balance=globalThis.Station.relicBalance;
+  const rollMax=range=>Math.round(range[1]*balance.scale*10000)/10000;
+  assert.ok(rollMax(balance.positive)+5*rollMax(balance.bonus)<14,
+    'Even the strongest possible level-15 relic must have less total positive percentage than an original purple main roll.');
+  const [r,spare]=J.farmRelics(s);
+  J.equipRelic(s,r.id,'丹恒');
+  J.upgradeRelic(s,r.id,1);
+  assert.deepEqual([r.level,r.bonusRolls.length,s.crystals],[6,2,0]);
+  const before=structuredClone(s);
+  assert.throws(()=>J.upgradeRelic(s,r.id,1),/已变动/);
+  assert.throws(()=>J.upgradeRelic(s,r.id,6),/不足/);
+  assert.deepEqual(s,before);
+  J.salvageRelic(s,spare.id);
+  assert.throws(()=>J.salvageRelic(s,spare.id));
+  const copy=reload(s);
+  const next=J.upgradeRelic(s,r.id);
+  assert.deepEqual(next,J.upgradeRelic(copy,r.id));
+  assert.deepEqual([r.level,r.bonusRolls.length,s.crystals],[11,3,0]);
+  const [third]=J.farmRelics(s);
+  assert.equal(third.id,'r3');
+  J.upgradeRelic(s,r.id);
+  assert.deepEqual([r.level,r.bonusRolls.length,s.crystals],[15,5,0]);
+  assert.ok(r.bonusRolls.every(v=>Object.hasOwn(J.statNames,v.stat)&&v.value>0));
+  assert.ok(r.positive.value+r.bonusRolls.reduce((sum,v)=>sum+v.value,0)<14);
+  assert.equal(J.nextRelicUpgrade(r),null);
+  assert.throws(()=>J.upgradeRelic(s,r.id),/15/);
+  J.accept(s,J.offers(s)[0].id);
+  assert.throws(()=>J.salvageRelic(s,r.id),/整备/);
+  assert.equal(J.config(reload(s)).roster.find(m=>m.name==='丹恒').relics[0].level,15);
+  J.abandon(s); J.salvageRelic(s,r.id);
+  assert.equal(s.crystals,1);
+  assert.equal(J.hand(reload(s)).find(m=>m.name==='丹恒').relics.length,0);
+});
+
+test('older quality-based inventory migrates deterministically without rerolling an ongoing battle',()=>{
+  const old=newRun();old.version=2;
+  delete old.crystals;delete old.relicSerial;
+  old.relics=['purple','gold'].map((rarity,i)=>({
+    id:'r'+(i+1),name:J.slots[i]+'遗器',slot:J.slots[i],rarity,holder:'丹恒',
+    positive:{stat:'attack',value:i?36:14},negative:{stat:'mass',value:i?-6:-9}
+  }));
+  J.accept(old,J.offers(old)[0].id);
+  const prior=structuredClone(old),frozen=J.config(old).roster;
+  const s=reload(old);
+  assert.deepEqual(old,prior);
+  assert.equal(s.version,3);assert.equal(s.crystals,0);assert.equal(s.relicSerial,2);
+  assert.equal(s.rngState,old.rngState);
+  assert.deepEqual(J.config(s).roster,frozen);
+  assert.deepEqual(reload(s),s);
+  for(const r of s.relics) {
+    assert.equal(r.level,1);assert.equal(r.holder,'丹恒');assert.equal(r.positive.stat,'attack');
+    assert.equal(r.negative.stat,'mass');assert.ok(!Object.hasOwn(r,'rarity'));assert.ok(r.positive.value<14);
+  }
+  J.outcome(s,J.fightKey(s),{win:false,reason:'失利'});
+  J.startNext(s);
+  assert.deepEqual(J.config(reload(s)).roster,J.hand(s));
+});
+
+test('positive-stat weights preserve the random stream, negative magnitude, stat coverage and save conversion',()=>{
+  const balance=globalThis.Station.relicBalance, original=balance.weights;
+  const stats=Object.keys(J.statNames), ones=Object.fromEntries(stats.map(k=>[k,1]));
+  function draw(seed,weights){
+    balance.weights=weights;
+    const s=J.initial(seed,'weights');s.wallet.power=40;
+    J.farmRelics(s);J.upgradeRelic(s,s.relics[0].id);
+    return s;
+  }
+  const seen=new Set(), extraSeen=new Set();let attacks=0,extraAttacks=0;
+  try{
+    for(let seed=0;seed<256;seed++){
+      const uniform=draw(seed,{}), explicit=draw(seed,ones), weighted=draw(seed,{attack:30});
+      assert.deepEqual(uniform,explicit);
+      assert.equal(weighted.rngState,uniform.rngState);
+      for(const [i,r] of weighted.relics.entries()){
+        const old=uniform.relics[i];
+        seen.add(r.positive.stat);attacks+=Number(r.positive.stat==='attack');
+        assert.equal(old.positive.value,r.positive.value);assert.equal(old.negative.value,r.negative.value);
+        assert.equal(old.slot,r.slot);assert.notEqual(r.positive.stat,r.negative.stat);
+        for(const [j,extra] of r.bonusRolls.entries()){
+          extraSeen.add(extra.stat);extraAttacks+=Number(extra.stat==='attack');
+          assert.equal(old.bonusRolls[j].value,extra.value);
+        }
+      }
+    }
+    assert.deepEqual(seen,new Set(stats));assert.deepEqual(extraSeen,new Set(stats));
+    assert.ok(attacks>300);assert.ok(extraAttacks>300);
+    const v1=legacyFixture('board');
+    balance.weights={};const converted=reload(v1);
+    balance.weights={attack:10000};assert.deepEqual(reload(v1),converted);
+  }finally{balance.weights=original;}
 });
 
 function legacyFixture(phase) {
@@ -256,7 +350,7 @@ function legacyFixture(phase) {
 test('v1 checkpoints across all phases migrate gear, star levels and recorded wins exactly once', () => {
   for (const phase of ['board', 'playing', 'lost', 'between', 'receipt', 'complete']) {
     const old = legacyFixture(phase), s = reload(old);
-    assert.equal(s.version, 2);
+    assert.equal(s.version, 3);
     assert.equal(s.phase, phase);
     assert.equal(s.members[2].eidolon, 2);
     assert.equal(s.cones['天倾'].rank, 2);
@@ -307,8 +401,8 @@ test('opening a Web Storage v1 slot upgrades both checkpoints atomically and rej
     assert.equal(upgraded.revision, 5);
     assert.equal(first.revision, 5);
     assert.equal(second.revision, 5);
-    assert.equal(upgraded.state.version, 2);
-    assert.equal(upgraded.previous.version, 2);
+    assert.equal(upgraded.state.version, 3);
+    assert.equal(upgraded.previous.version, 3);
     assert.equal(upgraded.previous.id, 'earlier');
     await assert.rejects(stale.transaction(s=>s), e=>e.conflict===true);
     assert.deepEqual(JSON.parse(local.getItem(key)), upgraded);

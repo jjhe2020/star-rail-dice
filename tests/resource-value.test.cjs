@@ -21,13 +21,29 @@ test("purchase budgets span currency thresholds and every 16 paired seeds have t
 });
 test("buyer equips physical relics and reaches a stable loadout without spending unearned resources",()=>{
   const J=globalThis.Station.Journey,s=J.initial(123,"buyer");
-  s.relics.push({id:"r1",name:"头部遗器",slot:"头部",rarity:"purple",holder:null,
+  s.relics.push({id:"r1",name:"头部遗器",slot:"头部",level:1,bonusRolls:[],holder:null,
     positive:{stat:"size",value:18},negative:{stat:"bounce",value:-7}});
-  spend(s);assert.ok(s.relics[0].holder);
+  s.relicSerial=1;spend(s);assert.ok(s.relics[0].holder);
   Object.assign(s.wallet,budgets.middle);spend(s);
-  assert.ok(s.wallet.jade<J.warpCost&&s.wallet.power<J.relicCosts.purple);
+  assert.ok(s.wallet.jade<J.warpCost&&s.wallet.power<J.relicCost);
   assert.ok(s.shop.offers.every(n=>J.goods[n].price>s.wallet.fragments));
   const settled=JSON.stringify(s);spend(s);assert.equal(JSON.stringify(s),settled);
+});
+test("neutral shop buyer values triggered damage and the shared cost of replacing basic faces",()=>{
+  const J=globalThis.Station.Journey, offers=["叠影透镜","追猎","深空窥镜"];
+  const prices=offers.map(n=>J.goods[n].price);
+  function choose(shopPolicy){
+    const run=J.initial(7,"policy");
+    run.wallet.fragments=100;run.shop.offers=[...offers];
+    spend(run,{shopPolicy});
+    assert.equal(run.wallet.fragments,0);
+    return Object.keys(run.teamGoods);
+  }
+  try{
+    for(const name of offers)J.goods[name].price=100;
+    assert.deepEqual(choose("paper"),["叠影透镜"]);
+    assert.deepEqual(choose("combat"),["深空窥镜"]);
+  }finally {offers.forEach((name,i)=>J.goods[name].price=prices[i]);}
 });
 function synthetic(phase,adjusted,slopes,badWin=false){
   return Array.from({length:32},(_,index)=>contexts.map(c=>({context:c.id,seed:seedFor(phase,index),

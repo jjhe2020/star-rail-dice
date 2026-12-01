@@ -2,7 +2,7 @@
 // node tests/resource-value.cjs --workers=16 --out=dist/calibration/resource-value.json
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),crypto=require("node:crypto");
 const {Worker,isMainThread,parentPort}=require("node:worker_threads");
-const modules=["levels","difficulty","shop-goods","physics","combat-rules","engine","tactician","journey"];
+const modules=["levels","difficulty","shop-goods","relic-balance","physics","combat-rules","engine","tactician","journey"];
 const valuesFile=path.resolve(__dirname,"../station/resource-values.js");
 for(const name of modules)require("../station/"+name+".js");
 if(fs.existsSync(valuesFile))require(valuesFile);

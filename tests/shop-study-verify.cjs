@@ -317,7 +317,9 @@ if (require.main===module) {
     if (positionals.length>1) throw Error("用法：node tests/shop-study-verify.cjs [归档.json] [--archive-only]");
     const archive=positionals[0] ?? path.join(__dirname,"../完整游戏设计/体验/碎片商店逐件样本.json");
     const doc=JSON.parse(fs.readFileSync(archive,"utf8"));
-    const live=values["archive-only"] ? null : require("./shop-sample.cjs").priceTable();
+    const sampler=require("./shop-sample.cjs");
+    const sameRules=doc.signature===sampler.simulationSignature();
+    const live=sameRules && !values["archive-only"] ? sampler.priceTable() : null;
     const checked=verifyArchive(doc,live);
     if (!positionals.length && !values["archive-only"]) {
       const report=path.join(path.dirname(archive),"碎片商店逐件校验.md");
@@ -325,6 +327,6 @@ if (require.main===module) {
       assert.equal(fs.readFileSync(report,"utf8").replaceAll("\r\n","\n").trimEnd(),generated.trimEnd(),
         "已发布报告与存档逐单复算结果不同");
     }
-    console.log(JSON.stringify(checked,null,2));
+    console.log(JSON.stringify({...checked,checkedLivePrices:Boolean(live)},null,2));
   } catch (e) { console.error(e); process.exitCode=1; }
 }

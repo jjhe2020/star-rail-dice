@@ -8,11 +8,11 @@ const os = require("node:os");
 const {createHash} = require("node:crypto");
 const {settings, shares, purchase, purchaseSeedAt, battleKey, run} = require("./resource-panel-run.cjs");
 const S = globalThis.Station, J = S.Journey, arms = Object.keys(shares);
-const units = {jade:80,fragments:60,power:14};
+const units = {jade:100,fragments:100,power:100};
 
 test("each mixed wallet buys once from a matched untouched start and retains actual receipts", () => {
   const initial = J.initial(purchaseSeedAt(0),"panel-test"), saved=structuredClone(initial);
-  const grants = {jade:[480,120,28],fragments:[160,360,28],power:[160,120,84]};
+  const grants = {jade:[600,200,200],fragments:[200,600,200],power:[200,200,600]};
   for (const arm of arms) {
     const bought=purchase(initial,arm,units);
     assert.deepEqual(Object.values(bought.grant), grants[arm]);
@@ -24,6 +24,12 @@ test("each mixed wallet buys once from a matched untouched start and retains act
     assert.equal(bought.rosterHash,createHash("sha256").update(JSON.stringify(bought.roster)).digest("hex"));
     assert.deepEqual(bought.roster.flatMap(m=>m.relics).map(r=>r.id).sort(),
       bought.relics.filter(r=>r.holder).map(r=>r.id).sort());
+    const c=bought.counts;
+    assert.equal(c.farms,Math.floor(bought.grant.power/J.relicCost));
+    assert.equal(c.relics,2*c.farms);
+    assert.equal(c.relics-c.salvaged,c.equippedRelics);
+    assert.equal(c.farms+c.salvaged,c.crystalsLeft+c.crystalsSpent);
+    assert.ok(c.upgradeActions>0);
     assert.deepEqual(purchase(initial,arm,units),bought);
   }
   assert.deepEqual(initial,saved);

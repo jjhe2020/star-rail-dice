@@ -11,8 +11,13 @@
     return `<div class="currency-row">${keys.map(k => amount(k,values[k],gain,shares)).join('')}</div>`;
   };
   const statText = (roll, h) => `<span class="roll ${roll.value > 0 ? 'up' : 'down'}">${h(J.statNames[roll.stat])} <b>${roll.value > 0 ? '+' : ''}${roll.value}%</b></span>`;
-  const rolls = (r, h) => `<div class="relic-rolls">${statText(r.positive, h)}${statText(r.negative, h)}</div>`;
-  const quality = r => r.rarity === 'gold' ? '金色' : '紫色';
+  function rolls(r,h) {
+    const extra=r.bonusRolls.map((roll,i)=>
+      `<span class="relic-bonus"><small>${3*(i+1)} 级</small>${statText(roll,h)}</span>`).join('');
+    return `<div class="relic-rolls">${statText(r.positive,h)}${statText(r.negative,h)}${extra}</div>`;
+  }
+  const crystalIcon = '<img class="currency-icon" src="station/assets/lost-crystal.png" alt="" draggable="false">';
+  const crystalCount = n => `<span class="currency crystal-count">${crystalIcon}<span>遗失晶块</span><b>${n}</b></span>`;
   const heldCone = (s, who) => Object.keys(s.cones).find(name => s.cones[name].holder === who);
   const holding = (s, slot, who) => s.relics.find(r => r.slot === slot && r.holder === who);
   const kindLabel = def => def.kind === 'curio' ? '奇物' : '祝福';
@@ -25,9 +30,16 @@
   const catalog = Object.values(J.goods), curios = catalog.filter(def => def.kind === 'curio').length;
   const returnLabels = {board:'返回委托板', between:'返回盘前简报', lost:'返回重试', receipt:'返回委托结算', complete:'返回撤离记录'};
 
-  function relicCard(r, ui, action = true) {
-    const {h, button} = ui;
-    return `<article class="relic-card rarity-${r.rarity}"><div class="gear-meta"><small>${quality(r)} · ${h(r.slot)}</small><small>${r.holder ? h(r.holder)+'已装备' : '背包'}</small></div><h3>${h(r.name)}</h3>${rolls(r,h)}${action ? button('equip-relic-preview', r.holder ? '调配' : '装备', 'line', r.id) : ''}</article>`;
+  function relicCard(r,ui,s) {
+    const {h,button:b}=ui, next=J.nextRelicUpgrade(r);
+    let actions='';
+    if(s) {
+      const equip=b('equip-relic-preview',r.holder?'调配':'装备','line',r.id);
+      const enhance=next ? b('upgrade-relic','强化至 '+next.level+' 级 · '+next.cost+' 晶块','line',r.id+'|'+r.level,s.crystals<next.cost) : '';
+      const salvage=b('salvage-relic-preview','分解','quiet',r.id);
+      actions=`<div class="relic-actions">${equip}${enhance}${salvage}</div>`;
+    }
+    return `<article class="relic-card" data-relic="${h(r.id)}"><div class="gear-meta"><small>${h(r.slot)} · ${r.level} 级${next?'':'（已满级）'}</small><small>${r.holder?h(r.holder)+'已装备':'背包'}</small></div><h3>${h(r.name)}</h3>${rolls(r,h)}${actions}</article>`;
   }
   function faces(stats) {
     return '<div class="face-rack">'+stats.faces.map((f,i)=>`<span class="face face-${f}"><small>${'①②③④⑤⑥'[i]}</small>${f}</span>`).join('')+'</div>';
@@ -47,7 +59,7 @@
     const souls = S.eidolons[name].map((desc,i)=>`<li class="${rank>i?'unlocked':''}"><b>星魂 ${i+1}</b><span>${h(desc)}</span><small>${rank>i?'已激活':'未激活'}</small></li>`).join('');
     const slots = current && J.slots.map(slot=>{
       const relic = holding(s,slot,name);
-      return `<button class="slot rarity-${relic?.rarity || ''}" data-action="pick-slot" data-value="${h(slot)}"><small>${h(slot)}</small><b>${relic ? h(relic.name) : '空位'}</b>${relic ? rolls(relic,h) : '<span>选择遗器　›</span>'}</button>`;
+      return `<button class="slot ${relic?'filled-slot':''}" data-action="pick-slot" data-value="${h(slot)}"><small>${h(slot)}${relic?' · '+relic.level+' 级':''}</small><b>${relic ? h(relic.name) : '空位'}</b>${relic ? rolls(relic,h) : '<span>选择遗器　›</span>'}</button>`;
     }).join('');
     return `<div class="armory-grid"><div class="member-list" aria-label="角色名册">${members}</div><article class="character"><div class="char-top"><div><span class="kicker">${profile[0]}　/　${profile[1]}</span><h2>${name}</h2><p>${profile[2]}</p><b>${current ? '星魂 '+rank+' / 6' : '未获得 · 可通过跃迁加入队伍'}</b></div>${img('portrait',name)}</div><div class="char-body">${faces(stats)}${skills}<div class="attribute-grid">${attributes.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div><details class="soul-detail"><summary>星魂效果　<span>${rank} / 6</span></summary><ol class="souls">${souls}</ol></details>${current ? `<div class="section-heading"><h3>光锥</h3>${b('arm-tab','调配光锥','quiet','跃迁')}</div><p class="gear-line">${cone ? h(cone)+' · 叠影 '+s.cones[cone].rank : '未装备光锥'}</p><div class="section-heading"><h3>遗器</h3><small>${s.relics.filter(r=>r.holder===name).length} / 6 已装备</small></div><div class="slot-grid">${slots}</div>` : b('arm-tab','前往跃迁','primary','跃迁')}</div></article></div>`;
   }
@@ -73,8 +85,8 @@
   }
   function relicPage(s, ui, view) {
     const {h,button:b}=ui, filter=view.slotFilter || '', inventory=s.relics.filter(r=>!filter||r.slot===filter).slice().reverse();
-    const farms=[['purple','紫色遗器',J.relicCosts.purple],['gold','金色遗器',J.relicCosts.gold]].map(([rarity,name,cost])=>`<article class="farm-option rarity-${rarity}"><div><small>一次获得 2 件</small><h3>${name}</h3></div>${b('farm-relics','兑换 · '+cost+' 开拓力','line',rarity,s.wallet.power<cost)}</article>`).join('');
-    return `<div class="shop-heading"><div><h2>遗器兑换</h2><p>每件随机提升一项基础属性，同时小幅降低另一项。金色遗器的增益更高。</p></div></div><div class="farm-grid">${farms}</div><div class="section-heading"><h3>遗器背包</h3><small>共 ${s.relics.length} 件</small></div><div class="slot-filters">${['',...J.slots].map(slot=>b('filter-slot',slot||'全部',filter===slot?'on':'',slot)).join('')}</div>${inventory.length ? '<div class="progression-grid">'+inventory.map(r=>relicCard(r,ui)).join('')+'</div>' : `<p class="empty-inventory">${filter ? '尚未获得'+h(filter)+'遗器。' : '尚未获得遗器。'}</p>`}`;
+    const farm=`<article class="farm-option"><div><h3>金色遗器 ×2 · 遗失晶块 ×1</h3><p>部位随机，初始为 1 级。</p></div>${b('farm-relics','刷取 · '+J.relicCost+' 开拓力','primary','',s.wallet.power<J.relicCost)}</article>`;
+    return `<div class="shop-heading"><h2>遗器刷取</h2>${crystalCount(s.crystals)}</div>${farm}<p class="relic-guide">每次花 1 个晶块，依次升至 6、11、15 级，升满累计 3 个。在 3、6、9、12、15 级各新增一条正属性，可与已有属性相同。分解任意等级的遗器可得 1 个晶块。</p><div class="section-heading"><h3>遗器背包</h3><small>共 ${s.relics.length} 件</small></div><div class="slot-filters">${['',...J.slots].map(slot=>b('filter-slot',slot||'全部',filter===slot?'on':'',slot)).join('')}</div>${inventory.length ? '<div class="progression-grid">'+inventory.map(r=>relicCard(r,ui,s)).join('')+'</div>' : `<p class="empty-inventory">${filter ? '尚未获得'+h(filter)+'遗器。' : '尚未获得遗器。'}</p>`}`;
   }
   S.armory = (s,ui,view) => {
     const tab=tabs.includes(view.armTab)?view.armTab:tabs[0], b=ui.button;
@@ -88,14 +100,21 @@
     const next=hero ? b('show-hero','查看角色','line',r.name) : b('equip-cone-preview','调配光锥','line',r.name);
     dialog('跃迁结果',`<div class="warp-result">${hero ? img('avatar',r.name) : img('gear',r.name)}<div><small>${label}　·　${type}</small><h3>${h(r.name)}</h3><p>${rank}</p></div></div>${r.refund ? '<p class="earned">额外重复已转化为 '+r.refund+' 星琼。</p>' : hero && !r.isNew ? '<p>'+h(S.eidolons[r.name][r.rank-1])+'</p>' : ''}<div class="actions">${b('close','完成','primary')}${next}</div>`);
   };
-  S.farmResult = (items,ui) => {
-    ui.dialog('获得遗器',`<div class="reward-relics">${items.map(r=>relicCard(r,ui)).join('')}</div>${ui.button('close','放入背包','primary')}`);
+  S.farmResult = (items,ui,s) => {
+    ui.dialog('获得遗器',`<p class="crystal-result">${crystalIcon} 遗失晶块 +1</p><div class="reward-relics">${items.map(r=>relicCard(r,ui,s)).join('')}</div>${ui.button('close','完成','primary')}`);
   };
   S.armoryDialog = (action,value,s,ui,view) => {
     const {h,button:b,img,dialog}=ui;
+    if(action==='salvage-relic-preview') {
+      const item=s.relics.find(r=>r.id===value);
+      if(!item)return false;
+      const holder=item.holder ? '将从'+h(item.holder)+'身上卸下并分解。' : '';
+      dialog('分解'+item.name+'？',`${relicCard(item,ui)}<p>${holder}分解后移除此遗器，获得 1 个遗失晶块。</p><div class="actions">${b('salvage-relic','分解并获得 1 个晶块','line',item.id)}${b('close','保留遗器','primary')}</div>`);
+      return true;
+    }
     if(action==='pick-slot') {
       const name=view.hero, equipped=holding(s,value,name), choices=s.relics.filter(r=>r.slot===value);
-      const items=choices.map(r=>`<article class="relic-card rarity-${r.rarity}">${relicCardBody(r)}${b('equip-relic',r.holder===name?'卸下':r.holder?'从'+r.holder+'移交给'+name:equipped?'替换当前遗器':'装备给'+name,'line',r.id+'|'+(r.holder===name?'':name))}</article>`).join('');
+      const items=choices.map(r=>`<article class="relic-card">${relicCardBody(r)}${b('equip-relic',r.holder===name?'卸下':r.holder?'从'+r.holder+'移交给'+name:equipped?'替换当前遗器':'装备给'+name,'line',r.id+'|'+(r.holder===name?'':name))}</article>`).join('');
       dialog(name+' · '+value,choices.length ? `<div class="reward-relics">${items}</div>` : '<p>背包中还没有该部位的遗器。</p>'+b('arm-tab','前往遗器兑换','primary','遗器'));
       return true;
     }
@@ -112,7 +131,7 @@
     dialog('调配'+name,`${details}<div class="equip-options">${options}</div>${item.holder ? b(act,'从'+item.holder+'卸下','line',value+'|') : ''}`);
     return true;
     function relicCardBody(r) {
-      return `<div class="gear-meta"><small>${quality(r)}</small><small>${h(r.holder||'背包')}</small></div><h3>${h(r.name)}</h3>${rolls(r,h)}`;
+      return `<div class="gear-meta"><small>${h(r.slot)} · ${r.level} 级</small><small>${h(r.holder||'背包')}</small></div><h3>${h(r.name)}</h3>${rolls(r,h)}`;
     }
   };
 })();

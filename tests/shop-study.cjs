@@ -196,7 +196,7 @@ function capture(candidates,lens=null) {
   const chosen=winner(candidates), stagesData={before:loadStage("before","verify"),after:loadStage(chosen.name,"verify")};
   const {names,signature,grant}=stagesData.before.forced;
   const {boards:panel,version:panelVersion,layoutSignature}=require("./fixtures/resource-panel.cjs").panel;
-  return {schema:1,units:sampler.units,grant,names,signature,stages,panelVersion,layoutSignature,
+  return {schema:1,shopPolicy:"combat",units:sampler.units,grant,names,signature,stages,panelVersion,layoutSignature,
     runtime:{node:process.version,v8:process.versions.v8,platform:process.platform,arch:process.arch},catalog:Object.fromEntries(names.map(n=>[n,globalThis.Station.Journey.goods[n]])),
     panel:panel.map(({boardId,modeName})=>({boardId,modeName})),lens,chooser,chosen:chosen.name,candidates,
     verification:stagesData,training:Object.fromEntries(candidates.map(c=>[c.name,loadStage(c.name,"train")])),

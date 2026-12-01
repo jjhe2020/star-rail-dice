@@ -22,7 +22,9 @@
   const slots=['头部','手部','躯干','脚部','位面球','连结绳'];
   const statNames={attack:'攻击',defense:'防御',strength:'战技强度',maxHp:'生命上限',interval:'行动速度',maxEnergy:'终结技效率',startEnergy:'开场能量',mass:'质量',bounce:'弹性',power:'出手力道',size:'边长'};
   const stats=Object.keys(statNames);
-  const relicCosts={gold:40,purple:10};
+  const relicBalance=S.relicBalance ||= require('./relic-balance.js');
+  const relicCost=40;
+  const relicUpgrades={1:{level:6,cost:1},6:{level:11,cost:1},11:{level:15,cost:1}};
   const warpCost=160, overflowRefund=32;
   const legacyVictoryReward={jade:160,fragments:120,power:20};
   const rewardUnits={jade:8,fragments:6,power:1};
@@ -137,9 +139,9 @@
     s.shop.offers=offers;
   }
   function initial(seed,id,difficulty=10){
-    const s={version:2,offerVersion:1,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:S.Difficulty.currentVersion,
+    const s={version:3,offerVersion:1,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:S.Difficulty.currentVersion,
       phase:'board',batch:1,members:names.slice(0,3).map(name=>({name,eidolon:0})),wallet:emptyWallet(),
-      cones:{},teamGoods:{},relics:[],shop:{offers:[],refreshCost:10},rngState:pathSeed(seed,'progression'),
+      cones:{},teamGoods:{},relics:[],relicSerial:0,crystals:0,shop:{offers:[],refreshCost:10},rngState:pathSeed(seed,'progression'),
       contractSerial:0,lock:null,receipts:[],last:null};
     refreshOffers(s);
     return s;
@@ -188,18 +190,59 @@
     s.shop.refreshCost=Math.min(100,s.shop.refreshCost+10);
     refreshOffers(s);
   }
-  function makeRelic(s,rarity,slot,id){
-    const gold=rarity==='gold',stat=pick(s,stats);
-    return {id,name:slot+'遗器',slot,rarity,holder:null,
-      positive:{stat,value:gold?26+randomIndex(s,11):14+randomIndex(s,7)},
-      negative:{stat:pick(s,stats.filter(key=>key!==stat)),value:gold?-(3+randomIndex(s,4)):-(6+randomIndex(s,4))}};
+  function rollValue(range,fraction){
+    const [min,max]=range;
+    return Math.round((min+(max-min)*fraction)*relicBalance.scale*10000)/10000;
   }
-  function farmRelics(s,rarity){
-    requireThat(Object.hasOwn(relicCosts,rarity),'遗器品质无效。');
-    spend(s,'power',relicCosts[rarity]);
-    const pair=[0,1].map(i=>makeRelic(s,rarity,pick(s,slots),'r'+(s.relics.length+i+1)));
+  function positiveStat(stream,weights){
+    if(!weights||!Object.keys(weights).length)return pick(stream,stats);
+    const entries=Object.entries(weights);
+    requireThat(entries.every(([key,n])=>stats.includes(key)&&Number.isSafeInteger(n)&&n>0),'遗器正属性权重必须为正整数。');
+    const total=stats.length+entries.reduce((sum,[,n])=>sum+n-1,0);
+    requireThat(Number.isSafeInteger(total),'遗器正属性权重总和过大。');
+    let ticket=randomIndex(stream,total);
+    for(const key of stats){
+      ticket-=weights[key]??1;
+      if(ticket<0)return key;
+    }
+  }
+  function makeRelic(s,slot,weights=relicBalance.weights){
+    const stat=positiveStat(s,weights);
+    return {id:'r'+(++s.relicSerial),name:slot+'遗器',slot,holder:null,level:1,bonusRolls:[],
+      positive:{stat,value:rollValue(relicBalance.positive,randomIndex(s,11)/10)},
+      negative:{stat:pick(s,stats.filter(key=>key!==stat)),value:-rollValue(relicBalance.negative,randomIndex(s,5)/4)}};
+  }
+  function farmRelics(s){
+    spend(s,'power',relicCost);
+    const pair=[makeRelic(s,pick(s,slots)),makeRelic(s,pick(s,slots))];
     s.relics.push(...pair);
+    s.crystals++;
     return pair;
+  }
+  function nextRelicUpgrade(relic){return relicUpgrades[relic.level]||null}
+  function upgradeRelic(s,id,expectedLevel){
+    atRest(s);
+    const relic=s.relics.find(r=>r.id===id);
+    requireThat(relic,'尚未获得这件遗器。');
+    requireThat(expectedLevel===undefined||relic.level===expectedLevel,'遗器等级已变动。');
+    const next=nextRelicUpgrade(relic);
+    requireThat(next,'遗器已达 15 级。');
+    requireThat(s.crystals>=next.cost,'遗失晶块不足。');
+    for(let n=relic.bonusRolls.length+1;n<=Math.floor(next.level/3);n++){
+      const stream={rngState:pathSeed(s.seed,'relic/'+id+'/'+(n*3))};
+      relic.bonusRolls.push({stat:positiveStat(stream,relicBalance.weights),value:rollValue(relicBalance.bonus,randomIndex(stream,11)/10)});
+    }
+    s.crystals-=next.cost;
+    relic.level=next.level;
+    return relic;
+  }
+  function salvageRelic(s,id){
+    atRest(s);
+    const index=s.relics.findIndex(r=>r.id===id);
+    requireThat(index>=0,'尚未获得这件遗器。');
+    const [relic]=s.relics.splice(index,1);
+    s.crystals++;
+    return relic;
   }
   function equip(s,item,peers,who){
     atRest(s);
@@ -250,6 +293,7 @@
     s.lock.attempt=s.phase==='lost'?(s.lock.attempt||0)+1:0;
     s.lock.roster=hand(s);
     delete s.lock.legacyRoster;
+    delete s.lock.legacyRelics;
     s.phase='playing';
   }
   function abandon(s){requireThat(['playing','between','lost'].includes(s.phase),'当前没有进行中的委托。');s.lock=null;s.phase='board';s.last=null}
@@ -268,13 +312,13 @@
     s.wallet.jade=warpCost*(Number(!!old.freeRecruit)+old.supply+Number(old.etch==='open'));
     // The unspent pick in a v1 save was worth the original shop maximum.
     if(old.freeCurio)s.wallet.fragments=200;
-    if(old.pending)s.wallet.power=relicCosts[old.pending==='upgrade'?'gold':'purple'];
+    if(old.pending)s.wallet.power=old.pending==='upgrade'?40:10;
     for(const [name,item] of Object.entries(old.items)){
       if(goods[name]?.kind==='curio')s.teamGoods[name]=1;
       else if(name==='天倾')s.cones[name]={rank:item.rank,holder:item.holder||null};
       else{
         const slot=name==='莳者的复明义眼'?'头部':'手部';
-        const relic=makeRelic(s,item.rank===2?'gold':'purple',slot,'r'+(s.relics.length+1));
+        const relic=makeRelic(s,slot,null);
         relic.holder=item.holder||null;s.relics.push(relic);
       }
     }
@@ -300,8 +344,25 @@
     if(old.last)s.last=old.last.win?{...old.last,reward:{...legacyVictoryReward}}:{...old.last};
     return s;
   }
-  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,currencies,
+  function migrateRelics(old){
+    const s=clone(old);
+    s.version=3;
+    s.crystals=0;
+    s.relicSerial=s.relics.length;
+    for(const r of s.relics){
+      const gold=r.rarity==='gold';
+      const clamp=n=>Math.max(0,Math.min(1,n));
+      r.positive.value=rollValue(relicBalance.positive,clamp((r.positive.value-(gold?26:14))/(gold?10:6)));
+      r.negative.value=-rollValue(relicBalance.negative,clamp((-r.negative.value-(gold?3:6))/3));
+      delete r.rarity;
+      r.level=1;
+      r.bonusRolls=[];
+    }
+    if(s.lock&&!s.lock.legacyRoster)s.lock.legacyRelics=true;
+    return s;
+  }
+  S.Journey={names,roles,cones,goods,slots,statNames,relicCost,warpCost,overflowRefund,currencies,
     offers,shareScale,rewardPreview,cardChallenge,get shareUnits(){return S.resourceValues},zones,modes,byCard,
-    initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,equipRelic,equipCone,
-    accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy};
+    initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,nextRelicUpgrade,upgradeRelic,salvageRelic,equipRelic,equipCone,
+    accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy,migrateRelics};
 })();

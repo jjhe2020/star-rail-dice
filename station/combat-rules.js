@@ -47,6 +47,7 @@
     for(const item of relics){
       add(item.positive.stat,item.positive.value);
       add(item.negative.stat,-Math.abs(item.negative.value));
+      for(const roll of item.bonusRolls||[])add(roll.stat,roll.value);
     }
     for(const name of teamGoods){
       const good=goods[name];

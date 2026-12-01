@@ -68,6 +68,12 @@
     护航:blessing(115,"为每位队员提供 2 点开场护盾，持续至其首次正常行动结束。",{trait:{openingShield:2}}),
     破阵:blessing(60,"使全队对精英、增援和首领敌棋的伤害 +12%。",{trait:{elite:12}})
   };
+  // Catalogue quotes are calibrated together so the relative price of each item is preserved.
+  S.fragmentPricePercent=105;
+  for(const good of Object.values(goods)){
+    good.referencePrice=good.price;
+    good.price=Math.round(good.referencePrice*S.fragmentPricePercent/100);
+  }
   S.shopGoods=goods;
   if(typeof module!=="undefined")module.exports=goods;
 })();

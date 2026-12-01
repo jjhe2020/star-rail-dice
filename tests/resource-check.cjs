@@ -12,7 +12,7 @@ const names = {jade:"星琼", fragments:"宇宙碎片", power:"开拓力"};
 const help = [
   "固定战场资源校验：三组预算都是十份，轮换哪种货币占六份，一次采购后直接自动战斗。",
   "node tests/resource-check.cjs [--seeds=64] [--battle-seeds=2] [--offset=0] [--workers=8]",
-  "  [--units=80,60,14] [--out=dist/resource-panel] [--compare=上次的report.json]",
+  "  [--units=100,100,100] [--out=dist/resource-panel] [--compare=上次的report.json]",
   "默认单位读取游戏配置。--units 仅改变本次试验预算。--battle-seeds 指每张地图的战斗复本数。",
   "每次输出 report.md（人读报告）、report.json（统计与版本对照）、raw.json（阵容、采购与逐战结果）。",
   "历史整趟测量可用 node tests/resource-balance.cjs --legacy 复现。"
