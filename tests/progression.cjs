@@ -55,7 +55,8 @@ test('each real battle pays once, including another contract on the same route',
 });
 
 test('all twelve batches offer three distinct single-resource routes with equal buying-power budgets', () => {
-  let previous = null, boardCount = 0;
+  let previousLastBoards = [], boardCount = 0;
+  const firstBase = [18,22,27,32,38,44,51,58,65,72,79,86];
   const units = {jade:8,fragments:6,power:1};
   for(let batch=1;batch<=12;batch++){
     const cards = [...J.byCard.values()].filter(c=>c.batch===batch);
@@ -73,11 +74,15 @@ test('all twelve batches offer three distinct single-resource routes with equal 
       for(let i=0;i<length;i++){
         const payout=preview.boards[i];
         const weighted=J.currencies.map(key=>payout[key]/units[key]);
-        assert.equal(weighted.reduce((n,v)=>n+v,0),3*(16+boardCount+i));
+        const base=firstBase[batch-1]+i;
+        assert.equal(weighted.reduce((n,v)=>n+v,0),3*base);
         for(const key of J.currencies){
           assert.ok(payout[key]>0&&Number.isInteger(payout[key]));
-          assert.equal(preview.focus.includes(key),payout[key]/units[key]>16+boardCount+i);
+          assert.equal(preview.focus.includes(key),payout[key]/units[key]>base);
           if(i)assert.ok(payout[key]>preview.boards[i-1][key]);
+          else for(const previous of previousLastBoards){
+            assert.ok(payout[key]>previous[key],cards[index].id+" switched route failed to increase "+key);
+          }
         }
         J.outcome(s,J.fightKey(s),win);
         assert.deepEqual(s.last.reward,payout);
@@ -86,14 +91,18 @@ test('all twelve batches offer three distinct single-resource routes with equal 
       assert.deepEqual(s.receipts.at(-1).rewards,preview.total);
       assert.deepEqual(s.wallet,preview.total);
     }
-    if(previous)for(const key of J.currencies)assert.ok(a.boards[0][key]>previous[key]);
-    previous = a.boards.at(-1);
+    previousLastBoards = options.map(option=>option.boards.at(-1));
     boardCount += length;
   }
   assert.equal(boardCount,30);
-  assert.deepEqual(J.rewardPreview('01A').total,{jade:160,fragments:84,power:14});
-  assert.deepEqual(J.rewardPreview('01B').total,{jade:112,fragments:120,power:14});
-  assert.deepEqual(J.rewardPreview('01C').total,{jade:112,fragments:84,power:20});
+  assert.deepEqual(J.rewardPreview('01A').total,{jade:160,fragments:102,power:17});
+  assert.deepEqual(J.rewardPreview('01B').total,{jade:136,fragments:120,power:17});
+  assert.deepEqual(J.rewardPreview('01C').total,{jade:136,fragments:102,power:20});
+  const budget=payout=>J.currencies.reduce((n,key)=>n+payout[key]/units[key],0);
+  for(const last of previousLastBoards){
+    const growth=budget(last)/budget(J.rewardPreview('01A').total);
+    assert.ok(growth>=3&&growth<=5);
+  }
 });
 
 test('one draw consumes 160 jade and every copy obeys its own rank and overflow boundary', () => {

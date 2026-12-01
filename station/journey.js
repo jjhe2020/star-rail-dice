@@ -40,11 +40,13 @@
   const zones=['基座舱段','收容舱段','支援舱段'];
   const modes=Object.keys(S.levels.modes);
   const byCard=new Map(S.levels.cards.map(c=>[c.id,c]));
-  const batchStart=new Map();
-  let completedBoards=0;
+  const batchRewardBase=new Map();
+  let previousLastBase;
   for(const card of S.levels.cards.filter(c=>c.id.endsWith('A')).sort((a,b)=>a.batch-b.batch)){
-    batchStart.set(card.batch,completedBoards);
-    completedBoards+=card.boards.length;
+    const hasMixedOffers=byCard.has(card.id.slice(0,-1)+'D');
+    const firstBase=previousLastBase===undefined?18:previousLastBase+(hasMixedOffers?5:4);
+    batchRewardBase.set(card.batch,firstBase);
+    previousLastBase=firstBase+card.boards.length-1;
   }
   const mixedFocus=[['jade','fragments'],['fragments','power'],['power','jade']];
   function rewardPreview(cardId){
@@ -52,9 +54,9 @@
     requireThat(card,'未找到委托。');
     const route='ABCDE'.indexOf(card.id.slice(-1));
     const focus=route<3?[currencies[route]]:mixedFocus[(card.batch-5+route-3)%3].slice();
-    const boost=focus.length===1?4:2, discount=focus.length===1?2:4;
+    const boost=focus.length===1?2:1, discount=focus.length===1?1:2;
     const boards=card.boards.map((board,index)=>{
-      const base=16+batchStart.get(card.batch)+index;
+      const base=batchRewardBase.get(card.batch)+index;
       return Object.fromEntries(currencies.map(key=>[
         key,(base+(focus.includes(key)?boost:-discount))*rewardUnits[key]
       ]));
