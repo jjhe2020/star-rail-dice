@@ -44,7 +44,7 @@
   }
   function progressionProfile(level,batch,offset){
     const t=progressionStrength[level-1];
-    const first=12*t, eighth=7+11*t, last=24+31*t;
+    const first=24*t, eighth=7+22*t, last=24+62*t;
     const center=batch<=8?first+(eighth-first)*(batch-1)/7:eighth+(last-eighth)*(batch-8)/4;
     const spread=batch<=3?.2*batch:batch<=8?.6+.9*(batch-3)/5:1.5+1.5*(batch-8)/4;
     return enemyStats(level,center+offset*spread/formationSpread);

@@ -75,7 +75,7 @@ test('all twenty choices scale living enemies and reinforcements, while keeping 
 test('new progression grades follow the three campaign anchors and have strictly increasing enemy strength',()=>{
   const step=(level,batch,strengthSeed)=>(Difficulty.profile(level,{curveVersion:3,batch,strengthSeed}).health-1.08)/.06+10;
   for(let level=1;level<=20;level++){
-    const first=step(level,1),t=first/12,eighth=7+11*t,last=24+31*t;
+    const first=step(level,1),t=first/24,eighth=7+22*t,last=24+62*t;
     const formation=(step(level,12,148)-last)/3;
     assert.ok(Math.abs(formation)<=1);
     assert.equal(Difficulty.targetProbability(level),level<=10?(100-3*level)/100:(70-6*(level-10))/100);
