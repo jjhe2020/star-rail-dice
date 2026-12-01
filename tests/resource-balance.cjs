@@ -154,6 +154,8 @@ function writeSummary(value,beforeFile,afterFile,file,coarseFile=null) {
   return summary;
 }
 if(require.main===module) {
-  Promise.resolve().then(()=>main(parse(process.argv.slice(2)))).catch(e=>{console.error(e.message);process.exitCode=1;});
+  const args=process.argv.slice(2);
+  const job=args[0]==="--legacy"?()=>main(parse(args.slice(1))):()=>require("./resource-check.cjs").main(args);
+  Promise.resolve().then(job).catch(e=>{console.error(e.message);process.exitCode=1;});
 }
 module.exports={writeSummary,calibrateOpening,measureOpening};

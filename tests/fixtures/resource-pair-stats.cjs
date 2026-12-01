@@ -47,6 +47,18 @@ function mcnemar(onlyA, onlyB) {
   return Math.min(1, Math.max(Number.MIN_VALUE, 2 * Math.exp(logMass + Math.log(sum))));
 }
 
+// Return Holm-adjusted probabilities in the original comparison order.
+function holmAdjusted(values) {
+  const order = values.map((p,index) => ({p,index})).sort((a,b) => a.p-b.p);
+  const adjusted = new Array(values.length);
+  let previous = 0;
+  for (const [i, item] of order.entries()) {
+    previous = Math.max(previous, Math.min(1, (order.length-i)*item.p));
+    adjusted[item.index] = previous;
+  }
+  return adjusted;
+}
+
 function compare(rows) {
   const bySeed = new Map();
   for (const row of rows) {
@@ -81,13 +93,9 @@ function compare(rows) {
     return {a,b,n,onlyA,onlyB,difference:(onlyA-onlyB)/n,meanBoardDifference:boardDifference/n,
       ciFamily95:[lo,hi],mcnemarExactP:mcnemar(onlyA,onlyB),equivalenceMargin,practicalVerdict,methods};
   });
-  let previous = 0;
-  const ordered = results.slice().sort((a,b) => a.mcnemarExactP - b.mcnemarExactP);
-  for (const [i,result] of ordered.entries()) {
-    previous = Math.max(previous, Math.min(1, (ordered.length-i) * result.mcnemarExactP));
-    result.holmAdjustedP = previous;
-  }
+  const adjusted = holmAdjusted(results.map(r => r.mcnemarExactP));
+  results.forEach((result,i) => {result.holmAdjustedP = adjusted[i];});
   return results;
 }
 
-module.exports = {compare};
+module.exports = {compare, exactSignP:mcnemar, holmAdjusted};
