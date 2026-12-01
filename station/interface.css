@@ -24,3 +24,117 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
 .difficulty-picker output{flex-basis:100%;font-size:.78rem;line-height:1.35;white-space:pre-line;font-variant-numeric:tabular-nums}
 .title-copy .difficulty-picker{max-width:26rem}
 .title-copy .difficulty-picker select{background:#192e3b;color:#fff3d6;border-color:#a29d88}
+
+/* Journey provisions and loadouts */
+.currency-row, .currency, .section-heading, .gear-meta, .shop-heading, .farm-option {
+  display: flex;
+  align-items: center;
+}
+.currency-row { flex-wrap: wrap; gap: 6px 10px; }
+.currency {
+  gap: 6px;
+  border: 1px solid #c4cdc0;
+  border-radius: 3px;
+  padding: 4px 11px 4px 5px;
+  background: #faf9ef;
+  color: #4a6059;
+  font-size: .84rem;
+}
+.currency b { color: #253e40; font-variant-numeric: tabular-nums; }
+.currency-icon { width: 27px; height: 27px; object-fit: contain; }
+.reward-strip h3 { font-size: .85rem; margin-bottom: 7px; }
+.reward-strip .currency { background: transparent; border: 0; padding: 0; }
+.reward-strip .currency b { display: inline; }
+.result-copy .reward-strip + .reward-strip { background: transparent; }
+.progression-tabs { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.section-heading, .shop-heading, .gear-meta, .farm-option { justify-content: space-between; gap: 12px; }
+.section-heading { margin: 20px 0 9px; }
+.section-heading h3 { font-size: 1.13rem; }
+.section-heading small, .gear-meta small, .shop-heading p, .gear-line { color: #52665f; }
+.section-heading .quiet { text-decoration: underline; text-underline-offset: 3px; }
+.shop-heading { margin: 16px 0; flex-wrap: wrap; }
+.shop-heading h2, .warp-banner h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); }
+.shop-heading p { font-size: .89rem; margin-top: 4px; max-width: 62ch; }
+.warp-banner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 42px);
+  min-height: 210px;
+  background: radial-gradient(ellipse at 75% 45%, #46575d, #223943 62%, #182d36);
+  color: #fff9e9;
+  border-radius: 4px;
+}
+.warp-banner > div { max-width: 62%; }
+.warp-banner p:not(.kicker) { margin: 8px 0 16px; color: #d7e1dd; font-size: .9rem; }
+.warp-banner > img {
+  position: absolute; z-index: -1; width: 43%; height: 176%; object-fit: contain; right: -1%; top: -31%;
+}
+.progression-grid, .farm-grid, .slot-grid, .reward-relics {
+  display: grid; gap: 10px;
+}
+.progression-grid, .slot-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.farm-grid, .reward-relics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.goods-card, .cone-card, .farm-option, .relic-card, .slot {
+  min-width: 0; background: #fbfaf2; border: 1px solid var(--line); border-radius: 3px;
+}
+.cone-card, .goods-body, .farm-option, .relic-card, .slot { padding: 14px; }
+.cone-card, .goods-body { display: flex; flex-direction: column; align-items: start; gap: 7px; }
+.cone-card p, .goods-body p { font-size: .87rem; color: #52665f; flex: 1; }
+.cone-card small, .goods-body small { color: #65766b; }
+.cone-card .section-heading { width: 100%; margin: 5px 0 0; flex-wrap: wrap; }
+.cone-card .cone-image { width: 64px; height: 78px; object-fit: contain; }
+.goods-card { display: flex; flex-direction: column; overflow: hidden; }
+.goods-art {
+  display: grid; place-items: center; min-height: 82px; background: radial-gradient(ellipse at center,#e2e8d9,#d5ded1);
+}
+.goods-art.blessing { background: radial-gradient(ellipse at center,#ece3c9,#e1d8bd); }
+.goods-art img { width: 75px; height: 75px; object-fit: contain; }
+.blessing-mark { font: 2.6rem Georgia,serif; color: #9e814e; }
+.goods-body { flex: 1; }
+.empty-inventory { padding: 16px; border: 1px dashed #b5c0b0; color: #566a61; font-size: .88rem; }
+.farm-option { flex-wrap: wrap; }
+.relic-card.rarity-gold, .farm-option.rarity-gold, .slot.rarity-gold { background: #faf4e6; border-top: 3px solid #b38c45; color: var(--ink); }
+.relic-card.rarity-purple, .farm-option.rarity-purple, .slot.rarity-purple { background: #f4f0f5; border-top: 3px solid #917296; }
+.relic-card, .farm-option { padding: 14px; }
+.relic-card.rarity-gold, .slot.rarity-gold, .farm-option.rarity-gold { font-weight: inherit; }
+.relic-card h3 { font-size: 1.06rem; margin: 5px 0; }
+.slot-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.slot-filters button { border-radius: 3px; border: 1px solid #b6c1b3; padding: 5px 10px; font-size: .83rem; }
+.slot-filters button.on { color: #fff; background: #386061; border-color: #386061; }
+.relic-rolls { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 7px 0 10px; font-size: .81rem; }
+.roll.up { color: #286856; } .roll.down { color: #8e5147; }
+.slot { text-align: left; }
+.slot > small, .slot > b, .slot > span { display: block; }
+.slot > small, .slot > span { font-size: .77rem; color: #62736e; }
+.slot > b { margin: 3px 0; font-size: .9rem; }
+.slot .relic-rolls { margin: 0; }
+.soul-detail { border-bottom: 1px solid var(--line); padding: 3px 0 10px; margin: 8px 0 12px; }
+.soul-detail summary { cursor: pointer; font-weight: 650; padding: 4px 0; }
+.soul-detail summary span { font-weight: 400; color: #62736e; }
+.souls { list-style: none; margin: 8px 0 0; padding: 0; }
+.souls li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 9px; padding: 6px 2px; border-top: 1px solid #dbe0d3; font-size: .83rem; }
+.souls small { color: #63756a; }
+.souls .unlocked b, .souls .unlocked small { color: #276254; }
+.warp-result { display: flex; gap: 13px; align-items: center; margin-bottom: 12px; }
+.warp-result img { object-fit: contain; height: 70px; width: 70px; }
+.reward-relics { margin-bottom: 10px; }
+@media(max-width:760px) {
+  .slot-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .progression-grid { grid-template-columns: repeat(auto-fit,minmax(min(185px,100%),1fr)); }
+  .warp-banner > div { max-width: 70%; }
+  .warp-banner > img { right: -9%; }
+}
+@media(max-width:500px) {
+  .currency-row { gap: 4px; }
+  .currency { font-size: .75rem; gap: 3px; padding: 3px 5px; }
+  .currency-icon { width: 23px; height: 23px; }
+  .farm-grid, .reward-relics { grid-template-columns: 1fr; }
+  .goods-card { flex-direction: row; }
+  .goods-art { min-width: 60px; }
+  .goods-art img { width: 54px; height: 56px; }
+  .warp-banner { min-height: 0; }
+  .warp-banner > div { max-width: 77%; }
+  .warp-banner > img { right: -14%; opacity: .72; }
+  .farm-option { padding: 10px; }
+}

@@ -767,5 +767,72 @@
       202
     ],
     "sha256": "47da9bb1b59441f7a0ff7634d521f8ca7d8669f23c029167d14d5e79d607afe7"
+  },
+  {
+    "名称": "星琼",
+    "种类": "资源",
+    "用途": "战果与整备余额",
+    "本地文件": "../../station/assets/jade.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E6%98%9F%E7%90%BC",
+    "原图": "https://patchwiki.biligame.com/images/sr/7/75/ngaw2n4e8mfrf2gpop3g80cdkpammvq.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "6baf383f61bc88d989abe0874467798185666fe0819db3ce32b406c15fc7518d"
+  },
+  {
+    "名称": "宇宙碎片",
+    "种类": "资源",
+    "用途": "战果与整备余额",
+    "本地文件": "../../station/assets/fragments.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%AE%87%E5%AE%99%E7%A2%8E%E7%89%87",
+    "原图": "https://patchwiki.biligame.com/images/sr/0/0f/py8atqhnlg4kczogjalvy8ts0hanszj.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "6532469bb0799a5e3f6398f9c145636a6c4058bc201498f010268b6cfbe33378"
+  },
+  {
+    "名称": "开拓力",
+    "种类": "资源",
+    "用途": "战果与整备余额",
+    "本地文件": "../../station/assets/power.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E5%8A%9B",
+    "原图": "https://patchwiki.biligame.com/images/sr/6/65/hn6fplol3ipif7yxdo6xky93fmns869.png",
+    "尺寸": [
+      256,
+      256
+    ],
+    "sha256": "83a70ff47f3a667a4f9422163a6ad7328056b75467a005690f76d6046ec27dd3"
+  },
+  {
+    "名称": "琥珀",
+    "种类": "光锥",
+    "用途": "跃迁与光锥栏",
+    "本地文件": "装备/琥珀.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E7%90%A5%E7%8F%80",
+    "原图": "https://patchwiki.biligame.com/images/sr/5/51/eiycr3oi52hvv92o1jmeknq32888ue7.png",
+    "图鉴原文件名": "光锥-立绘-琥珀.png",
+    "尺寸": [
+      867,
+      1230
+    ],
+    "sha256": "44a80f7b2bf4ed74be369b2dfda7a973d063dd02ed52dfd10e837a00ff69869d"
+  },
+  {
+    "名称": "物穰",
+    "种类": "光锥",
+    "用途": "跃迁与光锥栏",
+    "本地文件": "装备/物穰.png",
+    "原作条目": "https://wiki.biligame.com/sr/%E7%89%A9%E7%A9%B0",
+    "原图": "https://patchwiki.biligame.com/images/sr/d/d7/mxy7ll0gztk77nu8nsp21lj40ihixjp.png",
+    "图鉴原文件名": "光锥-立绘-物穰.png",
+    "尺寸": [
+      867,
+      1230
+    ],
+    "sha256": "ea99e1653b9a75c3f32fbe97b64d0a929029675152e2ff417b68215041ca8144"
   }
 ]

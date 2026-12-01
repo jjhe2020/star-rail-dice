@@ -13,126 +13,170 @@
     娜塔莎:['物理','丰饶','为最近的伤员或救援舱恢复生命。'],
     开拓者:['物理','毁灭','挥动球棒，同时打击主目标和周围敌人。']
   };
-  const items = {
-    博士之袍:{slot:'curio',desc:'最后一个普攻面变为终结面。普攻、成功战技与受击各多回 10 点能量。'},
-    人造陨石球:{slot:'curio',desc:'质量 ×1.38，边长 ×1.15，弹性 ×0.90。更适合在窄口阻挡追兵。'},
-    福灵胶:{slot:'curio',desc:'弹性 ×1.28，质量 ×0.84。撞向柱脚时更容易弹去另一翼。'},
-    碎星芳饵:{slot:'curio',desc:'出手力道 ×1.22，边长 ×0.90。从窄隙投进敌阵，冲得更远。'},
-    天倾:{slot:'cone',desc:'普攻伤害 +1，强化后 +2。伤害战技每次至多给一名目标 +1。'},
-    莳者的复明义眼:{slot:'eye',desc:'头部遗器。生命上限 +2，强化后 +3。'},
-    圣骑的沉默誓环:{slot:'ring',desc:'手部遗器。为其他队友或舱施盾时盾量 +1，强化后 +2。'}
+  const cones = {
+    天倾:{desc:'每阶叠影提高 10% 攻击。'},
+    琥珀:{desc:'每阶叠影提高 10% 防御。'},
+    物穰:{desc:'每阶叠影提高 10% 生命上限。'}
   };
-  const relics=['莳者的复明义眼','圣骑的沉默誓环'];
+  const goods = {
+    博士之袍:{kind:'curio',price:200,desc:'每位队员最后一个普攻面变为终结面。普攻、成功战技与受击各多回 10 点能量。'},
+    人造陨石球:{kind:'curio',price:150,desc:'全队质量 ×1.38，边长 ×1.15，弹性 ×0.90。'},
+    福灵胶:{kind:'curio',price:130,desc:'全队弹性 ×1.28，质量 ×0.84。'},
+    碎星芳饵:{kind:'curio',price:160,desc:'全队出手力道 ×1.22，边长 ×0.90。'},
+    锋镝:{kind:'blessing',price:150,desc:'每层提高全队 8% 攻击。'},
+    坚壁:{kind:'blessing',price:120,desc:'每层提高全队 8% 防御。'},
+    回春:{kind:'blessing',price:100,desc:'每层提高全队 8% 生命上限。'},
+    疾行:{kind:'blessing',price:180,desc:'每层提高全队 5% 行动速度。'}
+  };
+  const slots=['头部','手部','躯干','脚部','位面球','连结绳'];
+  const statNames={attack:'攻击',defense:'防御',strength:'战技强度',maxHp:'生命上限',interval:'行动速度',maxEnergy:'终结技效率',startEnergy:'开场能量',mass:'质量',bounce:'弹性',power:'出手力道',size:'边长'};
+  const stats=Object.keys(statNames);
+  const relicCosts={gold:40,purple:10};
+  const warpCost=160, overflowRefund=32;
+  const victoryReward=Object.freeze({jade:160,fragments:120,power:20});
+  const emptyWallet=()=>({jade:0,fragments:0,power:0});
   const zones=['基座舱段','收容舱段','支援舱段'];
   const modes=Object.keys(S.levels.modes);
   const byCard=new Map(S.levels.cards.map(c=>[c.id,c]));
-  const member=(name,level=1)=>({name,level,engraved:false});
   const clone=o=>JSON.parse(JSON.stringify(o));
   const difficultyOf=s=>S.Difficulty.normalize(s?.difficulty,1);
   const curveOf=s=>s?.difficultyCurve===2?2:1;
-  const initial=(seed,id,difficulty=10)=>({version:1,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:2,phase:'board',batch:1,members:names.slice(0,3).map(n=>member(n)),items:{},freeRecruit:true,freeCurio:true,supply:0,etch:'locked',pending:null,lock:null,receipts:[],last:null});
-  const hand=(state)=>state.members.map(m=>{
-    const result={...m,curio:null,cone:0,eye:0,ring:0};
-    for(const [name,item] of Object.entries(state.items)) if(item.holder===m.name) {
-      const slot=items[name].slot;result[slot]=slot==='curio'?name:item.rank;
-    }
-    return result;
-  });
-  function nominations(s){
-    const baseSeen=new Set(), proposed=new Set(), values={};
-    const lowest=s.members.reduce((a,b)=>b.level<a.level?b:a);
-    for(const card of S.levels.cards.filter(c=>c.batch===s.batch)){
-      let name=card.trainingBase;
-      if(baseSeen.has(name)){
-        const next=s.members.slice(3).find(m=>!proposed.has(m.name));
-        if(next){name=next.name;proposed.add(name)}
-      }
-      baseSeen.add(card.trainingBase);
-      if(s.members.find(m=>m.name===name).level===4)name=lowest.level<4?lowest.name:null;
-      values[card.id]=name;
-    }
-    return values;
-  }
   function pathSeed(seed,word){
     let hash=2166136261 ^ seed;
     for(const c of word)hash=Math.imul(hash^c.charCodeAt(0),16777619);
     return hash>>>0;
   }
   function requireThat(ok,reason){if(!ok)throw Error(reason)}
-  function atBoard(s){requireThat(s.phase==='board','需要在委托板整备。')}
-  function obtain(s,name){s.items[name]={holder:null,rank:1}}
-  function pay(s,free){
-    requireThat(s[free]||s.supply>0,'通用补给不足。');
-    if(s[free])s[free]=false;else s.supply--;
+  function atRest(s){requireThat(['board','between','receipt','lost','complete'].includes(s.phase),'战斗结束后可整备。')}
+  // This stream belongs to the inventory. Planning a shot or reloading a save cannot reroll it.
+  function randomIndex(s,length){
+    s.rngState=(s.rngState+0x6D2B79F5)>>>0;
+    let x=s.rngState;
+    x=Math.imul(x^x>>>15,x|1);
+    x^=x+Math.imul(x^x>>>7,x|61);
+    return Math.floor(((x^x>>>14)>>>0)/4294967296*length);
   }
-  function recruit(s,name){
-    atBoard(s);requireThat(names.slice(3).includes(name)&&!s.members.some(m=>m.name===name),'该队员已在名册中。');
-    pay(s,'freeRecruit');s.members.push(member(name,Math.ceil(s.batch/4)));
+  function pick(s,values){return values[randomIndex(s,values.length)]}
+  function refreshOffers(s){
+    const pool=Object.keys(goods).filter(n=>goods[n].kind==='blessing'||!s.teamGoods[n]);
+    const offers=[];
+    for(let i=0;i<3;i++)offers.push(pool.splice(randomIndex(s,pool.length),1)[0]);
+    // At least one new item is visible even when the random draw repeats the previous trio.
+    if(offers.every(name=>s.shop.offers.includes(name)))offers[2]=pick(s,pool);
+    s.shop.offers=offers;
   }
-  function claim(s,name){
-    atBoard(s);requireThat(items[name]?.slot==='curio'&&!s.items[name],'该奇物已领取。');
-    pay(s,'freeCurio');obtain(s,name);
+  function initial(seed,id,difficulty=10){
+    const s={version:2,id,seed:seed>>>0,difficulty:S.Difficulty.normalize(difficulty),difficultyCurve:2,
+      phase:'board',batch:1,members:names.slice(0,3).map(name=>({name,eidolon:0})),wallet:emptyWallet(),
+      cones:{},teamGoods:{},relics:[],shop:{offers:[],refreshCost:10},rngState:pathSeed(seed,'progression'),
+      contractSerial:0,lock:null,receipts:[],last:null};
+    refreshOffers(s);
+    return s;
   }
-  function equip(s,name,who){
-    atBoard(s);requireThat(!!s.items[name],'请先领取装备。');
+  function hand(s){
+    const teamGoods=Object.entries(s.teamGoods).flatMap(([name,count])=>Array(count).fill(name));
+    return s.members.map(m=>{
+      const equipped=Object.entries(s.cones).find(([,c])=>c.holder===m.name);
+      return {...m,lightCone:equipped?{name:equipped[0],rank:equipped[1].rank}:null,
+        relics:clone(s.relics.filter(r=>r.holder===m.name)),teamGoods:teamGoods.slice()};
+    });
+  }
+  function spend(s,key,price){
+    atRest(s);
+    requireThat(s.wallet[key]>=price,({jade:'星琼',fragments:'宇宙碎片',power:'开拓力'})[key]+'不足。');
+    s.wallet[key]-=price;
+  }
+  const drawPool=[...names,...Object.keys(cones)];
+  function warp(s){
+    spend(s,'jade',warpCost);
+    const name=pick(s,drawPool),character=names.includes(name);
+    const entry=character?s.members.find(m=>m.name===name):s.cones[name];
+    const previous=entry?(character?entry.eidolon:entry.rank):null;
+    const cap=character?6:5;
+    const rank=previous===null?(character?0:1):Math.min(previous+1,cap);
+    const refund=previous===cap?overflowRefund:0;
+    if(character){
+      if(entry)entry.eidolon=rank;
+      else s.members.push({name,eidolon:rank});
+    }else if(entry)entry.rank=rank;
+    else s.cones[name]={rank,holder:null};
+    s.wallet.jade+=refund;
+    return {kind:character?'character':'cone',name,rank,refund,isNew:!entry};
+  }
+  function buy(s,name){
+    requireThat(s.shop.offers.includes(name),'商品已刷新。');
+    const good=goods[name];
+    requireThat(good.kind==='blessing'||!s.teamGoods[name],'已持有该奇物。');
+    spend(s,'fragments',good.price);
+    s.teamGoods[name]=(s.teamGoods[name]||0)+1;
+    s.shop.refreshCost=10;
+    refreshOffers(s);
+  }
+  function refreshShop(s){
+    spend(s,'fragments',s.shop.refreshCost);
+    s.shop.refreshCost=Math.min(100,s.shop.refreshCost+10);
+    refreshOffers(s);
+  }
+  function makeRelic(s,rarity,slot,id){
+    const gold=rarity==='gold',stat=pick(s,stats);
+    return {id,name:slot+'遗器',slot,rarity,holder:null,
+      positive:{stat,value:gold?26+randomIndex(s,11):14+randomIndex(s,7)},
+      negative:{stat:pick(s,stats.filter(key=>key!==stat)),value:gold?-(3+randomIndex(s,4)):-(6+randomIndex(s,4))}};
+  }
+  function farmRelics(s,rarity){
+    requireThat(Object.hasOwn(relicCosts,rarity),'遗器品质无效。');
+    spend(s,'power',relicCosts[rarity]);
+    const pair=[0,1].map(i=>makeRelic(s,rarity,pick(s,slots),'r'+(s.relics.length+i+1)));
+    s.relics.push(...pair);
+    return pair;
+  }
+  function equip(s,item,peers,who){
+    atRest(s);
+    requireThat(item,'尚未获得这件装备。');
     requireThat(!who||s.members.some(m=>m.name===who),'未找到队员。');
-    if(who)for(const [other,entry] of Object.entries(s.items)){
-      if(items[other].slot===items[name].slot && entry.holder===who)entry.holder=null;
-    }
-    s.items[name].holder=who||null;
+    if(who)for(const other of peers)if(other.holder===who)other.holder=null;
+    item.holder=who||null;
   }
-  function etch(s,name){
-    atBoard(s);requireThat(s.batch===2&&s.etch==='open','本次编辑机会已经结束。');
-    if(name){const m=s.members.find(m=>m.name===name);requireThat(m,'未找到队员。');m.engraved=true}
-    s.etch=name?'used':'skipped';
+  function equipRelic(s,id,who){
+    const item=s.relics.find(r=>r.id===id);
+    equip(s,item,item?s.relics.filter(r=>r.slot===item.slot):[],who);
   }
-  function takeRelic(s,name){
-    atBoard(s);requireThat(relics.includes(name),'未找到遗器。');
-    if(s.pending==='relic'&&!s.items[name])obtain(s,name);
-    else if(s.pending==='upgrade'&&s.items[name]?.rank===1)s.items[name].rank=2;
-    else throw Error('本次遗器选择已经完成。');
-    s.pending=null;
+  function equipCone(s,name,who){
+    equip(s,Object.hasOwn(s.cones,name)?s.cones[name]:null,Object.values(s.cones),who);
   }
   function accept(s,id){
-    atBoard(s);const c=byCard.get(id);
-    requireThat(c?.batch===s.batch,'这份委托不属于当前批次。');
-    requireThat(!s.pending,'出发前需先选择本批遗器。');
-    s.lock={card:id,index:0,attempt:0,roster:clone(hand(s)),trainee:nominations(s)[id],outcomes:[]};
+    requireThat(s.phase==='board','需要在委托板接取。');
+    requireThat(byCard.get(id)?.batch===s.batch,'这份委托不属于当前批次。');
+    s.contractSerial++;
+    s.lock={card:id,index:0,attempt:0,roster:hand(s),outcomes:[]};
     s.phase='playing';s.last=null;
   }
-  function delivery(s){
-    const n=s.batch,labels=[];
-    if(n===1){s.etch='open';labels.push('下批开放一次骰面编辑')}
-    if(n===2){if(s.etch==='open')s.etch='expired';obtain(s,'天倾');labels.push('获得光锥「天倾」')}
-    if([4,8,10].includes(n)){s.supply++;labels.push('通用补给 +1')}
-    if(n===5){s.pending='relic';labels.push('任选一件遗器')}
-    if(n===7){s.items['天倾'].rank=2;labels.push('天倾强化 · 普攻增伤 +2')}
-    if(n===9){const missing=relics.find(r=>!s.items[r]);if(missing){obtain(s,missing);labels.push('获得「'+missing+'」')}}
-    if(n===11){s.pending='upgrade';labels.push('任选一件遗器强化')}
-    return labels;
+  function addReward(wallet,reward){
+    for(const key of Object.keys(victoryReward))wallet[key]+=reward[key];
+    return wallet;
   }
   function outcome(s,token,result){
     const l=s.lock;
     if(s.phase!=='playing'||!l||token!==fightKey(s))return false;
-    const record={board:byCard.get(l.card).boards[l.index],win:!!result.win,reason:String(result.reason||''),detail:String(result.detail||''),throws:result.throws||0};
+    const card=byCard.get(l.card);
+    const record={board:card.boards[l.index],win:!!result.win,reason:String(result.reason||''),detail:String(result.detail||''),throws:result.throws||0,attempts:(l.attempt||0)+1};
     if(result.remaining)record.remaining={...result.remaining};
-    record.attempts=(l.attempt||0)+1;
     s.last=record;
     if(!record.win){s.phase='lost';return true}
+    record.reward={...victoryReward};
+    addReward(s.wallet,record.reward);
     l.outcomes.push(record);
-    const card=byCard.get(l.card);
     if(l.index+1<card.boards.length){l.index++;s.phase='between';return true}
-    if(s.receipts.some(r=>r.batch===s.batch))return false;
-    const m=s.members.find(x=>x.name===l.trainee),before=m?.level;
-    if(m)m.level=Math.min(4,m.level+1);
-    s.receipts.push({card:card.id,batch:s.batch,training:m?{name:m.name,before,after:m.level}:null,
-      rewards:delivery(s),outcomes:l.outcomes,roster:l.roster});
+    const rewards=l.outcomes.reduce((sum,o)=>addReward(sum,o.reward),emptyWallet());
+    s.receipts.push({card:card.id,batch:s.batch,rewards,outcomes:l.outcomes,roster:l.roster});
     s.phase=s.batch===12?'complete':'receipt';s.lock=null;return true;
   }
-  function fightKey(s){return s.lock?[s.id,s.lock.card,s.lock.index,s.lock.attempt||0].join('/'):null}
+  function fightKey(s){return s.lock?[s.id,s.contractSerial,s.lock.card,s.lock.index,s.lock.attempt||0].join('/'):null}
   function startNext(s){
     requireThat(['between','lost'].includes(s.phase),'当前盘无法重开。');
     s.lock.attempt=s.phase==='lost'?(s.lock.attempt||0)+1:0;
+    s.lock.roster=hand(s);
+    delete s.lock.legacyRoster;
     s.phase='playing';
   }
   function abandon(s){requireThat(['playing','between','lost'].includes(s.phase),'当前没有进行中的委托。');s.lock=null;s.phase='board';s.last=null}
@@ -143,5 +187,45 @@
     return {boardId:c.boards[l.index],data:S.levels,seed:pathSeed(s.seed,path),difficulty:difficultyOf(s),
       curveVersion:curveOf(s),strengthSeed:s.seed>>>0,batch:s.batch,attempt,roster:clone(l.roster)};
   }
-  S.Journey={names,roles,items,relics,zones,modes,byCard,initial,difficultyOf,curveOf,hand,nominations,pathSeed,recruit,claim,equip,etch,takeRelic,accept,outcome,fightKey,startNext,abandon,nextBatch,config};
+  function migrateLegacy(old){
+    const s=initial(old.seed,old.id,old.difficulty);
+    for(const key of ['batch','phase','difficulty','difficultyCurve'])s[key]=old[key];
+    s.members=old.members.map(m=>({name:m.name,eidolon:m.level-1+Number(!!m.engraved)}));
+    s.wallet.jade=warpCost*(Number(!!old.freeRecruit)+old.supply+Number(old.etch==='open'));
+    if(old.freeCurio)s.wallet.fragments=Math.max(...Object.values(goods).filter(g=>g.kind==='curio').map(g=>g.price));
+    if(old.pending)s.wallet.power=relicCosts[old.pending==='upgrade'?'gold':'purple'];
+    for(const [name,item] of Object.entries(old.items)){
+      if(goods[name]?.kind==='curio')s.teamGoods[name]=1;
+      else if(name==='天倾')s.cones[name]={rank:item.rank,holder:item.holder||null};
+      else{
+        const slot=name==='莳者的复明义眼'?'头部':'手部';
+        const relic=makeRelic(s,item.rank===2?'gold':'purple',slot,'r'+(s.relics.length+1));
+        relic.holder=item.holder||null;s.relics.push(relic);
+      }
+    }
+    refreshOffers(s);
+    function credit(o){
+      addReward(s.wallet,victoryReward);
+      return {...o,reward:{...victoryReward}};
+    }
+    s.receipts=old.receipts.map(r=>{
+      const outcomes=r.outcomes.map(credit);
+      return {card:r.card,batch:r.batch,outcomes,roster:r.roster,
+        rewards:outcomes.reduce((sum,o)=>addReward(sum,o.reward),emptyWallet())};
+    });
+    s.contractSerial=s.receipts.length+(old.lock?1:0);
+    if(old.lock){
+      const {card,index,attempt=0,outcomes}=old.lock;
+      s.lock={card,index,attempt,roster:hand(s),outcomes:outcomes.map(credit)};
+      if(old.phase==='playing'){
+        s.lock.roster=clone(old.lock.roster);
+        s.lock.legacyRoster=true;
+      }
+    }
+    if(old.last)s.last=old.last.win?{...old.last,reward:{...victoryReward}}:{...old.last};
+    return s;
+  }
+  S.Journey={names,roles,cones,goods,slots,statNames,relicCosts,warpCost,overflowRefund,victoryReward,zones,modes,byCard,
+    initial,difficultyOf,curveOf,hand,pathSeed,warp,buy,refreshShop,farmRelics,equipRelic,equipCone,
+    accept,outcome,fightKey,startNext,abandon,nextBatch,config,migrateLegacy};
 })();

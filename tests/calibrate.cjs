@@ -26,15 +26,7 @@ function quantile(items,p){
   if(!items.length)return null;
   const a=items.slice().sort((x,y)=>x-y);return a[Math.round((a.length-1)*p)];
 }
-function rig(s){
-  if(s.batch===1){J.recruit(s,"娜塔莎");J.claim(s,"博士之袍");J.equip(s,"博士之袍","娜塔莎")}
-  if(s.batch===2)J.etch(s,"三月七");
-  if(s.batch===3)J.equip(s,"天倾","丹恒");
-  if(s.batch===5)J.recruit(s,"开拓者");
-  if(s.batch===9)J.recruit(s,"艾丝妲");
-  if(s.pending){J.takeRelic(s,"圣骑的沉默誓环");J.equip(s,"圣骑的沉默誓环","三月七")}
-  if(s.batch===11){J.claim(s,"人造陨石球");J.equip(s,"人造陨石球","开拓者")}
-}
+const rig=require("./fixtures/spend-rewards.cjs");
 function board(e,limit){
   const times=[];
   let blocked=0,spFloor=e.sp[0],hits=0;

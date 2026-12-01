@@ -15,12 +15,12 @@ def run():
         assert primary['phase']=='board'
         # Two connections represent tabs that opened the same revision.
         step(b,"window.firstCheck=await new Station.Storage().open();window.secondCheck=await new Station.Storage().open()")
-        a=step(b,"await firstCheck.transaction(s=>{Station.Journey.recruit(s,'娜塔莎');return s});try{await secondCheck.transaction(s=>{Station.Journey.recruit(s,'艾丝妲');return s});return false}catch(e){return e.conflict===true}")
-        assert a and [m['name'] for m in b.disk()['members']][-1]=='娜塔莎'
+        a=step(b,"await firstCheck.transaction(s=>{Station.Journey.accept(s,'01A');return s});try{await secondCheck.transaction(s=>{Station.Journey.accept(s,'01B');return s});return false}catch(e){return e.conflict===true}")
+        assert a and b.disk()['lock']['card']=='01A'
         # Actual UI restart while only the previous commit is readable.
         step(b,"""await new Promise((ok,no)=>{const r=indexedDB.open('station.evacuation.v1');r.onsuccess=()=>{const db=r.result,tx=db.transaction('slot','readwrite'),s=tx.objectStore('slot'),rd=s.get('run');rd.onsuccess=()=>{const x=rd.result;x.state={version:99};s.put(x,'run')};tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>no(tx.error)}})""")
         b.cmd('Page.reload');b.wait("document.querySelector('.save-notice')?.textContent.includes('恢复上一处')")
-        assert b.js("document.querySelectorAll('.party-mini span').length")==3
+        b.wait("document.querySelector('[data-action=armory]')")
         b.act('inspect-card','01A');b.act('accept','01A')
         assert b.disk()['phase']=='playing'
         # Next launches have no database. The first can write only sessionStorage, the next only memory.

@@ -94,12 +94,53 @@ class Browser:
         except OSError:pass
 
 
+def close_result(b):
+    if b.js("!!document.querySelector('dialog[open] [data-action=close]')"):
+        b.act('close')
+
+
+def prepare_team(b):
+    b.act('armory')
+    b.act('arm-tab','跃迁')
+    while b.disk()['wallet']['jade'] >= 160:
+        b.act('warp')
+        close_result(b)
+    state=b.disk()
+    for name,cone in state['cones'].items():
+        if cone['holder']: continue
+        used={entry['holder'] for entry in b.disk()['cones'].values()}
+        free=next((m['name'] for m in state['members'] if m['name'] not in used),None)
+        if free:
+            b.act('equip-cone-preview',name)
+            b.act('equip-cone',name+'|'+free)
+            close_result(b)
+
+    b.act('arm-tab','碎片商店')
+    offers=b.js("Array.from(document.querySelectorAll('[data-action=buy]:not(:disabled)'),el=>el.dataset.value)")
+    if offers:
+        b.act('buy',min(offers,key=lambda name:state['teamGoods'].get(name,0)))
+        close_result(b)
+    b.act('arm-tab','遗器')
+    while b.disk()['wallet']['power']>=40:
+        b.act('farm-relics','gold')
+        close_result(b)
+        state=b.disk()
+        for relic in state['relics'][-2:]:
+            used={r['holder'] for r in b.disk()['relics'] if r['slot']==relic['slot']}
+            free=next((m['name'] for m in state['members'] if m['name'] not in used),None)
+            if free:
+                b.act('equip-relic-preview',relic['id'])
+                b.act('equip-relic',relic['id']+'|'+free)
+                close_result(b)
+    b.act('board')
+
+
 def run():
     b=Browser()
     try:
         b.wait("document.querySelector('[data-action=new]')")
         level=int(os.environ.get('STATION_QA_LEVEL',10))
-        seed=int(os.environ.get('STATION_QA_SEED',743))
+        seed=int(os.environ.get('STATION_QA_SEED',148))
         assert b.js("Array.from(document.querySelector('#choose-newDifficulty').options,o=>Number(o.value))")==list(range(1,21))
         assert b.js("document.querySelector('#choose-newDifficulty').value")=='10'
         b.js(f"const selector=document.querySelector('#choose-newDifficulty'); selector.value={level};selector.dispatchEvent(new Event('change',{{bubbles:true}}))")
@@ -114,30 +155,9 @@ def run():
         b.wait("document.querySelector('dialog[open]')")
         b.act('close')
         b.screenshot('02-dispatch')
-        b.act('armory')
-        b.act('pick-hero','娜塔莎')
-        b.act('recruit-preview','娜塔莎')
-        b.act('recruit','娜塔莎')
-        b.act('arm-tab','装备')
-        b.act('claim-preview','博士之袍')
-        b.act('claim','博士之袍')
-        b.act('equip-preview','博士之袍')
-        b.act('equip','博士之袍|娜塔莎')
-        b.act('board')
         selected=set()
         for n,card in enumerate(ROUTE,1):
-            if n==2:
-                b.act('armory');b.act('arm-tab','自定义骰');b.act('etch-preview','三月七');b.act('etch','三月七');b.act('board')
-            if n in [5,9]:
-                who={5:'开拓者',9:'艾丝妲'}[n]
-                b.act('armory');b.act('arm-tab','队伍与招募');b.act('pick-hero',who);b.act('recruit-preview',who);b.act('recruit',who);b.act('board')
-            if n in [6,12]:
-                b.act('relic-preview');b.act('relic','圣骑的沉默誓环')
-            if n in [3,6,11]:
-                b.act('armory');b.act('arm-tab','装备')
-                item,who={3:('天倾','丹恒'),6:('圣骑的沉默誓环','三月七'),11:('人造陨石球','开拓者')}[n]
-                if n==11:b.act('claim-preview',item);b.act('claim',item)
-                b.act('equip-preview',item);b.act('equip',item+'|'+who);b.act('board')
+            if n>1: prepare_team(b)
             b.act('inspect-card',card);b.act('accept',card)
             count=0
             while True:
@@ -182,7 +202,11 @@ def run():
         assert state['difficulty']==level
         assert all('remaining' in o for r in state['receipts'] for o in r['outcomes'])
         assert len(state['receipts'])==12 and board_count==30 and len(selected)==7
-        assert len(state['members'])==6 and state['supply']==0 and state['items']['圣骑的沉默誓环']['rank']==2
+        assert 3 <= len(state['members']) <= 6 and state['teamGoods'] and state['relics']
+        assert any(r['holder'] for r in state['relics'])
+        for receipt in state['receipts']:
+            for outcome in receipt['outcomes']:
+                assert outcome['reward']=={'jade':160,'fragments':120,'power':20}
         assert b.js("Array.from(document.images).filter(i=>i.complete && !i.naturalWidth).map(i=>i.src)")==[]
         b.cmd('Page.reload');b.wait("document.querySelector('.ending')");assert state==b.disk()
         assert not b.errors,b.errors

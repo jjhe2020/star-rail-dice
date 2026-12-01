@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const S = globalThis.Station ||= {};
-  const {dist, within, closest, round, castFace, hitGroup, heal} = S.combat;
+  const {dist, within, closest, round, castFace, hitGroup, heal, shield} = S.combat;
   const point = ([x,z]) => ({x,z});
   const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
   const normal = (x,z, fallback={dx:0,dz:1}) => {
@@ -83,7 +83,8 @@
       this.phys=new S.Physics(this.side,this.layout.pillars);
       if(this.mode==="镜") {
         ["三月七","丹恒","三月七","丹恒"].forEach((name,i)=>{
-          const die=this.addHero({name},+(i>=2),this.layout.positions[i],this.layout.first[i]);
+          const load=i<2 && roster?.find(m=>m.name===name);
+          const die=this.addHero(load||{name},+(i>=2),this.layout.positions[i],this.layout.first[i]);
           if(die.side===1){
             die.hp=die.maxHp=Math.round(die.maxHp*this.challenge.health);
             die.interval=round(die.interval/this.challenge.tempo);
@@ -116,6 +117,7 @@
     }
     addHero(load,side,p,next) {
       const stats=S.heroStats(load);
+      next=round(next*stats.interval/S.heroes[load.name].interval);
       return this.entity({...stats,kind:"die",side,...point(p),radius:stats.size/2,force:stats.power,face:1,energy:stats.startEnergy,next});
     }
     addEnemy(role,pos,maxHp,first,interval) {
@@ -205,6 +207,9 @@
       if(a.side===b.side) return;
       const hits=[];
       for(const [source,target] of [[a,b],[b,a]]) {
+        if(source.name==="开拓者" && source.eidolon>=1 && target.kind!=="pod" && !strikes.has(source.id)){
+          strikes.add(source.id);shield(this,source,source,2,"星魂 · 碰撞护盾");
+        }
         if(source.kind==="die"&&source.name==="丹恒"&&!strikes.has(source.id)&&target.kind!=="pod") {
           strikes.add(source.id);this.event("contact",source,target,"破敌锋芒","丹恒 · 破敌锋芒");
           hits.push([target,2,source]);
@@ -371,7 +376,7 @@
         const evidence=last?.type==="hit"?(source?source.name+"「"+last.name+"」":last.name)+" · "+last.text:last?.text;
         const detail=[this.goal().text,evidence,win&&clock?this.lastControl?.text:null].filter(Boolean).join(" · ");
         const allies=this.units.filter(u=>u.side===0 && u.kind==="die");
-        const remaining={hp:allies.reduce((n,u)=>n+Math.max(0,u.hp),0),maxHp:allies.reduce((n,u)=>n+u.maxHp,0),
+        const remaining={hp:round(allies.reduce((n,u)=>n+Math.max(0,u.hp),0)),maxHp:round(allies.reduce((n,u)=>n+u.maxHp,0)),
           standing:party.length,party:allies.length,sp:this.sp[0]};
         this.result={win,reason,detail,throws:this.throwCount,boardId:this.boardId,difficulty:this.difficulty,remaining};
         this.event("end",null,null,win?"任务完成":"任务失利",reason);

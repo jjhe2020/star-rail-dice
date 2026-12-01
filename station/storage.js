@@ -3,36 +3,86 @@
   const S=globalThis.Station, key='station.evacuation.v1', settingsKey=key+'.settings';
   const defaults={master:75,music:40,sfx:80,muted:false,reducedMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,fontScale:100,tutorial:true,seen:{}};
   const clone=o=>JSON.parse(JSON.stringify(o));
-  function valid(s){
+  const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+  const unique=values=>new Set(values).size===values.length;
+  const wallet=value=>object(value)&&Object.keys(S.Journey.victoryReward).every(key=>integer(value[key]));
+  const legacyItems=['博士之袍','人造陨石球','福灵胶','碎星芳饵','天倾','莳者的复明义眼','圣骑的沉默誓环'];
+  const legacyDie=m=>integer(m.level,1,4)&&(!m.curio||legacyItems.slice(0,4).includes(m.curio))&&
+    ['cone','eye','ring'].every(key=>integer(m[key]??0,0,2));
+  function validLegacy(s,owns){
+    return object(s.items)&&
+      Object.entries(s.items).every(([name,e])=>legacyItems.includes(name)&&object(e)&&integer(e.rank,1,2)&&(!e.holder||owns(e.holder)))&&
+      integer(s.supply)&&['locked','open','used','skipped','expired'].includes(s.etch)&&[null,'relic','upgrade'].includes(s.pending);
+  }
+  function validRelic(r){
     const J=S.Journey;
-    if(s?.version!==1||typeof s.id!=='string'||!Number.isInteger(s.seed)||!Number.isInteger(s.batch)||s.batch<1||s.batch>12)return false;
-    if(s.difficulty!=null && S.Difficulty.normalize(s.difficulty,null)!==s.difficulty)return false;
-    if(s.difficultyCurve!==undefined && ![1,2].includes(s.difficultyCurve))return false;
+    return object(r)&&typeof r.id==='string'&&typeof r.name==='string'&&J.slots.includes(r.slot)&&
+      Object.hasOwn(J.relicCosts,r.rarity)&&object(r.positive)&&object(r.negative)&&
+      Object.hasOwn(J.statNames,r.positive.stat)&&Object.hasOwn(J.statNames,r.negative.stat)&&r.positive.stat!==r.negative.stat&&
+      integer(r.positive.value,1,100)&&integer(-r.negative.value,1,r.positive.value-1);
+  }
+  function validInventory(s,owns){
+    const J=S.Journey, knownHolder=e=>e.holder===null||owns(e.holder);
+    if(!wallet(s.wallet)||!integer(s.rngState,0,0xffffffff)||!integer(s.contractSerial)||
+      !object(s.cones)||!object(s.teamGoods)||!Array.isArray(s.relics)||!object(s.shop))return false;
+    if(!Object.entries(s.cones).every(([name,e])=>Object.hasOwn(J.cones,name)&&object(e)&&integer(e.rank,1,5)&&knownHolder(e))||
+      !unique(Object.values(s.cones).map(c=>c.holder).filter(Boolean)))return false;
+    if(!Object.entries(s.teamGoods).every(([name,count])=>Object.hasOwn(J.goods,name)&&integer(count,1)&&
+      (J.goods[name].kind==='blessing'||count===1)))return false;
+    if(!Array.isArray(s.shop.offers)||s.shop.offers.length!==3||!unique(s.shop.offers)||
+      !s.shop.offers.every(n=>Object.hasOwn(J.goods,n)&&(J.goods[n].kind==='blessing'||!s.teamGoods[n]))||
+      !integer(s.shop.refreshCost,10,100)||s.shop.refreshCost%10!==0)return false;
+    return s.relics.every((r,i)=>validRelic(r)&&r.id==='r'+(i+1)&&knownHolder(r))&&
+      unique(s.relics.filter(r=>r.holder).map(r=>r.holder+'/'+r.slot));
+  }
+  function valid(s){
+    const J=S.Journey,legacy=s?.version===1;
+    if((!legacy&&s?.version!==2)||typeof s.id!=='string'||!integer(s.seed,0,0xffffffff)||!integer(s.batch,1,12))return false;
+    if(s.difficulty!=null&&S.Difficulty.normalize(s.difficulty,null)!==s.difficulty)return false;
+    if(s.difficultyCurve!==undefined&&![1,2].includes(s.difficultyCurve))return false;
     if(!['board','playing','between','lost','receipt','complete'].includes(s.phase)||!Array.isArray(s.members)||s.members.length<3||s.members.length>6)return false;
-    const validMember=m=>m&&J.names.includes(m.name)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=4;
-    if(!s.members.every(validMember)||new Set(s.members.map(m=>m.name)).size!==s.members.length||!s.items||typeof s.items!=='object')return false;
-    if(!Object.entries(s.items).every(([name,e])=>J.items[name]&&e&&[1,2].includes(e.rank)&&(!e.holder||s.members.some(m=>m.name===e.holder))))return false;
-    if(!Number.isInteger(s.supply)||s.supply<0||!['locked','open','used','skipped','expired'].includes(s.etch)||![null,'relic','upgrade'].includes(s.pending))return false;
+    const member=m=>object(m)&&J.names.includes(m.name)&&(legacy?integer(m.level,1,4):integer(m.eidolon,0,6));
+    if(!s.members.every(member)||!unique(s.members.map(m=>m.name)))return false;
+    const owns=name=>s.members.some(m=>m.name===name);
+    if(legacy?!validLegacy(s,owns):!validInventory(s,owns))return false;
     const finished=['receipt','complete'].includes(s.phase);
-    if(!Array.isArray(s.receipts)||s.receipts.length!==s.batch-(finished?0:1))return false;
-    const validOutcome=(o,id)=>o?.board===id&&typeof o.reason==='string'&&Number.isInteger(o.throws)&&o.throws>=0;
+    if(!Array.isArray(s.receipts)||s.receipts.length!==s.batch-(finished?0:1)||(s.phase==='complete'&&s.batch!==12))return false;
+    const won=(o,id)=>o?.win===true&&o.board===id&&typeof o.reason==='string'&&integer(o.throws)&&(legacy||wallet(o.reward));
     if(!s.receipts.every((r,i)=>{
       const c=J.byCard.get(r?.card);
-      return c?.batch===i+1&&r.batch===c.batch&&Array.isArray(r.rewards)&&Array.isArray(r.outcomes)&&r.outcomes.length===c.boards.length&&r.outcomes.every((o,j)=>o?.win===true&&validOutcome(o,c.boards[j]));
+      return c?.batch===i+1&&r.batch===c.batch&&(legacy?Array.isArray(r.rewards):wallet(r.rewards))&&
+        Array.isArray(r.outcomes)&&r.outcomes.length===c.boards.length&&r.outcomes.every((o,j)=>won(o,c.boards[j]));
     }))return false;
     if(['playing','between','lost'].includes(s.phase)){
       const l=s.lock,c=J.byCard.get(l?.card);
-      if(c?.batch!==s.batch||!Number.isInteger(l.index)||l.index<0||l.index>=c.boards.length)return false;
-      if(!Array.isArray(l.roster)||l.roster.length!==s.members.length||!l.roster.every(validMember)||!Array.isArray(l.outcomes)||l.outcomes.length!==l.index)return false;
-    }
-    return s.phase!=='complete'||s.batch===12;
+      if(c?.batch!==s.batch||!integer(l.index,0,c.boards.length-1)||!integer(l.attempt??0))return false;
+      if(!Array.isArray(l.outcomes)||l.outcomes.length!==l.index||!l.outcomes.every((o,i)=>won(o,c.boards[i])))return false;
+      const originalDice=legacy||l.legacyRoster===true;
+      if(!Array.isArray(l.roster)||l.roster.length<3||l.roster.length>s.members.length||
+        !l.roster.every(m=>object(m)&&owns(m.name)&&(originalDice?legacyDie(m):member(m)))||!unique(l.roster.map(m=>m.name)))return false;
+      if(!originalDice&&!l.roster.every(m=>
+        (m.lightCone===null||(object(m.lightCone)&&Object.hasOwn(J.cones,m.lightCone.name)&&integer(m.lightCone.rank,1,5)))&&
+        Array.isArray(m.relics)&&m.relics.every(validRelic)&&unique(m.relics.map(r=>r.slot))&&
+        Array.isArray(m.teamGoods)&&m.teamGoods.every(n=>Object.hasOwn(J.goods,n))))return false;
+    }else if(s.lock)return false;
+    return true;
   }
   function usable(name){try{const store=globalThis[name];const k=key+'.check';store.setItem(k,'1');store.removeItem(k);return store}catch{return null}}
   function recover(envelope){
     if(!envelope)return {revision:0,state:null,previous:null};
-    if(valid(envelope.state))return envelope;
-    if(valid(envelope.previous))return {...envelope,state:envelope.previous,previous:null,notice:'已恢复上一处有效检查点。'};
+    const upgrade=s=>valid(s)?(s.version===1?S.Journey.migrateLegacy(s):s):null;
+    const state=upgrade(envelope.state);
+    if(state&&state===envelope.state)return envelope;
+    const previous=upgrade(envelope.previous);
+    if(state)return {...envelope,state,previous:previous||state,notice:'旧旅程已转换，已补发胜利奖励并折算剩余补给与待领权益。'};
+    if(previous)return {...envelope,state:previous,previous:null,notice:'已恢复上一处有效检查点。'};
     return {revision:envelope.revision||0,state:null,previous:null,notice:'此前旅程无法读取，请重新进入空间站。'};
+  }
+  function upgradeArchive(raw){
+    if(!raw||(raw.state?.version!==1&&(raw.previous?.version!==1||valid(raw.state))))return raw;
+    const upgraded=recover(raw);
+    return upgraded.state?{...upgraded,revision:raw.revision+1}:raw;
   }
   class Storage {
     constructor(){this.local=usable('localStorage');this.session=usable('sessionStorage');this.memory=null;this.revision=0;this.state=null;this.queue=Promise.resolve();this.notice='';this.channel=null;this.settings=clone(defaults);
@@ -54,14 +104,27 @@
           r.onsuccess=()=>{
             chosen=r.result;
             for(const storage of [this.local,this.session]){
-              try{const alt=JSON.parse(storage?.getItem(key)||'null');if(valid(alt?.state)&&alt.revision>(chosen?.revision||0))chosen=alt}catch{}
+              try{const alt=JSON.parse(storage?.getItem(key)||'null');if(alt?.revision>(chosen?.revision||0)&&(valid(alt.state)||valid(alt.previous)))chosen=alt}catch{}
             }
+            chosen=upgradeArchive(chosen);
             if(chosen!==r.result)slot.put(chosen,'run');
           };
           tx.oncomplete=()=>resolve(chosen);tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};
         });
         this.load(envelope);
-      }catch{this.db=null;this.fallback=this.local||this.session;this.load(this.readWeb());this.notifyScope()}
+      }catch{
+        this.db=null;this.fallback=this.local||this.session;
+        const loadWeb=()=>{
+          const raw=this.readWeb(),upgraded=upgradeArchive(raw);
+          if(upgraded!==raw){
+            try{this.fallback?.setItem(key,JSON.stringify(upgraded))}catch{this.fallback=null}
+          }
+          this.load(upgraded);
+        };
+        if(globalThis.navigator?.locks?.request)await globalThis.navigator.locks.request(key,loadWeb);
+        else loadWeb();
+        this.notifyScope();
+      }
       try{this.channel=new BroadcastChannel(key);this.channel.onmessage=e=>{if(e.data>this.revision)this.onRemote?.()}}catch{}
       if(!this.channel)globalThis.addEventListener?.('storage',e=>{if(e.key===key||e.key===key+'.revision')this.onRemote?.()});
       return this;
@@ -105,7 +168,7 @@
       }
       if(!next){
         const mutate=()=>{const out=prepare(this.readWeb());try{this.fallback?.setItem(key,JSON.stringify(out))}catch{this.fallback=null;this.notifyScope()}return out};
-        next=navigator.locks?.request?await navigator.locks.request(key,mutate):mutate();
+        next=globalThis.navigator?.locks?.request?await globalThis.navigator.locks.request(key,mutate):mutate();
       }
       this.load(next);this.channel?.postMessage(next.revision);
       if(!this.channel){try{this.local?.setItem(key+'.revision',String(next.revision))}catch{}}

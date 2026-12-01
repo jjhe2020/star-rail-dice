@@ -15,7 +15,7 @@ ROOT_FILES = (
     "scripts/package_release.py",
 )
 FILE_TYPES = {
-    "station": {".js", ".cjs", ".css", ".md", ".txt"},
+    "station": {".js", ".cjs", ".css", ".md", ".txt", ".png"},
     "完整游戏设计": {".html", ".md", ".json", ".jpg", ".png"},
     "tests": {".cjs", ".py", ".md"},
 }

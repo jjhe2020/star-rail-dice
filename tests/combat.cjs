@@ -2,6 +2,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 for(const file of ["levels","difficulty","physics","combat-rules","engine","journey"]) require("../station/"+file+".js");
+const spendRewards=require("./fixtures/spend-rewards.cjs");
 const S=globalThis.Station;
 const R=S.combat;
 const build=(boardId="精1",roster,seed=41)=>new S.Engine({boardId,roster,seed,recordFrames:false});
@@ -214,15 +215,9 @@ test("complete 30 boards on a legal campaign, including all seven modes, through
   const J=S.Journey,s=J.initial(148,"run-verified",1);
   s.difficultyCurve=1; // Replay the archived starter-strength combat fixture.
   const route=["01A","02C","03A","04B","05B","06C","07C","08B","09B","10B","11D","12A"];
-  J.recruit(s,"娜塔莎");J.claim(s,"博士之袍");J.equip(s,"博士之袍","娜塔莎");
   const count=new Set();let boards=0,throws=0,retries=0;
   for(const card of route){
-    if(s.batch===2) J.etch(s,"三月七");
-    if(s.batch===3) J.equip(s,"天倾","丹恒");
-    if(s.batch===5) J.recruit(s,"开拓者");
-    if(s.batch===9) J.recruit(s,"艾丝妲");
-    if(s.pending) {J.takeRelic(s,"圣骑的沉默誓环");J.equip(s,"圣骑的沉默誓环","三月七");}
-    if(s.batch===11){J.claim(s,"人造陨石球");J.equip(s,"人造陨石球","开拓者");}
+    spendRewards(s);
     J.accept(s,card);
     while(s.phase==="playing"){
       const e=new S.Engine({...J.config(s),recordFrames:false});
@@ -272,22 +267,11 @@ test("legal three, four and six person campaigns can complete every final contra
   for(const size of [3,4,6]) {
     const s=J.initial(743+size,"crew-"+size,1);
     s.difficultyCurve=1;
-    if(size>3)J.recruit(s,"娜塔莎");
-    J.claim(s,"博士之袍");J.equip(s,"博士之袍",size>3?"娜塔莎":"丹恒");
     for(const id of lead) {
-      if(s.batch===2)J.etch(s,"三月七");
-      if(s.batch===3)J.equip(s,"天倾","黑塔");
-      if(s.pending){J.takeRelic(s,"圣骑的沉默誓环");J.equip(s,"圣骑的沉默誓环","三月七");}
-      if([5,9,11].includes(s.batch)){
-        if(size===6&&s.batch<11)J.recruit(s,s.batch===5?"开拓者":"艾丝妲");
-        else{
-          const curio=["人造陨石球","福灵胶","碎星芳饵"].find(n=>!s.items[n]);
-          J.claim(s,curio);J.equip(s,curio,s.batch===5?"三月七":s.batch===9?"丹恒":"黑塔");
-        }
-      }
+      spendRewards(s,size);
       playContract(s,id);J.nextBatch(s);
     }
-    J.takeRelic(s,"圣骑的沉默誓环");
+    spendRewards(s,size);
     assert.equal(s.members.length,size);
     for(const card of S.levels.cards.filter(c=>c.batch===12)){
       const branch=structuredClone(s);playContract(branch,card.id);

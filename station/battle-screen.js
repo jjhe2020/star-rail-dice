@@ -76,20 +76,6 @@
     return track;
   }
 
-  function skillSummary(unit, index) {
-    const s = unit.strength;
-    const cone = unit.cone || 0, mainHit = s + Number(cone > 0);
-    if(index===0) return '攻击最近敌人，造成 '+(2+cone)+' 点伤害。全队增加 1 点战技点，本人恢复 '+(Station.energyRules.basic+(unit.curio==='博士之袍'?Station.energyRules.robe:0))+' 点能量。';
-    const descriptions = {
-      '三月七':['给最近的另一名友方 '+(s+(unit.ring||0))+' 点盾，也可保护救援舱。独自留在盘上时，为自己加 '+s+' 点盾。','周围 4.1 内每名敌人受 3。最近的幸存者冻结，首领改为迟缓。'],
-      '丹恒':['最近敌人受 '+mainHit+'。距离不超过 3.6 时使其迟缓。','最远敌人受 6，目标已经迟缓时伤害提高至 8。'],
-      '黑塔':['周围 4.1 内各敌受 '+s+'，每名命中前半血及以上的敌人额外受 2。'+(cone?'最近目标另受 1。':''),'周围 4.1 内各敌受 5。'],
-      '艾丝妲':['最近敌人受 '+mainHit+'，再在距离 4 以内弹射最多两次，每跳 1。','周围 5.8 内友方骰的下次行动剩余等待缩短 30%。'],
-      '娜塔莎':['最近伤员即时恢复 '+s+'。角色骰还会在后两次正常行动开始时各回 1。','周围 5.8 内受伤的友方各恢复 '+(s+3)+'，救援舱也能受疗。'],
-      '开拓者':['在 5.2 内打最近敌人 '+mainHit+'，目标周围 2.7 内其他敌人各受 2。','在 7.5 内打最近敌人 '+(s+4)+'，目标周围 3.8 内其他敌人各受 4。']
-    };
-    return descriptions[unit.name]?.[index-1] || '';
-  }
 
   class BattleSound {
     constructor(settings) { this.settings=settings; this.ctx=null; this.voices=[]; this.paused=false; this.lastHit=-2; }
@@ -629,14 +615,26 @@
         unit.skills.forEach((name,i)=>{
           const row=el('section','bs-ability'+(focusSkill===i?' selected':''));
           row.append(picture('skill',unit.name,'',name));
-          const info=el('div');info.append(el('strong','',FACE_LABELS[i]+' · '+name),el('p','',skillSummary(unit,i)));row.append(info);body.append(row);
+          const info=el('div');info.append(el('strong','',FACE_LABELS[i]+' · '+name),el('p','',Station.combat.skillSummary(unit,i)));row.append(info);body.append(row);
         });
         if(unit.name==='丹恒'){
           const row=el('section','bs-ability');row.append(picture('skill','丹恒','','破敌锋芒'));
-          const inf=el('div');inf.append(el('strong','','碰撞技 · 破敌锋芒'),el('p','','每掷首次有效碰到敌方时造成 2 点伤害。'));row.append(inf);body.append(row);
+          const inf=el('div');inf.append(el('strong','','碰撞技 · 破敌锋芒'),el('p','','每掷首次有效碰到敌方时造成 '+Station.combat.damageAmount(unit,null,2)+' 点伤害。'));row.append(inf);body.append(row);
         }
-        const gear=[unit.curio, unit.cone?'天倾':null, unit.eye?'莳者的复明义眼':null, unit.ring?'圣骑的沉默誓环':null].filter(Boolean);
-        if(gear.length)body.append(el('p','','携带　'+gear.join('　／　')));
+        body.append(el('p','','星魂 '+unit.eidolon+' / 6　·　攻击 ×'+number(unit.attack)+'　防御 ×'+number(unit.defense)));
+        if(unit.eidolon) {
+          const souls=el('details','bs-souls');
+          souls.append(el('summary','','已激活星魂'));
+          Station.eidolons[unit.name].slice(0,unit.eidolon).forEach((desc,i)=>souls.append(el('p','','星魂 '+(i+1)+'　'+desc)));
+          body.append(souls);
+        }
+        if(unit.lightCone)body.append(el('p','','光锥　'+unit.lightCone.name+' · 叠影 '+unit.lightCone.rank));
+        if(unit.relics.length)body.append(el('p','','遗器　'+unit.relics.map(r=>r.name).join('、')));
+        if(unit.teamGoods.length) {
+          const counts=new Map();
+          unit.teamGoods.forEach(name=>counts.set(name,(counts.get(name)||0)+1));
+          body.append(el('p','','全队效果　'+[...counts].map(([name,count])=>name+(count>1?' ×'+count:'')).join('、')));
+        }
       } else if(unit.kind==='enemy'){
         const intent=this.engine.intent(unit);
         if(intent){
