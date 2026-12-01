@@ -4,7 +4,7 @@
 // refit --pilot=pilot.json --initial=initial-standard.json [--out=refit.json]
 // report --baseline=baseline.json --pilot=pilot.json --final=final.json
 //        --alternate=alternate.json --out=measurements.json --js=curve-results.js
-//        [--initial=initial-standard.json --initialalternate=initial-alternative.json]
+//        [--initial=initial-standard.json --initialalternate=initial-alternative.json [--matched=matched-before.json]]
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -85,7 +85,7 @@ function checkedBoards(row,layout,coordinates) {
 }
 
 function readPhase(filename,route,phase,firstT) {
-  const firstRound=phase==="initial"||phase==="initialAlternate";
+  const firstRound=["initial","initialAlternate","matched"].includes(phase);
   if(firstRound)check(Array.isArray(firstT)&&firstT.length===20&&firstT.every((v,i)=>Number.isFinite(v)&&(!i||v>firstT[i-1])),"首轮实测校验需要拟合自 pilot 的 20 档压力坐标");
   const coordinates=phase==="pilot"?allLevels.map(level=>(level-1)/19):firstRound?firstT:null;
   const bytes=fs.readFileSync(filename), raw=JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/,""));
@@ -212,7 +212,7 @@ function verifyFirstRound(pilot,initial,initialAlternate){
       "首轮替代路线难度 "+(i+1)+" 必须匹配标准路线前 12 个样本");
   }
 }
-function verifyReportEvidence({baseline,pilot,initial,initialAlternate,final,alternate},model){
+function verifyReportEvidence({baseline,pilot,initial,initialAlternate,matched,final,alternate},model){
   verifyPublishedFit(model);
   check(model.targets?.length===allLevels.length && allLevels.every(level=>
     model.targets[level-1]===Difficulty.targetProbability(level,3)),"拟合的逐档目标与生产曲线不符");
@@ -234,6 +234,19 @@ function verifyReportEvidence({baseline,pilot,initial,initialAlternate,final,alt
       "替代路线难度 "+group.level+" 的种子无法与同档标准路线配对");
   }
   check(!!initial===!!initialAlternate,"首轮标准和替代路线证据须同时提供");
+  if(matched){
+    check(initial,"同种子前后对照需要首轮拟合证据");
+    check(matched.signature===initial.signature,"同种子前后对照的旧参数代码指纹与首轮不同");
+    check(matched.levels.length===2&&matched.levels[0].level===14&&matched.levels[1].level===15,
+      "同种子前后对照仅接受 14、15 两档");
+    for(const g of matched.levels){
+      const current=final.levels[g.level-1];
+      check(g.runs===32&&g.samples.length===32&&g.orderedRuns===32&&g.samples.every(row=>row[2]===1),
+        "同种子前后对照难度 "+g.level+" 需要 32 趟正序实测");
+      check(g.runs===current.runs&&g.samples.length===current.samples.length&&g.samples.every(([sample,seed],i)=>
+        sample===current.samples[i][0]&&seed===current.samples[i][1]),"旧参数对照与最终验证难度 "+g.level+" 的种子不匹配");
+    }
+  }
   if(initial){
     verifyFirstRound(pilot,initial,initialAlternate);
     for(const first of [initial,initialAlternate])for(const last of [final,alternate]){
@@ -250,7 +263,7 @@ function parse(args) {
   const [command,...params]=args, options={};
   check(["fit","refit","report"].includes(command),"需要 fit、refit 或 report 子命令");
   const required={fit:["pilot"],refit:["pilot","initial"],report:["baseline","pilot","final","alternate","out","js"]}[command];
-  const allowed=command==="report"?[...required,"initial","initialalternate"]:[...required,"out"];
+  const allowed=command==="report"?[...required,"initial","initialalternate","matched"]:[...required,"out"];
   for(const param of params) {
     const m=/^--([a-z]+)=(.+)$/.exec(param);
     check(m && allowed.includes(m[1]) && !Object.hasOwn(options,m[1]),"未知或重复参数 "+param);
@@ -258,7 +271,8 @@ function parse(args) {
   }
   for(const key of required)check(options[key],"缺少 --"+key+"=文件");
   if(command==="report")check(!!options.initial===!!options.initialalternate,"--initial 和 --initialalternate 须同时提供");
-  const inputs=["baseline","pilot","initial","initialalternate","final","alternate"].filter(k=>options[k]).map(k=>path.resolve(options[k]));
+  check(!options.matched||options.initial,"--matched 需要 --initial 和 --initialalternate");
+  const inputs=["baseline","pilot","initial","initialalternate","matched","final","alternate"].filter(k=>options[k]).map(k=>path.resolve(options[k]));
   const outputs=["out","js"].filter(k=>options[k]).map(k=>path.resolve(options[k]));
   check(new Set(outputs).size===outputs.length && outputs.every(p=>!inputs.includes(p)),"输出不得覆盖输入或彼此重叠");
   return {command,options};
@@ -292,13 +306,15 @@ function main(args) {
   const final=readPhase(options.final,"standard","final");
   const alternate=readPhase(options.alternate,"alternative","alternate");
   const phases=initial?{baseline,pilot,initial,initialAlternate,final,alternate}:{baseline,pilot,final,alternate};
+  if(options.matched)phases.matched=readPhase(options.matched,"standard","matched",firstModel.t);
   verifyReportEvidence(phases,model);
   const report={schema:1,curveVersion:3,
     endpoint:"预定十二张委托共 30 盘全部获胜。每盘最多重试两次，三败终止。乱序旅程的失败盘不表示正序可到达进度。",
     sampling:"种子是旅程的采样单位。相同种子在多个档位的结果配对。每档 Wilson 95% 区间仅针对该档，未将不同档位的样本量合并。",
     roles:{baseline:"改曲线前的对照",pilot:"用于首次拟合的均匀压力标准路线",
       ...(initial?{initial:"用于二次拟合的首轮标准路线",initialAlternate:"首轮替代路线配对复核"}:{}),
-      final:"独立种子的标准路线验证",alternate:"与最终标准路线配对的替代路线检验"},
+      final:"独立种子的标准路线验证",alternate:"与最终标准路线配对的替代路线检验",
+      ...(options.matched?{matched:"用最终验证的同一组种子重跑首轮参数，比较 14、15 档细调前后的逐趟结果"}:{})},
     encoding:{sample:["样本号","旅程种子","是否正序(1/0)","是否通关(1/0)","按实际评估顺序排列的盘记录"],
       board:["路线盘号(从1开始)","尝试依次编码为 ±(主动投数+1)，正号胜、负号败"],
       attemptSeed:"Journey.pathSeed(旅程种子, 委托编号+'/'+从0开始的盘序+[重试时 '/retry/'+重试号])"},

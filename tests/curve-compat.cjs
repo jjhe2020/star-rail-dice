@@ -161,7 +161,7 @@ test('historical first-round retry profiles are checked at first-fit coordinates
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rail-first-retry-')),file=path.join(dir,'fixture.json');
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const firstT=Array.from({length:20},(_,i)=>(i+1)/30),level=15,seed=seedFor('validation',0);
-  for(const [phase,route,index] of [['initial','standard',1],['initialAlternate','alternative',30]]){
+  for(const [phase,route,index] of [['initial','standard',1],['initialAlternate','alternative',30],['matched','standard',1]]){
     const [card,position]=index===1?['01A',1]:['12C',3],batch=J.byCard.get(card).batch;
     const board=J.byCard.get(card).boards[position-1];
     const center=Difficulty.profile(level,{curveVersion:3,batch});
@@ -216,4 +216,16 @@ test('six-phase evidence binds the refinement, held-out seed cohorts, both route
   }
   const damaged=structuredClone(model);damaged.refinement.firstT[10]+=.001;
   assert.throws(()=>verifyReportEvidence(phases,damaged),/首轮参数或数据签名不符/);
+  const paired={...phases,matched:{signature:'first',levels:groups(32,200).slice(13,15)}};
+  verifyReportEvidence(paired,model);
+  for(const [change,expected] of [
+    [p=>{delete p.initial;delete p.initialAlternate},/需要首轮拟合证据/],
+    [p=>{p.matched.signature='post'},/旧参数代码指纹/],
+    [p=>{p.matched.levels[0].level=13},/仅接受 14、15/],
+    [p=>{p.matched.levels[1].samples[31][2]=0},/难度 15 需要 32 趟正序/],
+    [p=>{p.matched.levels[0].samples[31][1]=0},/难度 14 的种子不匹配/]
+  ]){
+    const broken=structuredClone(paired);change(broken);
+    assert.throws(()=>verifyReportEvidence(broken,model),expected);
+  }
 });
