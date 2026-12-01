@@ -52,7 +52,8 @@
     if(!s.receipts.every((r,i)=>{
       const c=J.byCard.get(r?.card);
       return c?.batch===i+1&&r.batch===c.batch&&(legacy?Array.isArray(r.rewards):wallet(r.rewards))&&
-        Array.isArray(r.outcomes)&&r.outcomes.length===c.boards.length&&r.outcomes.every((o,j)=>won(o,c.boards[j]));
+        Array.isArray(r.outcomes)&&r.outcomes.length===c.boards.length&&r.outcomes.every((o,j)=>won(o,c.boards[j]))&&
+        (legacy||J.currencies.every(key=>r.rewards[key]===r.outcomes.reduce((total,o)=>total+o.reward[key],0)));
     }))return false;
     if(['playing','between','lost'].includes(s.phase)){
       const l=s.lock,c=J.byCard.get(l?.card);

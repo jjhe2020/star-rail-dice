@@ -154,6 +154,22 @@ test('an existing wallet and settled flat-rate victories survive a mid-contract 
   assert.deepEqual(saved.wallet,sum(before,next));
   assert.deepEqual(saved.receipts[1].rewards,sum(legacyRewards(1),next));
   assert.deepEqual(reload(saved).receipts[0],first);
+
+  // Archived prices can be different from either the former flat rate or the current preview.
+  const previous=structuredClone(saved);
+  const archived=previous.receipts[1];
+  archived.outcomes[0].reward={jade:291,fragments:34,power:53};
+  archived.rewards=sum(archived.outcomes[0].reward,next);
+  assert.deepEqual(reload(previous).receipts[1],archived);
+  for(const key of J.currencies){
+    const damaged=structuredClone(previous);
+    damaged.receipts[1].rewards[key]++;
+    const storage=new Storage();
+    storage.load({revision:9,state:damaged,previous});
+    assert.match(storage.notice,/恢复上一处/);
+    assert.deepEqual(storage.state.receipts[1],archived);
+    assert.deepEqual(storage.state.wallet,previous.wallet);
+  }
 });
 
 test('shops persist three distinct offers, cap paid refreshes and reset the price on purchase', () => {
