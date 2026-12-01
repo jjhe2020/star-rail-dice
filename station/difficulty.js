@@ -26,8 +26,8 @@
   // One calibrated coordinate per playable grade, from 1 to 20. The anchor
   // model below also accepts coordinates beyond 0 and 1 when a fit needs them.
   const progressionStrength=[
-    0,1/19,2/19,3/19,4/19,5/19,6/19,7/19,8/19,9/19,
-    10/19,11/19,12/19,13/19,14/19,15/19,16/19,17/19,18/19,1
+    0.32433507, 0.38141045, 0.41590478, 0.44120675, 0.46151649, 0.47870878, 0.4937875, 0.50735567, 0.51980614, 0.53141122,
+    0.55283201, 0.57272911, 0.59184951, 0.61078517, 0.63009398, 0.65040372, 0.67255186, 0.69785384, 0.72877674, 0.77123463
   ];
   const formationSpread=3;
   function pressureAt(level){
