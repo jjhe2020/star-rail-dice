@@ -85,3 +85,71 @@ for(const version of [2,3])test('every batch of curve v'+version+' lies inside i
     }
   }
 });
+
+test('published fitted coordinates and seed-specific profiles are verified on every recorded retry',t=>{
+  const {readPhase,verifyPublishedFit}=require('./progression-curve-report.cjs');
+  const {seedFor}=require('./curve-audit.cjs');
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rail-curve-check-')),file=path.join(dir,'sample.json');
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const levels=Array.from({length:20},(_,i)=>i+1);
+  const coordinates=levels.map(level=>{
+    const first=Difficulty.profile(level,{curveVersion:3,batch:1});
+    return Number(((first.health-.48)/1.44).toFixed(8));
+  });
+  verifyPublishedFit({t:coordinates});
+  assert.throws(()=>verifyPublishedFit({t:coordinates.map((v,i)=>v+Number(i===19)*.001)}),/难度 20/);
+  for(const [phase,route,card,board] of [['final','standard','01A','清1'],['alternate','alternative','01B','精1']]){
+    const stream=route==='standard'?'validation':'alternative',seed=seedFor(stream,0);
+    const raw={signature:'a'.repeat(64),options:{offset:0,curveversion:'3'},
+      design:levels.map(level=>({level,route,stream,count:1})),rows:[],
+      byRoute:{[route]:Object.fromEntries(levels.map(level=>[level,{wins:0,runs:1}]))}};
+    for(const level of levels){
+      const expected=Difficulty.profile(level,{curveVersion:3,batch:1,strengthSeed:seed});
+      const attempts=Array.from({length:3},(_,i)=>({
+        seed:J.pathSeed(seed,card+'/0'+(i?'/retry/'+i:'')),enemyProfile:{...expected},win:false,throws:1,reason:'小队退场'
+      }));
+      raw.rows.push({curveVersion:3,sample:0,ordered:level%2===0,complete:false,route,level,seed,boards:[{index:1,position:1,card,board,attempts}]});
+    }
+    const verify=()=>{fs.writeFileSync(file,JSON.stringify(raw));return readPhase(file,route,phase)};
+    assert.equal(verify().levels.length,20);
+    const retry=raw.rows[19].boards[0].attempts[2];
+    retry.enemyProfile.attack+=.000001;
+    assert.throws(verify,/尝试3.*attack/);
+    delete retry.enemyProfile;
+    assert.throws(verify,/尝试3.*缺少/);
+  }
+});
+
+test('release report requires matching code snapshots, target rates, and paired validation cohorts at all grades',()=>{
+  const {verifyReportEvidence}=require('./progression-curve-report.cjs');
+  const grades=Array.from({length:20},(_,i)=>i+1);
+  const model={
+    t:grades.map(level=>(Difficulty.profile(level,{curveVersion:3,batch:1}).health-.48)/1.44),
+    targets:grades.map(level=>Difficulty.targetProbability(level,3))
+  };
+  const groups=seeds=>grades.map(level=>({level,runs:seeds.length,orderedRuns:seeds.length,
+    samples:seeds.map((seed,i)=>[i,seed,1,0,[]])}));
+  const phases={
+    baseline:{signature:'candidate',levels:groups([31,32])},pilot:{signature:'candidate',levels:groups([31,32])},
+    final:{signature:'validated',levels:groups([51,52,53])},alternate:{signature:'validated',levels:groups([51,53])}
+  };
+  verifyReportEvidence(phases,model);
+  for(const [change,expected] of [
+    [p=>{p.baseline.signature='other'},/候选代码指纹/],
+    [p=>{p.alternate.signature='other'},/验证使用的代码指纹/],
+    [p=>{p.alternate.levels.splice(9,1)},/覆盖 1 至 20/],
+    [p=>{p.final.levels.pop()},/覆盖 1 至 20/],
+    [p=>{p.final.levels[13].orderedRuns--},/难度 14 含乱序/],
+    [p=>{p.final.levels[9].samples.pop()},/难度 10 的验证种子/],
+    [p=>{p.final.levels[19].samples[0][1]=91},/难度 20 的验证种子/],
+    [p=>{p.alternate.levels[3].samples[1][1]=92},/难度 4.*配对/],
+    [p=>{p.pilot.levels[0].samples[0][1]=52},/调参样本重合/]
+  ]){
+    const broken=structuredClone(phases);
+    change(broken);
+    assert.throws(()=>verifyReportEvidence(broken,model),expected);
+  }
+  const wrongTargets=model.targets.slice();wrongTargets[9]=.69;
+  assert.throws(()=>verifyReportEvidence(phases,{...model,targets:wrongTargets}),/逐档目标/);
+});
