@@ -4,9 +4,12 @@
   const tabs = ['队伍', '跃迁', '碎片商店', '遗器'];
   const currencyNames = S.currencyNames = {jade:'星琼', fragments:'宇宙碎片', power:'开拓力'};
   const icon = S.currencyIcon = key => `<img class="currency-icon" src="station/assets/${key}.png" alt="" draggable="false">`;
-  const amount = (key, value, gain = false) =>
-    `<span class="currency">${icon(key)}<span>${currencyNames[key]}</span><b>${gain && value ? '+' : ''}${value}</b></span>`;
-  S.currencyRow = (values, gain = false) => `<div class="currency-row">${Object.keys(currencyNames).map(k => amount(k, values[k], gain)).join('')}</div>`;
+  const amount = (key, value, gain, shares) =>
+    `<span class="currency" data-currency="${key}">${icon(key)}<span>${currencyNames[key]}</span><b>${gain && value ? '+' : ''}${value}</b>${shares ? `<small>每盘 ${shares[key]} 份</small>` : ''}</span>`;
+  S.currencyRow = (values, gain = false, shares = null) => {
+    const keys=Object.keys(currencyNames).filter(k=>(gain||shares) ? values[k]>0 : true);
+    return `<div class="currency-row">${keys.map(k => amount(k,values[k],gain,shares)).join('')}</div>`;
+  };
   const statText = (roll, h) => `<span class="roll ${roll.value > 0 ? 'up' : 'down'}">${h(J.statNames[roll.stat])} <b>${roll.value > 0 ? '+' : ''}${roll.value}%</b></span>`;
   const rolls = (r, h) => `<div class="relic-rolls">${statText(r.positive, h)}${statText(r.negative, h)}</div>`;
   const quality = r => r.rarity === 'gold' ? '金色' : '紫色';

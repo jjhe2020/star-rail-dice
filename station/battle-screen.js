@@ -665,6 +665,7 @@
       if(goal.detail)body.append(el('p','',goal.detail));
       body.append(el('p','',GOAL_RULES[this.mode()]||''),el('p','',this.engine.layout?.prompt||''));
       const p=this.engine.challenge;
+      if(this.options.contractThreat)body.append(el('p','',this.options.contractThreat));
       if(p)body.append(el('p','','本盘敌方生命 ×'+p.health.toFixed(2)+'　伤害 ×'+p.attack.toFixed(2)+'　行动频率 ×'+p.tempo.toFixed(2)));
       this.openDialog(goal.title,body);
     }

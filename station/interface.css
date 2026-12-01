@@ -153,7 +153,7 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
 }
 .reward-caption small, .mission-body .reward-caption small { color: #667369; letter-spacing: 0; }
 .reward-caption b { color: #305c52; font-size: .78rem; }
-.mission-rewards .currency-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; }
+.mission-rewards .currency-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; }
 .mission-rewards .currency {
   display: flex;
   flex-direction: column;
@@ -190,3 +190,6 @@ button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:disa
 .team-call { flex-shrink: 0; }
 .team-call .line, .run-grade { white-space: nowrap; }
 .title-scene .difficulty-picker a { color: #e4cd9b; }
+.currency small, .preview-rewards th small { font-size: .72rem; color: #58685f; font-weight: 400; letter-spacing: 0; }
+.preview-rewards th small { display: block; }
+.mission-body .contract-threat { display: block; margin-top: 5px; letter-spacing: 0; color: #665b46; font-size: .75rem; }

@@ -13,7 +13,6 @@ from urllib.request import urlopen
 import websocket
 
 ROOT = Path(os.environ.get('STATION_GAME_ROOT') or Path(__file__).resolve().parents[1])
-ROUTE = ['01A','02C','03A','04B','05B','06C','07C','08B','09B','10B','11D','12A']
 
 class Browser:
     def __init__(self):
@@ -123,8 +122,13 @@ def prepare_team(b):
         b.act('buy',min(offers,key=lambda name:goods.get(name,0)))
         close_result(b)
     b.act('arm-tab','遗器')
-    while b.disk()['wallet']['power']>=40:
-        b.act('farm-relics','gold')
+    while True:
+        state=b.disk()
+        # Pick up the first affordable pair, then save for gold relics.
+        rarity='gold' if state['relics'] else 'purple'
+        price=40 if rarity=='gold' else 10
+        if state['wallet']['power']<price: break
+        b.act('farm-relics',rarity)
         close_result(b)
         state=b.disk()
         for relic in state['relics'][-2:]:
@@ -157,21 +161,43 @@ def run():
         b.act('new')
         opened=b.disk()
         assert opened['difficulty']==level and opened['seed']==seed
-        assert opened['difficultyCurve']==b.js('Station.Difficulty.currentVersion')==3
+        assert opened['difficultyCurve']==b.js('Station.Difficulty.currentVersion') and opened['offerVersion']==1
         b.wait("document.querySelector('dialog[open]')")
         b.act('close')
         b.screenshot('02-dispatch')
         selected=set()
         lost_throws=0
         losses=0
-        for n,card in enumerate(ROUTE,1):
+        load = {key:0 for key in currencies}
+        route = []
+        for n in range(1,13):
             if n>1: prepare_team(b)
+            offers=b.js(f'''(()=>{{
+                const J=Station.Journey,s=J.initial({seed},'preview',{level});
+                return J.offers(s,{n}).map(card=>({{id:card.id,modes:card.boards.map(id=>id[0]),shares:J.rewardPreview(card.id,s).shares}}));
+            }})()''')
+            visible=b.js("Array.from(document.querySelectorAll('[data-action=inspect-card]'), b=>b.dataset.value)")
+            assert len(offers)==3 and visible==[item['id'] for item in offers]
+            # Spend across all systems, preferring board types not seen on this run.
+            focus=min(load,key=load.get)
+            pick=max(offers,key=lambda item:(len(set(item['modes'])-selected),item['shares'][focus]))
+            card=pick['id']
+            route.append(card)
+            for key in currencies: load[key]+=pick['shares'][key]*len(pick['modes'])
             b.act('inspect-card',card)
             # Read the displayed per-board quote before accepting, independently of the receipts.
+            paid=b.js("Array.from(document.querySelectorAll('.preview-rewards th[data-currency]'),el=>el.dataset.currency)")
+            assert set(paid)=={key for key in currencies if pick['shares'][key]}
             quotes=b.js("Array.from(document.querySelectorAll('.preview-rewards tbody tr'), row=>Array.from(row.querySelectorAll('td'),td=>Number(td.textContent)))")
             quoted_total=b.js("Array.from(document.querySelectorAll('.preview-rewards tfoot td'),td=>Number(td.textContent))")
             assert quotes and quoted_total==[sum(col) for col in zip(*quotes)],card
+            forecast=b.js("document.querySelector('.contract-level').innerText.split('本卡').at(-1)")
+            risk='敌方生命与伤害 +4%' if len(paid)==1 else '标准敌方强度'
             b.act('accept',card)
+            b.click('[data-b=objective]')
+            briefing=b.js("document.querySelector('.bs-dialog-body').innerText")
+            assert ('本盘'+forecast) in briefing and risk in briefing, (card,briefing)
+            b.click('.bs-dialog-close')
             count=0
             while True:
                 b.wait("document.querySelector('[data-b=assist]')")
@@ -195,17 +221,18 @@ def run():
                     assert state['lock'].get('attempt',0)<2,(card,state['last'],state['seed'])
                     b.act('next-board')
                     continue
-                received=[state['wallet'][key]-before_wallet[key] for key in currencies]
+                received=[state['wallet'][key]-before_wallet[key] for key in paid]
+                assert all(state['wallet'][k]==before_wallet[k] and state['last']['reward'][k]==0 for k in currencies if k not in paid)
                 displayed=b.js("Array.from(document.querySelector('.reward-strip').querySelectorAll('.currency b'),n=>Number(n.textContent))")
-                assert received==quotes[count]==[state['last']['reward'][key] for key in currencies],(card,count,received)
-                assert displayed[:3]==received,(card,count,displayed,received)
+                assert received==quotes[count]==[state['last']['reward'][key] for key in paid],(card,count,received)
+                assert displayed==received,(card,count,displayed,received)
                 count+=1
                 if state['phase']=='between':
                     b.act('next-board');continue
                 assert state['phase'] in ('receipt','complete'),state['phase']
                 receipt=state['receipts'][-1]
                 assert receipt['card']==card and count==len(receipt['outcomes'])==len(quotes)
-                assert [receipt['rewards'][key] for key in currencies]==quoted_total
+                assert [receipt['rewards'][key] for key in paid]==quoted_total
                 selected.update(o['board'][0] for o in receipt['outcomes'])
                 print(card,count,'boards,',sum(o['throws'] for o in receipt['outcomes']),'throws',flush=True)
                 if n==4:
@@ -226,18 +253,18 @@ def run():
         earned=[sum(r['rewards'][key] for r in state['receipts']) for key in currencies]
         print('Confirmed victory payouts (jade, fragments, power):',*earned,flush=True)
         assert all('remaining' in o for r in state['receipts'] for o in r['outcomes'])
-        assert len(state['receipts'])==12 and board_count==30 and len(selected)==7
+        assert len(state['receipts'])==12 and board_count==30 and [r['card'] for r in state['receipts']]==route
         assert losses==sum(o['attempts']-1 for r in state['receipts'] for o in r['outcomes'])
         assert 3 <= len(state['members']) <= 6 and state['teamGoods'] and state['relics']
         assert any(r['holder'] for r in state['relics'])
         for receipt in state['receipts']:
-            preview=b.js(f"Station.Journey.rewardPreview({json.dumps(receipt['card'])})")
+            preview=b.js(f"Station.Journey.rewardPreview({json.dumps(receipt['card'])},Station.Journey.initial({seed},'preview',{level}))")
             assert [o['reward'] for o in receipt['outcomes']]==preview['boards']
             assert receipt['rewards']==preview['total']
         assert b.js("Array.from(document.images).filter(i=>i.complete && !i.naturalWidth).map(i=>i.src)")==[]
         b.cmd('Page.reload');b.wait("document.querySelector('.ending')");assert state==b.disk()
         assert not b.errors,b.errors
-        print(f'PASS file:// browser auto journey level {level}, seed {state["seed"]}: 12 receipts, 30 winning boards, 7 modes, {losses} retries, {total+lost_throws} total throws ({total} on wins). Saved finale survives refresh.',flush=True)
+        print(f'PASS file:// browser auto journey level {level}, seed {state["seed"]}: 12 receipts, 30 winning boards, {len(selected)} modes, {losses} retries, {total+lost_throws} total throws ({total} on wins). Saved finale survives refresh.',flush=True)
     finally:b.close()
 
 if __name__=='__main__':
