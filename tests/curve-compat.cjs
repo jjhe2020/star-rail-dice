@@ -153,3 +153,67 @@ test('release report requires matching code snapshots, target rates, and paired 
   const wrongTargets=model.targets.slice();wrongTargets[9]=.69;
   assert.throws(()=>verifyReportEvidence(phases,{...model,targets:wrongTargets}),/逐档目标/);
 });
+
+test('historical first-round retry profiles are checked at first-fit coordinates after production changes',t=>{
+  const {readPhase}=require('./progression-curve-report.cjs');
+  const {seedFor}=require('./curve-audit.cjs');
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rail-first-retry-')),file=path.join(dir,'fixture.json');
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const firstT=Array.from({length:20},(_,i)=>(i+1)/30),level=15,seed=seedFor('validation',0);
+  for(const [phase,route,index] of [['initial','standard',1],['initialAlternate','alternative',30]]){
+    const [card,position]=index===1?['01A',1]:['12C',3],batch=J.byCard.get(card).batch;
+    const board=J.byCard.get(card).boards[position-1];
+    const center=Difficulty.profile(level,{curveVersion:3,batch});
+    const seeded=Difficulty.profile(level,{curveVersion:3,batch,strengthSeed:seed});
+    const step=batch===1?24*firstT[level-1]:24+62*firstT[level-1];
+    const profile={level};
+    for(const [key,start,slope] of [['health',1.08,.06],['attack',3.3,.08],['tempo',1.64,.027]]){
+      profile[key]=start+slope*(step-10)+(seeded[key]-center[key]);
+    }
+    const attempts=Array.from({length:3},(_,i)=>({seed:J.pathSeed(seed,card+'/'+(position-1)+(i?'/retry/'+i:'')),
+      enemyProfile:{...profile},win:false,throws:1,reason:'失败'}));
+    const raw={signature:'e'.repeat(64),options:{offset:0},design:[{route,level,count:1,stream:'validation'}],
+      byRoute:{[route]:{[level]:{wins:0,runs:1}}},rows:[{route,level,curveVersion:3,seed,sample:0,ordered:false,complete:false,
+        boards:[{index,card,board,position,attempts}]}]};
+    const verify=()=>{fs.writeFileSync(file,JSON.stringify(raw));return readPhase(file,route,phase,firstT)};
+    assert.equal(verify().levels[0].runs,1);
+    attempts[2].enemyProfile.attack+=.000001;
+    assert.throws(verify,/尝试3.*attack/);
+    assert.throws(()=>readPhase(file,route,phase),/需要拟合自 pilot/);
+  }
+});
+
+test('six-phase evidence binds the refinement, held-out seed cohorts, both routes, and all twenty grades',t=>{
+  const {fit,verifyReportEvidence}=require('./progression-curve-report.cjs');
+  const {refine}=require('./refine-progression-curve.cjs');
+  const groups=(runs,offset)=>Array.from({length:20},(_,i)=>({
+    level:i+1,wins:Math.round(runs*(1-i/20)),runs,orderedRuns:runs,
+    samples:Array.from({length:runs},(_,j)=>[j,j+offset,1,Number(j<Math.round(runs*(1-i/20))),[]])
+  }));
+  const phases={
+    baseline:{signature:'candidate',levels:groups(4,0)},pilot:{signature:'candidate',sha256:'pilot',levels:groups(8,0)},
+    initial:{signature:'first',sha256:'first-standard',levels:groups(48,100)},
+    initialAlternate:{signature:'first',levels:groups(12,100)},
+    final:{signature:'post',levels:groups(32,200)},alternate:{signature:'post',levels:groups(12,200)}
+  };
+  const model=refine(fit(phases.pilot),phases.initial);
+  t.mock.method(Difficulty,'profile',level=>({health:.48+1.44*model.t[level-1]}));
+  verifyReportEvidence(phases,model);
+  for(const [change,expected] of [
+    [p=>{delete p.initialAlternate},/须同时提供/],
+    [p=>{p.initial.levels.pop()},/首轮标准路线须覆盖/],
+    [p=>{p.initial.levels[2].runs--},/难度 3 需要 48 趟/],
+    [p=>{p.initial.levels[6].samples[47][2]=0},/难度 7 的配对样本/],
+    [p=>{p.initialAlternate.signature='changed'},/首轮.*指纹不同/],
+    [p=>{p.initialAlternate.levels[7].samples[0][1]++},/难度 8 必须匹配/],
+    [p=>{p.initialAlternate.levels[19].samples.pop()},/难度 20 必须匹配/],
+    [p=>{for(const phase of [p.final,p.alternate])for(const g of phase.levels)g.samples[0][1]=100},/首轮种子与最终验证重合/],
+    [p=>{p.initial.sha256='wrong'},/首轮参数或数据签名不符/]
+  ]){
+    const broken=structuredClone(phases);change(broken);
+    assert.throws(()=>verifyReportEvidence(broken,model),expected);
+  }
+  const damaged=structuredClone(model);damaged.refinement.firstT[10]+=.001;
+  assert.throws(()=>verifyReportEvidence(phases,damaged),/首轮参数或数据签名不符/);
+});
