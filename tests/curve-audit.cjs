@@ -40,8 +40,10 @@ function compact(a){
 // growth depend on which cards were won, never on last board's HP, roll count or retries.
 // Build the states conditional on reaching each board. Synthetic passes here open
 // the next roster; none is counted in the actual result.
-function schedule(seed,level,route){
+function schedule(seed,level,route,curveVersion){
   const s=J.initial(seed,"curve-"+seed,level),specs=[];
+  delete s.offerVersion;
+  if(curveVersion!=null)s.difficultyCurve=curveVersion;
   for(const id of route){
     rig(s);J.accept(s,id);
     while(s.phase==="playing"){
@@ -84,6 +86,8 @@ function evaluateBoard(spec){
 }
 function verifyCompletedRoute(job,boards){
   const s=J.initial(job.seed,"curve-"+job.seed,job.level);
+  delete s.offerVersion;
+  if(job.curveVersion!=null)s.difficultyCurve=job.curveVersion;
   const sorted=boards.slice().sort((a,b)=>a.index-b.index);
   let k=0;
   for(const id of routes[job.route]){
@@ -107,14 +111,14 @@ function verifyCompletedRoute(job,boards){
 function exactRun(job){
   let boards=[],complete=false;
   if(job.ordered){
-    const run=campaign({seed:job.seed,level:job.level,route:routes[job.route],limit,retries,policy:"current"});
+    const run=campaign({seed:job.seed,level:job.level,route:routes[job.route],limit,retries,policy:"current",curveversion:job.curveVersion});
     for(const a of run.attempts){
       if(a.attempt===0)boards.push({index:boards.length+1,card:a.card,position:a.position,board:a.board,attempts:[]});
       boards.at(-1).attempts.push({seed:a.boardSeed,enemyProfile:a.enemyProfile,...compact(a)});
     }
     complete=run.complete;
   }else{
-    const specs=schedule(job.seed,job.level,routes[job.route]);
+    const specs=schedule(job.seed,job.level,routes[job.route],job.curveVersion);
     for(const spec of specs.sort((a,b)=>priority(a,job.route)-priority(b,job.route))){
       const result=evaluateBoard(spec);boards.push(result);
       if(!result.attempts.at(-1).win)break;
@@ -150,13 +154,13 @@ function levelsOf(s){
 function fingerprint(){
   const hash=crypto.createHash("sha256");
   for(const name of ["../station/levels.js","../station/difficulty.js","../station/physics.js","../station/vendor/cannon.min.js",
-    "../station/combat-rules.js","../station/engine.js","../station/tactician.js","../station/journey.js","calibrate.cjs","curve-audit.cjs"]){
+    "../station/combat-rules.js","../station/engine.js","../station/tactician.js","../station/journey.js","calibrate.cjs","fixtures/spend-rewards.cjs","curve-audit.cjs"]){
     hash.update(name);hash.update(fs.readFileSync(path.join(__dirname,name)));
   }
   return hash.digest("hex");
 }
 async function main(){
-  const options={levels:"10,15,20",count:"64",offset:"0",ordered:"8",workers:"8",route:"standard",stream:"validation",out:"",preset:"custom"};
+  const options={levels:"10,15,20",count:"64",offset:"0",ordered:"8",workers:"8",route:"standard",stream:"validation",out:"",preset:"custom",curveversion:String(S.Difficulty.currentVersion||2)};
   for(const arg of process.argv.slice(2)){
     const m=/^--([a-z]+)=(.+)$/.exec(arg);
     if(!m||!Object.hasOwn(options,m[1]))throw Error("参数须为 --levels/--count/--offset/--ordered/--workers/--stream/--route/--out=值");
@@ -168,8 +172,10 @@ async function main(){
     options[k]=Number(options[k]);
   }
   if(!options.count||options.offset+options.count>1e7||options.workers<1||options.workers>64)throw Error("样本数或线程数超限");
+  const curveVersion=Number(options.curveversion);
+  if(![1,2,3].includes(curveVersion))throw Error("未知的难度曲线版本");
   const levels=levelsOf(options.levels),signature=fingerprint(),logfile=options.out+".jsonl",cache=new Map();
-  const key=j=>[j.route,j.level,j.seed,j.ordered].join(":");
+  const key=j=>[j.curveVersion,j.route,j.level,j.seed,j.ordered].join(":");
   if(fs.existsSync(logfile)){
     let raw=fs.readFileSync(logfile,"utf8");
     if(raw&&!raw.endsWith("\n")){
@@ -195,7 +201,7 @@ async function main(){
     const idx=options.offset+i;
     const endpoint=options.preset==="release"&&group.route==="standard"&&[10,20].includes(group.level);
     const orderedCount=endpoint?Math.max(24,options.ordered):options.ordered;
-    const j={route:group.route,level:group.level,seed:seedFor(group.stream,idx),sample:idx,ordered:i<orderedCount};
+    const j={curveVersion,route:group.route,level:group.level,seed:seedFor(group.stream,idx),sample:idx,ordered:i<orderedCount};
     const saved=cache.get(key(j));if(saved)rows.push(saved);else jobs.push(j);
   }
   let next=0;

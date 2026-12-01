@@ -2,7 +2,7 @@
 @media(max-width:900px){.shell{grid-template-columns:160px minmax(0,1fr)}main{padding:20px 18px}.topin{padding:0 15px}.metrics div{display:grid;gap:2px}.portraits{grid-template-columns:repeat(3,minmax(0,1fr))}.acts{gap:7px}.acts a{padding:9px 10px}.mapgrid{grid-template-columns:1.2fr 1fr;gap:12px}}@media(max-width:680px){.top{height:50px}.topin{gap:8px}.toplabel,.topsep{display:none}.gallerytop{font-size:11px}#menu{display:block;background:#244852;color:#fff;border:1px solid #608080;border-radius:3px;padding:1px 10px;font-size:13px}.shell{display:block}aside{display:none;position:fixed;inset:50px 0 0;background:#f4f5ee;z-index:4}aside.open{display:block}nav{top:0;max-height:calc(100dvh - 50px)}nav a{padding:6px 14px}main{padding:16px 13px}.hero{min-height:230px}.hero>img{opacity:.7;right:-15%;width:75%;top:-14%}.hero .herotxt{padding:26px 13px;position:relative;background:linear-gradient(90deg,#112b35cf,transparent 88%)}.hero h1{font-size:46px}.hero p{max-width:16em}.metrics div{padding:8px 5px}.metrics b{font-size:26px}.metrics span{font-size:10px}.acts{grid-template-columns:1fr}.acts a{padding:10px 14px;border-top:1px solid #cfd5cb;border-left:3px solid #648784}.acts p{margin:3px 0}.sectionhead h2{font-size:20px}.choose{gap:7px}.choose label:first-child{min-width:0;width:41%}.mapgrid{grid-template-columns:1fr}.mapnote{margin-top:2px}.doc table{min-width:520px}.doc td img{width:64px}.doc h2:not(.chaptertitle){font-size:20px}.topin .brand{font-size:14px}.portraits span{font-size:11px}}@media print{.top,aside,.cta,.sourcejump,#atlas,.gallerytop,footer{display:none!important}.shell{display:block}main{padding:0}.doc[hidden],#cover[hidden]{display:block!important}.doc{break-before:page}.tableframe{overflow:visible}.hero{min-height:190px}.hero img{opacity:.6}a{color:inherit}}
 @media(max-width:680px){.hero .herotxt{background:linear-gradient(90deg,#112b35 0%,#112b35dd 42%,#112b3572 66%,transparent 86%)}.hero>img{right:-23%;width:72%;opacity:.8}}</style></head><body>
 <header class="top"><div class="topin"><a class="brand" href="#cover"><i aria-hidden="true">✦</i> 星穹铁道骰子版</a><span class="topsep">/</span><span class="toplabel">游戏设计手册</span><a class="gallerytop" href="美术/美术图鉴.html">原作美术图鉴 ↗</a><button id="menu" aria-label="章节目录" aria-expanded="false">目录</button></div></header>
-<div class="shell"><aside id="sidebar"><nav aria-label="手册目录"><a href="#cover">设计总览</a><a href="#atlas">委托与战场图</a><h3>旅程</h3><a href="#journey">撤离故事与首通样例</a><a href="#campaign">战役与五种终局</a><a href="#loadout">招募、专训与装备</a><h3>战斗</h3><a href="#throw">投掷与结算顺序</a><a href="#heroes">角色与技能</a><a href="#foes">敌人和行动预告</a><h3>关卡</h3><a href="#cards">委托卡全集</a><a href="#boards">地图与任务时钟</a><h3>体验</h3><a href="#interface">第一掷与操作界面</a><a href="#save">存档与失败恢复</a><a href="#visual">美术、动作与声音</a><a href="#curve">难度曲线与逐档实测</a><a href="#autobattle">自动战斗与 20 级难度</a><a href="#energy">能量、上限与实测</a><a href="#qa">时长与验收</a><h3>引用</h3><a href="美术/美术图鉴.html">原作美术图鉴 ↗</a></nav></aside>
+<div class="shell"><aside id="sidebar"><nav aria-label="手册目录"><a href="#cover">设计总览</a><a href="#atlas">委托与战场图</a><h3>旅程</h3><a href="#journey">撤离故事与首通样例</a><a href="#campaign">战役与五种终局</a><a href="#loadout">资源、跃迁与遗器</a><h3>战斗</h3><a href="#throw">投掷与结算顺序</a><a href="#heroes">角色与技能</a><a href="#foes">敌人和行动预告</a><h3>关卡</h3><a href="#cards">委托卡全集</a><a href="#boards">地图与任务时钟</a><h3>体验</h3><a href="#interface">第一掷与操作界面</a><a href="#save">存档与失败恢复</a><a href="#visual">美术、动作与声音</a><a href="#curve">历史三币规则逐档实测</a><a href="#autobattle">自动战斗与 20 级难度</a><a href="#energy">能量、上限与实测</a><a href="#qa">时长与验收</a><h3>引用</h3><a href="美术/美术图鉴.html">原作美术图鉴 ↗</a></nav></aside>
 <main><section id="cover">
 <div class="hero"><div class="rings" aria-hidden="true"></div><img src="美术/场景/空间站「黑塔」.png" alt="空间站「黑塔」原作外观"><div class="herotxt"><div class="kicker">模拟宇宙　/　单人战术游戏</div><h1>空间站撤离</h1><p>瞄准队友，向后回拉，让她借这一撞再射一箭。</p><a class="cta" href="#atlas">翻开委托板 <span>→</span></a></div></div>
 <div class="metrics"><div><b>12</b><span>批委托选择</span></div><div><b>30</b><span>盘首通战斗</span></div><div><b>6</b><span>名角色骰</span></div><div><b>2–3</b><span>小时目标时长</span></div></div>
@@ -11,16 +11,16 @@
 <div class="acts"><a href="#atlas:01A"><small>第 1–4 批 · 7 盘</small><h3>基座舱段</h3><p>拔掉远哨、守住医疗舱，学会用另一枚骰子的站位发动连锁。</p></a><a href="#atlas:05A"><small>第 5–8 批 · 11 盘</small><h3>收容舱段</h3><p>车旁有人争夺，两翼都要接应。把下一掷留给真正需要的位置。</p></a><a href="#atlas:09A"><small>第 9–12 批 · 12 盘</small><h3>支援舱段</h3><p>自己选择送车、通电、击破首领、清理泊位，或保住最后一舱。</p></a></div>
 <div class="sectionhead"><h2>出战队员</h2><a href="#heroes">六面与十八招 →</a></div><div class="portraits">
 <a href="#heroes"><img src="美术/头像/三月七.png" alt=""><strong>三月七</strong><span>给最近队友上盾</span></a><a href="#heroes"><img src="美术/头像/丹恒.png" alt=""><strong>丹恒</strong><span>借碰撞追加枪击</span></a><a href="#heroes"><img src="美术/头像/黑塔.png" alt=""><strong>黑塔</strong><span>落入敌群挥锤</span></a><a href="#heroes"><img src="美术/头像/艾丝妲.png" alt=""><strong>艾丝妲</strong><span>赶在调度刻前行动</span></a><a href="#heroes"><img src="美术/头像/娜塔莎.png" alt=""><strong>娜塔莎</strong><span>照看伤员与救援舱</span></a><a href="#heroes"><img src="美术/头像/开拓者.png" alt=""><strong>开拓者</strong><span>从窄口打出扩散</span></a></div>
-<div class="budget"><h3>首通目标 2–3 小时</h3><p>新旅程分 12 批、30 盘。10 级以当前 AI 约七成整程通关为标尺，20 级目标约一成。真人首次游玩的时长还包括瞄准、选卡与整备。</p><a href="#curve">查看难度与实战数据 →</a></div></div></section>
-<section id="atlas" hidden><div class="kicker">关卡设计</div><h2 class="chaptertitle">委托与战场图</h2><p class="intro">选择一张委托查看盘序、初始敌阵和目标。每批独立选择一张，接下后带同一队伍打完本卡。</p>
+<div class="budget"><h3>首通目标 2–3 小时</h3><p>新旅程分 12 批、30 盘。每批三份报价中，一份集中发放单种资源。真人首次游玩的时长还包括瞄准、选卡与整备。</p><a href="#curve">查看历史三币规则的实战数据 →</a></div></div></section>
+<section id="atlas" hidden><div class="kicker">关卡设计</div><h2 class="chaptertitle">委托与战场图</h2><p class="intro">本图鉴收录全部 48 张关卡卡片。下列报价以旅程种子 148 为例，每批只有三张出现在这趟委托板上。选择卡片与盘序可查看示例金额。自己的旅程以游戏内报价为准。</p>
 <div class="choose"><label>委托批次<select id="batch"></select></label><label>本批候选<select id="card"></select></label></div>
-<div class="atlashead"><div class="kicker" id="atlasArea"></div><h3 id="missionName"></h3><p id="missionIntel"></p></div>
+<div class="atlashead"><div class="kicker" id="atlasArea"></div><h3 id="missionName"></h3><p id="missionIntel"></p><p id="atlas-total"></p></div>
 <div id="boardbuttons" class="boardbuttons" aria-label="切换盘次"></div>
-<div class="mapgrid"><div class="mapcol"><div class="maptools"><label>阵位示意<select id="seats"></select></label><label id="wavewrap">敌方波次<select id="wave"><option value="0">第一波</option><option value="1">第二波</option><option value="2">第三波</option></select></label></div><canvas id="map" width="720" height="720" aria-label="当前盘次俯视布阵图"></canvas><p class="legend">蓝方块为己方席位，红圆为敌棋。灰圆柱阻挡移动，空心菱形为增援入口。上方为敌方，下方为己方。</p></div><div class="mapnote" aria-live="polite"><small id="layoutId"></small><h3 id="layoutName"></h3><h4>胜利目标</h4><p id="wingoal"></p><h4>这一盘瞄哪里</h4><p id="prompt"></p><h4>专训基础提名</h4><p id="train"></p><h4>委托完成回讯</h4><p id="report"></p></div></div>
+<div class="mapgrid"><div class="mapcol"><div class="maptools"><label>阵位示意<select id="seats"></select></label><label id="wavewrap">敌方波次<select id="wave"><option value="0">第一波</option><option value="1">第二波</option><option value="2">第三波</option></select></label></div><canvas id="map" width="720" height="720" aria-label="当前盘次俯视布阵图"></canvas><p class="legend">蓝方块为己方席位，红圆为敌棋。灰圆柱阻挡移动，空心菱形为增援入口。上方为敌方，下方为己方。</p></div><div class="mapnote" aria-live="polite"><small id="layoutId"></small><h3 id="layoutName"></h3><h4>胜利目标</h4><p id="wingoal"></p><h4>这一盘瞄哪里</h4><p id="prompt"></p><h4>本盘胜利奖励</h4><p id="board-reward"></p><h4>委托完成回讯</h4><p id="report"></p></div></div>
 <details id="coords"><summary>查看本盘坐标、敌种与时钟</summary><div id="coordtext"></div></details><p class="sourcejump"><a href="#boards">全部阵位及增援规则 →</a>　<a href="#cards">查看全部委托卡 →</a></p></section>
 <article class="doc" id="journey" hidden><h2 class="chaptertitle">一趟撤离</h2>
 <h2>医疗舱室里还有一盏灯</h2>
-<p>空间站「黑塔」遇袭时，医疗舱室外的灯一直亮着，主控台却收不到回应。黑塔把这段站内记录放进模拟宇宙，请玩家找出一条能把滞留者送到月台的路。玩家是撤离调度员。丹恒、三月七与黑塔的人偶负责下场，增援的队友和跨区域敌人由演算载入。委托、对白和这次演算是本作原创；地点、人物形态、招式及器物采用原作。开场省去宇宙观介绍，先让玩家听见等着回话的人。<a href="https://wiki.biligame.com/sr/%E6%A8%A1%E6%8B%9F%E5%AE%87%E5%AE%99">模拟宇宙</a> · <a href="https://wiki.biligame.com/sr/%E7%A9%BA%E9%97%B4%E7%AB%99%E3%80%8C%E9%BB%91%E5%A1%94%E3%80%8D">空间站「黑塔」</a></p>
+<p>空间站「黑塔」遇袭时，医疗舱室外的灯一直亮着，主控台却收不到回应。黑塔把这段站内记录放进模拟宇宙，请玩家找出一条能把滞留者送到月台的路。玩家是撤离调度员。丹恒、三月七与黑塔的人偶负责下场，增援的队友和跨区域敌人由演算载入。委托、对白和这次演算是本作原创；地点、人物形态、招式及器物采用原作。开场省去宇宙观介绍，先让玩家听见等着回话的人。<a href="https://wiki.biligame.com/sr/模拟宇宙">模拟宇宙</a> · <a href="https://wiki.biligame.com/sr/空间站「黑塔」">空间站「黑塔」</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -41,25 +41,25 @@
 <td>第 1 胜</td>
 <td>原先灰掉的发送键亮起。科员只发来两个字</td>
 <td>医疗科员：「收到。」</td>
-<td>结算里看见第一次专训。回板时黑塔开放编辑骰面</td>
+<td>查看第一盘按卡面入账的资源，可在整备台跃迁或兑换遗器</td>
 </tr>
 <tr>
 <td>第 4 胜</td>
 <td>隔舱门升起，一张折叠担架从镜头近处推走。过去四条结案短讯留在基座页</td>
 <td>丹恒：「最后一副担架过门了。」 医疗科员：「去收容舱段。手上的灯快没电了。」</td>
-<td>拿到第一份补给。新队员可赶上整段转运，或者给守住窄门的人领一件更重的奇物</td>
+<td>根据已获得的队员和遗器，决定谁到窄门挡住追兵</td>
 </tr>
 <tr>
 <td>第 8 胜</td>
 <td>收容中庭的环形指示灯从内向外依次亮起；远处月台仍没有回传</td>
 <td>医疗科员：「我们看见轨道了。月台那边能看见我们吗？」</td>
-<td>支援舱段一次出现五张卡，第二份补给到手。下一战如何开路由玩家选</td>
+<td>支援舱段每批从五张候选中出现三张卡。玩家可以先看敌情，再决定购买哪件全队商品</td>
 </tr>
 <tr>
 <td>第 11 胜</td>
 <td>屏幕把前面救过的舱、移动过的车或接通过的两站中一个已记录的成果并到月台线路上</td>
 <td>三月七：「我来回信。这次该让那头的人看到灯了。」</td>
-<td>先强化一件遗器，再看五种明确写出最终目标的末关卡</td>
+<td>调配光锥与遗器，再从本趟出现的三张终局委托中选一张</td>
 </tr>
 <tr>
 <td>第 12 胜</td>
@@ -71,90 +71,17 @@
 </table></div>
 <p>过场在首句出现后可一键显示全文，再按继续；重复观看可直接跳过。对白作为字幕，语音制作不影响叙事完整。若玩家始终走讨伐，转场用「门已打开／泊位已清空」及其任务记录来解释队伍怎样通行。未选委托由站内其他人员接手；撤离记录不编造玩家没有救过的舱、没有开的车或具体伤亡数。</p>
 <h2>同一个人，三种落点</h2>
-<p><strong>基座。</strong> 开场招娜塔莎，先把免费的博士之袍收起来。第一盘「基座遇袭」，玩家用三月七瞄丹恒身侧。丹恒若只是平移，战报显示面号未变；若翻面，枪击从新位置发出。黑塔的战技需要共享点，三月七停在普攻面的顺序开始有了价值。第一胜把黑塔从 13 生命、2 战技强度练到 15 和 3。</p>
-<p><strong>收容。</strong> 第 4 胜后招开拓者。连续三盘护车里，起步先清车圈，中继要有人先到，出口还要读远程敌人的威胁。开拓者的大骰可以撞开守军，也会挤走护车人。玩家在第一个车圈用了重投，到出口反而可能只拉三成，让被顶开的敌人刚好越过圈边。</p>
-<p><strong>支援。</strong> 第 8 胜后招艾丝妲。第 10 胜领人造陨石球给开拓者。终局「月台护送」按双点、讨伐、护车推进。最后一个调度刻前，车旁三月七和一只虚卒相持。轮到丹恒，远处另一只虚卒只剩 2 血。若丹恒把唯一一次投掷给远端，车未必能动；把目标定在车旁的虚卒外缘，一记擦撞便可能让三月七留在圈里。轨灯亮起的那一刻，玩家看到的是自己刚才争来的那一段路。</p>
-<p>这条连续样例每批选 A，共 3 盘清剿、10 盘双点、8 盘精英、9 盘护车。按各模式的投数估值合计 378 掷，以每掷 22.5 秒和整备等盘外操作 24.5 分钟计，约 <strong>166 分钟</strong>。若某次真实落面未产生示范效果，战斗继续。下表可用于检查这条样例的关间数据。</p>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>批次／末盘</th>
-<th>专训入账</th>
-<th>发放或整备动作</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>01A 清剿</td>
-<td>黑塔 1→2</td>
-<td>解锁第 2 批编辑</td>
-</tr>
-<tr>
-<td>02A 双点</td>
-<td>黑塔 2→3</td>
-<td>给娜塔莎刻印并穿博士之袍；胜后得「天倾」，给丹恒</td>
-</tr>
-<tr>
-<td>03A 精英</td>
-<td>丹恒 1→2</td>
-<td>战技主击从 4 至 5</td>
-</tr>
-<tr>
-<td>04A 双点</td>
-<td>黑塔 3→4</td>
-<td>招 2 级开拓者</td>
-</tr>
-<tr>
-<td>05A 精英</td>
-<td>丹恒 2→3</td>
-<td>得圣骑的沉默誓环，给三月七</td>
-</tr>
-<tr>
-<td>06A 护车</td>
-<td>三月七 1→2</td>
-<td>给其他队友或舱的盾为 4 + 1 级差 + 1 遗器 = 6</td>
-</tr>
-<tr>
-<td>07A 护车</td>
-<td>三月七 2→3</td>
-<td>天倾强化，普攻增伤升至 2</td>
-</tr>
-<tr>
-<td>08A 精英</td>
-<td>丹恒 3→4</td>
-<td>招 3 级艾丝妲</td>
-</tr>
-<tr>
-<td>09A 精英</td>
-<td>丹恒已满，娜塔莎 1→2</td>
-<td>得莳者的复明义眼，给开拓者</td>
-</tr>
-<tr>
-<td>10A 护车</td>
-<td>三月七 3→4</td>
-<td>领人造陨石球，给开拓者</td>
-</tr>
-<tr>
-<td>11A 护车</td>
-<td>三月七已满，娜塔莎 2→3</td>
-<td>强化圣骑的沉默誓环，对外施盾 +2</td>
-</tr>
-<tr>
-<td>12A 护车</td>
-<td>三月七已满，开拓者 2→3</td>
-<td>队伍按入队次序为三月七 4、丹恒 4、黑塔 4、娜塔莎 3、开拓者 3、艾丝妲 3，补给 0</td>
-</tr>
-</tbody>
-</table></div>
-<p>第 11 胜娜塔莎和开拓者一度同为 2 级，先入队的娜塔莎得到改派。第 12 胜才轮到开拓者。末盘开始时他仍是 2 级，胜后记录中的 3 级包含最后一次专训。</p>
+<p><strong>基座。</strong> 第一盘可以把三月七投向丹恒侧面。丹恒若翻到战技面，就能用三月七刚刚攒下的战技点出手。想在战后跃迁，先看哪张卡承诺足够的星琼；希望换遗器，可以接取发放开拓力的委托。</p>
+<p><strong>收容。</strong> 连续护车时，起步要清车圈，中继要提前接应，出口还要读远程敌人的威胁。若商店刷出人造陨石球，可为全队增加质量与边长。装备之前，也可从某一名队员的遗器入手单独调整其手感。</p>
+<p><strong>支援。</strong> 最后一盘护车，三月七和虚卒相持，远处另一只虚卒只剩 2 血。轮到丹恒，这一掷既能击倒远敌，也能擦撞车边的目标，把下一次发车的机会抢回来。星魂和装备可以改变出手效果，调度车仍要等我方独占车圈才会前进。</p>
 <h2>撤离记录的最后一行</h2>
 <p>撤离记录首行写最后选择的任务，接着写实际胜因。例如「月台护送 · 调度车到达第 4 段」。下面选择最近一次<strong>确有证据</strong>的行动。护车时从上一个车刻到胜利刻，若一掷使旧圈从争夺变为我方独占且维持到发车，写「丹恒投出后，车圈从我 1 敌 1 变为我 1 敌 0」。双点采用同样的前后圈内人数记录；守舱记录最后得分和舱余血；讨伐、会战记录最后击倒的敌人与伤害来源。若连续事件使归因含混，只写最后目标结果。玩家可以据此把「是哪一下打开出口」说给别人听。</p>
 </article>
 <article class="doc" id="campaign" hidden><h2 class="chaptertitle">战役流程与撤离</h2>
 <p><strong>终点是一辆能载人离开的车。</strong> 玩家进入模拟宇宙复现的一次空间站救援，接过调度权限。十二份委托决定小队亲手接通了哪些中继、护送了哪几班车、替哪一舱人挡下了追兵。最后从支援舱段的月台撤离，完整名册和十二份回讯组成这一趟的结果。</p>
-<p>空间站「黑塔」、基座舱段、收容舱段、支援舱段及月台沿用原作场所。模拟宇宙中的这次事故、委托顺序和下列通讯为骰盘原创剧情。三章外景分别用接待区灯带、收容库柜与转运地标、月台轨线建立空间连续感。<a href="https://wiki.biligame.com/sr/%E7%A9%BA%E9%97%B4%E7%AB%99%E3%80%8C%E9%BB%91%E5%A1%94%E3%80%8D">空间站「黑塔」中文图鉴</a> · <a href="https://wiki.biligame.com/sr/%E6%94%B6%E5%AE%B9%E8%88%B1%E6%AE%B5">收容舱段地图</a> · <a href="https://wiki.biligame.com/sr/%E6%94%AF%E6%8F%B4%E8%88%B1%E6%AE%B5">支援舱段地图</a></p>
+<p>空间站「黑塔」、基座舱段、收容舱段、支援舱段及月台沿用原作场所。模拟宇宙中的这次事故、委托顺序和下列通讯为骰盘原创剧情。三章外景分别用接待区灯带、收容库柜与转运地标、月台轨线建立空间连续感。<a href="https://wiki.biligame.com/sr/空间站「黑塔」">空间站「黑塔」中文图鉴</a> · <a href="https://wiki.biligame.com/sr/收容舱段">收容舱段地图</a> · <a href="https://wiki.biligame.com/sr/支援舱段">支援舱段地图</a></p>
 <h2>开场到月台</h2>
-<p>人物对白、医疗科员的手电与章节镜头按<a href="#journey">一趟撤离</a>播放。下表引号内文字为调度台发出的站内广播，以界面的状态字幕送达。战斗过程中不与角色对白争用语音，也无需多停一屏。</p>
+<p>人物对白、医疗科员的手电与章节镜头按<a href="旅程/一趟撤离.md">一趟撤离</a>播放。下表引号内文字为调度台发出的站内广播，以界面的状态字幕送达。战斗过程中不与角色对白争用语音，也无需多停一屏。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -167,12 +94,12 @@
 <tr>
 <td>新的推演</td>
 <td>医疗舱室的门灯亮起，科员呼叫接待中心。进入委托板后，调度台广播：「基座疏散开始。附近三路均可接通，等候现场确认。」三枚角色骰就位。</td>
-<td>第一屏就能比较清剿、精英、守舱三种目标。可先整备、免费招一人和领一件奇物，再接卡。</td>
+<td>第一屏就能比较清剿、精英、守舱三种目标。初始三名队员可直接出发。</td>
 </tr>
 <tr>
 <td>基座 1–4</td>
 <td>委托完成后，回讯依次落在疏散名单上。第 4 胜：「隔离门已打开。人员和物资要经过收容舱段，车库在前面。」背景从接待灯带转入收容区。</td>
-<td>早期学会一次主动投和一次被撞翻，随后要在打精英与看守东西两站之间作选择。获得第一份通用补给。</td>
+<td>早期学会一次主动投和一次被撞翻，随后要在打精英与看守东西两站之间作选择。每胜一盘即可用实际获得的资源整备。</td>
 </tr>
 <tr>
 <td>收容 5–8</td>
@@ -181,12 +108,12 @@
 </tr>
 <tr>
 <td>支援 9–11</td>
-<td>卡面改用月台两翼的小景。第 11 胜，通讯确认「前队就位，选一处打开出口，我们就能接人」。五个终局目标同时展开。</td>
+<td>卡面改用月台两翼的小景。第 11 胜，通讯确认「前队就位，选一处打开出口，我们就能接人」。本趟抽出的三个终局目标同时展开。</td>
 <td>选择护送、双台、斩首、泊位会战或接力守舱。用这一趟养成的阵容完成其中一种。</td>
 </tr>
 <tr>
 <td>第 12 胜</td>
-<td>盘上先出现实际胜因，保存并显示最后专训，按末盘目标播放下表的到站镜头与回讯。调度台广播：「收到。最后一组已经过线，关闭舱门。」共通镜头里，医疗科员将手电挂在门边。</td>
+<td>盘上先出现实际胜因，保存并显示末盘奖励，按末盘目标播放下表的到站镜头与回讯。调度台广播：「收到。最后一组已经过线，关闭舱门。」共通镜头里，医疗科员将手电挂在门边。</td>
 <td>查看三章、十二份回讯、最终队员及装备，结束或开新的推演。可略过演出直接查看已保存的记录。</td>
 </tr>
 </tbody>
@@ -225,9 +152,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>同一批其他救援由后台调度接手。选一条路线不会使没选的舱损毁，也不会锁掉另一条下一批任务。失败时保留具体原因，例如「救援舱破损，已取得 5/6 分」或「小队全员退场，车辆停在第 3/4 段」。当前盘重试恢复到开局。回同批改选从新卡的第一盘开始。每盘开局有独立检查点，刷新时恢复到该盘起点。末盘胜利时以「本趟标识＋批次」为唯一键一次写入专训、里程碑和回讯。</p>
+<p>同一批其他救援由后台调度接手。选一条路线不会使没选的舱损毁，也不会锁掉另一条下一批任务。失败时保留具体原因，例如「救援舱破损，已取得 5/6 分」或「小队全员退场，车辆停在第 3/4 段」。当前盘重试恢复到开局。回同批改选从新卡的第一盘开始。每盘开局有独立检查点，刷新时恢复到该盘起点。每盘胜利同时写入资源与进度，末盘另记本批回讯。</p>
 <h2>五个终局的最后一步</h2>
-<p>每次推演完成其中一行即可撤离。这五段镜头接在专训提示之后，随后汇入科员挂灯的共通收尾与记录页。</p>
+<p>每次推演完成其中一行即可撤离。这五段镜头接在战果提示之后，随后汇入科员挂灯的共通收尾与记录页。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -266,7 +193,7 @@
 </table></div>
 <p><strong>一掷的收束。</strong> 12A 末盘，车在倒数第二站，三月七和近战都在圈里。行动条上丹恒之后就是发车。准星压在近战靠三月七的一侧，回拉方向让近战朝外滚。即使没有击倒它，留下三月七独占车圈也能发车。同一盘另一次尝试中，若丹恒落定时自己也进圈并把三月七挤出去，只要近战也出圈，仍由友方独占。镜头按实际判定展示到站。</p>
 <h2>一趟有七种目标的参考排法</h2>
-<p>首次可照此路线验证完整内容。玩家面前始终显示本批全部选项。行动次数为制作预算，胜败取决于实际的骰面、物理和队伍选择。</p>
+<p>下表用旧版完整委托池示范七种目标的组合。新旅程每批只抽三张，请按实际委托选择目标。行动次数为制作预算，胜败取决于实际的骰面、物理和队伍选择。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -279,55 +206,55 @@
 <tr>
 <td>基座</td>
 <td>01A 基座遇袭 → 02C 近端供电 → 03A 隔舱双哨 → 04B 仓库抢修</td>
-<td>开场招娜塔莎、领博士之袍。第二批可给三月七刻印以提高给盾面占比，但会少一个普攻供点面。舱段结束用补给招物理开拓者。</td>
+<td>查看所选委托的奖励；星琼攒到 160 时可以跃迁。若拿到光锥，先决定由哪名首发携带。</td>
 </tr>
 <tr>
 <td>收容</td>
 <td>05B 窄门护车 → 06C 风暴突围 → 07C 截断后阵 → 08B 侧舱输送</td>
-<td>让开拓者去门口做扩散，娜塔莎守近舱。首领定点后可先把同伴推离火区。第八胜可补招艾丝妲，第九批带六人。</td>
+<td>让开拓者去门口做扩散，娜塔莎守近舱。首领定点后可先把同伴推离火区。可用金色遗器调整护车队员的质量或边长。</td>
 </tr>
 <tr>
 <td>支援</td>
 <td>09B 边门突袭 → 10B 远端拦截 → 11D 侧翼突击 → 12A 月台护送</td>
-<td>会战分翼、首领救人、最后调车。第十胜可把通用补给换成人造陨石球，在下一批试一次重骰顶人。</td>
+<td>会战分翼、首领救人、最后调车。商店出现人造陨石球时，可用宇宙碎片换来全队质量加成。</td>
 </tr>
 </tbody>
 </table></div>
 <h2>时长预算与压力测试</h2>
-<p>每条路线固定 <strong>12 卡、30 盘</strong>。基座 1＋2＋2＋2＝7 盘，收容 2＋3＋3＋3＝11 盘，支援 3＋3＋3＋3＝12 盘。全库另有未选择的分支，共 48 张候选、125 个盘次，复用 31 套有坐标的阵位。镜像独立练习与重试另记。</p>
+<p>每条路线固定 <strong>12 卡、30 盘</strong>。基座 1＋2＋2＋2＝7 盘，收容 2＋3＋3＋3＝11 盘，支援 3＋3＋3＋3＝12 盘。每批从该批卡池展示三张，全库共 48 张候选、125 个盘次，复用 31 套有坐标的阵位。镜像独立练习与重试另记。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
 <th>名义预算</th>
-<th style="text-align:right">主动投掷数</th>
-<th style="text-align:right">观察、拖投、落稳及敌方动作</th>
-<th style="text-align:right">读卡、整备、领奖及章节结尾</th>
+<th style="text-align: right;">主动投掷数</th>
+<th style="text-align: right;">观察、拖投、落稳及敌方动作</th>
+<th style="text-align: right;">读卡、整备、领奖及章节结尾</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>基座</td>
-<td style="text-align:right">7 × 9 ＝ 63</td>
-<td style="text-align:right">21.0–26.3 分</td>
-<td style="text-align:right">6–9 分</td>
+<td style="text-align: right;">7 × 9 ＝ 63</td>
+<td style="text-align: right;">21.0–26.3 分</td>
+<td style="text-align: right;">6–9 分</td>
 </tr>
 <tr>
 <td>收容</td>
-<td style="text-align:right">11 × 11 ＝ 121</td>
-<td style="text-align:right">40.3–50.4 分</td>
-<td style="text-align:right">6–10 分</td>
+<td style="text-align: right;">11 × 11 ＝ 121</td>
+<td style="text-align: right;">40.3–50.4 分</td>
+<td style="text-align: right;">6–10 分</td>
 </tr>
 <tr>
 <td>支援</td>
-<td style="text-align:right">12 × 13 ＝ 156</td>
-<td style="text-align:right">52–65 分</td>
-<td style="text-align:right">7–11 分</td>
+<td style="text-align: right;">12 × 13 ＝ 156</td>
+<td style="text-align: right;">52–65 分</td>
+<td style="text-align: right;">7–11 分</td>
 </tr>
 <tr>
 <td>名义合计</td>
-<td style="text-align:right"><strong>340</strong></td>
-<td style="text-align:right"><strong>113.3–141.7 分</strong></td>
-<td style="text-align:right"><strong>19–30 分</strong></td>
+<td style="text-align: right;"><strong>340</strong></td>
+<td style="text-align: right;"><strong>113.3–141.7 分</strong></td>
+<td style="text-align: right;"><strong>19–30 分</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -336,45 +263,45 @@
 <thead>
 <tr>
 <th>每盘主动掷数的设计估值</th>
-<th style="text-align:right">清</th>
-<th style="text-align:right">精</th>
-<th style="text-align:right">舱</th>
-<th style="text-align:right">站</th>
-<th style="text-align:right">车</th>
-<th style="text-align:right">首</th>
-<th style="text-align:right">会</th>
+<th style="text-align: right;">清</th>
+<th style="text-align: right;">精</th>
+<th style="text-align: right;">舱</th>
+<th style="text-align: right;">站</th>
+<th style="text-align: right;">车</th>
+<th style="text-align: right;">首</th>
+<th style="text-align: right;">会</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>基座（3–4 人）</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">9</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">9</td>
-<td style="text-align:right">—</td>
-<td style="text-align:right">—</td>
-<td style="text-align:right">—</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr>
 <td>收容（3–5 人）</td>
-<td style="text-align:right">11</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">11</td>
-<td style="text-align:right">12</td>
-<td style="text-align:right">14</td>
-<td style="text-align:right">12</td>
-<td style="text-align:right">—</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr>
 <td>支援（3–6 人）</td>
-<td style="text-align:right">11</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">13</td>
-<td style="text-align:right">15</td>
-<td style="text-align:right">19</td>
-<td style="text-align:right">14</td>
-<td style="text-align:right">17</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">17</td>
 </tr>
 </tbody>
 </table></div>
@@ -386,220 +313,42 @@
 <li><strong>中段。</strong> 06A 三盘分别保存一张争圈时的状态。实际目标要在起点、中段、终点先后形成不同选择。若三盘都在第一站打成相同长局，调整该阵位的初始敌坐标或首名增援入口，再试一次，不额外增加一波敌人。</li>
 <li><strong>末段。</strong> 用纯三首发、四人装备队、六人扩编队各走一次 12A，再用六人进 10B、12D。查看六人时玩家能否在十敌同场辨认下一次强招。纯首发有机会用相同的推撞和圈位拿下最后一站。</li>
 <li><strong>记录时长。</strong> 完成首轮真人测试时把读卡整备、玩家思考、回拉、物理停稳、敌方连续行动、暂停及重试分栏。按上面三种路线分别汇总中位与较慢玩家的耗时。默认目标为典型首次成功路线约 120–180 分。若多数护车路线超出上限，先看被争夺卡住的站位，移动入口或改变守军与出口的距离。若主要时间耗在看相同动画，缩短重复演出与无人操作的停顿。若过短且做法重复，先增加后半程同一掷必须取舍的站位。</li>
-<li><strong>通关一致。</strong> 五张终局卡均能生成同一格式的月台记录。断开后重进末盘、末盘结算页和撤离记录的结果可复现。应始终只有十二份已完成委托，四类成果之和为三十，最后一次专训只入账一次。</li>
+<li><strong>通关一致。</strong> 五张终局卡均能生成同一格式的月台记录。断开后重进末盘、末盘结算页和撤离记录的结果可复现。应始终只有十二份已完成委托，四类成果之和为三十，末盘资源只入账一次。</li>
 </ol>
 </article>
 <article class="doc" id="loadout" hidden><h2 class="chaptertitle">整备与成长</h2>
-<p>从委托板点一张卡，可以看见它最后训练谁、下一盘这个人会变强多少。初到基座舱段，三月七的盾是 4 点。打一份给她专训的委托，下盘就是 5 点。面对 6 点的重击，原来的盾会让一枚残血友骰掉 2 血，新盾只掉 1 血。练谁、带谁、想接什么任务，应当能在一次开战前连成一个决定。</p>
-<h2>四个动作，一张整备台</h2>
+<p>首发三名角色均为 0 星魂，三种资源余额为零。每批出现三份报价，单资源挑战每盘集中发放一种资源 5 份，敌方生命和伤害各提高 4%。另外两张双资源委托按标准强度出战，每盘发两种资源，各 2 份。候选卡、单资源挑战和组合随种子及批次确定，重新打开该批仍是相同报价。</p>
+<p>首盘每份为 80 星琼、60 宇宙碎片或 14 开拓力，后续按盘序增长。以种子 148 为例，01B 的 5 份开拓力合计 70 点，01C 的双资源委托给 160 星琼和 28 开拓力。委托详情给出每盘实际金额与全卡合计。每胜一盘即入账，可以在下一盘前整备。<a href="#atlas:01A">查看种子 148 的委托示例</a> · <a href="体验/三资源等值基准.md">三资源等值基准</a></p>
+<h2>星琼与跃迁</h2>
+<p>160 星琼跃迁一次。奖池有六名角色和三张光锥「天倾」「琥珀」「物穰」。九个条目等概率，已拥有的条目继续参与抽取。</p>
+<ul>
+<li>首次获得角色时以 0 星魂加入队伍。之后每个同名角色点亮一层星魂，最多 6 层。第 1、2、4、6 层为各角色的专属机制，第 3、5 层提升数值。队伍页可逐层查看。</li>
+<li>光锥初次获得为叠影 1，同名光锥自动提升叠影，最多 5 阶。各阶提高已有属性。每名队员可装备一张光锥，转交后原持有人腾出光锥位。</li>
+<li>同一角色第 8 次起、同一光锥第 6 次起，每次重复获得时返还 32 星琼。</li>
+</ul>
+<h2>宇宙碎片商店</h2>
+<p>货架同时列出三种商品。奇物与祝福购买后立即对整队生效，新入队角色同样受益。购买一件就更换整批货架，同时把下次手动刷新费恢复为 10 碎片。奇物每种可获得一件，祝福可重复购买并叠层。商品定价为 100～200 碎片。连续手动刷新的费用依次为 10、20、30……100 碎片，到顶后每次 100。关闭商店、切换界面或读档都会保留商品和报价。</p>
+<h2>开拓力与遗器</h2>
 <div class="tableframe"><table>
 <thead>
 <tr>
-<th>操作</th>
-<th>确认前显示</th>
-<th>提交后</th>
+<th>一次兑换</th>
+<th>收获</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>招募</td>
-<td>六面、三技、入队等级、将占用的初始阵位，以及本次为免费还是消耗 1 补给</td>
-<td>名册末尾新增队员，常规盘全员出战。即时重算各卡专训预告</td>
+<td>10 开拓力</td>
+<td>2 件随机紫色遗器</td>
 </tr>
 <tr>
-<td>专训</td>
-<td>选卡前就显示受训者、等级、生命、战技实际数值的前后值</td>
-<td>完成该卡末盘后自动入账。一个委托全队共一次</td>
-</tr>
-<tr>
-<td>领取或转交装备</td>
-<td>左列为背包及持有人，右列为接收者的面序、物性和招式差值</td>
-<td>领取吃免费额度或补给。穿戴、转交和卸下免费，顶替的装备进背包</td>
-</tr>
-<tr>
-<td>编辑骰面</td>
-<td>仅在第 2 批出现。显示带装备的改前、改后面号和剩余普攻面数</td>
-<td>选定一人，改其编号最小的原始普攻面。改动从本趟下一盘生效</td>
+<td>40 开拓力</td>
+<td>2 件随机金色遗器</td>
 </tr>
 </tbody>
 </table></div>
-<p>三月七、丹恒、黑塔按此顺序入队。可招人选为艾丝妲、娜塔莎、开拓者（毁灭·物理，使用星的形象）。先看卡再招人也可以。免费首名、免费首件互相独立，领取其中一项不会消耗另一项；无重复角色、重复奇物。已招全员随队，没有替补、换位或盘中换装。每盘重新摆阵并回满生命，阵亡者也归队；战技点回到 1，个人能量回到各自上限的 60%。</p>
-<h2>十二胜的账本</h2>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>已完成批次</th>
-<th>结算内容</th>
-<th>下一次决定</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>三名 1 级首发，首名新人免费、首件奇物免费，补给 0</td>
-<td>两项免费额度均可留到后面</td>
-</tr>
-<tr>
-<td>1</td>
-<td>卡上队员专训；第 2 批开放一次「自定义骰」编辑</td>
-<td>改一面、暂缓，或明确放弃</td>
-</tr>
-<tr>
-<td>2</td>
-<td>专训；奇物外的第一个槽位解锁，光锥「天倾」入背包</td>
-<td>让谁先拿到普攻增伤</td>
-</tr>
-<tr>
-<td>3</td>
-<td>专训</td>
-<td>依据敌情换装</td>
-</tr>
-<tr>
-<td>4</td>
-<td>专训；补给 +1，进入收容舱段</td>
-<td>现在招人按第 5 批等级，或换一件奇物</td>
-</tr>
-<tr>
-<td>5</td>
-<td>专训；解锁头部及手部两个遗器位，任选两件中的一件</td>
-<td>下一批出发前确定首件，允许先切到委托板比较</td>
-</tr>
-<tr>
-<td>6</td>
-<td>专训</td>
-<td>用已得装备应付三盘接力</td>
-</tr>
-<tr>
-<td>7</td>
-<td>专训；已有「天倾」强化，普攻加成升到 +2</td>
-<td>重新考虑持有人</td>
-</tr>
-<tr>
-<td>8</td>
-<td>专训；补给 +1，进入支援舱段</td>
-<td>此时新招者按第 9 批等级加入</td>
-</tr>
-<tr>
-<td>9</td>
-<td>专训；未取得的另一件遗器入背包</td>
-<td>同一人可同时穿头部与手部</td>
-</tr>
-<tr>
-<td>10</td>
-<td>专训；补给 +1</td>
-<td>招最后一人或添置奇物</td>
-</tr>
-<tr>
-<td>11</td>
-<td>专训；两件遗器任选一件强化</td>
-<td>出发前定案，强化附着在物品上</td>
-</tr>
-<tr>
-<td>12</td>
-<td>末盘战果、最后一次专训、本趟队伍、装备及十二条记录</td>
-<td>直接进入撤离记录</td>
-</tr>
-</tbody>
-</table></div>
-<p>专训后等级至多 4。生命上限 = 一级生命 + 2 × (等级 − 1) + 头部遗器加成。战技强度 = 一级强度 + 等级 − 1。新人在第 1–4 批按 1 级、第 5–8 批按 2 级、第 9–12 批按 3 级加入，获得该级的全部面板提升。新人的补级与委托的专训次数分开记录。终结技中，娜塔莎群疗为战技强度 +3，开拓者主目标伤害为战技强度 +4；其他固定段按各人技能卡。读精确面板见<a href="#heroes">角色与状态</a>。</p>
-<h3>委托板怎样分配专训</h3>
-<ol>
-<li>依卡号从 A 到 E 扫描。末盘清剿、双点或会战提名黑塔；护车或守舱提名三月七；精英或首领提名丹恒。</li>
-<li>同批首次出现的基础提名直接使用。重复时，取入队顺序最早、尚未被本批替补选中过的新人。新人用尽则用回基础提名。此步先为全批算完。</li>
-<li>检查每张卡上该人等级。已满 4 就改为已招募者中等级最低的一位，同级取先入队者。此步独立应用，允许两张卡最终写同一人。全员满级则显示「全员专训已满」。</li>
-<li>整备改变名册后刷新全板。接卡时锁住名单、装备、改面和最终专训对象。中盘不发奖，放弃当前卡后才回板重算。</li>
-</ol>
-<p>例：第 2 批三卡的基础提名都是黑塔。若开局免费招了娜塔莎， A「舱门复位」给黑塔，B「右舷突袭」给娜塔莎，C「近端供电」给黑塔。若到某个晚期批次黑塔已满而三月七与艾丝妲同为最低等级，原定黑塔的卡会显示三月七。从预览到领奖始终给玩家看最终名字。</p>
-<h2>四件奇物与一面骰</h2>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>奇物</th>
-<th>骰盘效果</th>
-<th>在场上用什么检验</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>博士之袍</td>
-<td>刻印后将剩余普攻面中编号最大的一个改为终结面。持有人普攻、成功战技及受击各多回 10 点能量。空终结面仍蓄 20，击倒仍回 10，终结施放后仍回 5</td>
-<td>丹恒刻印并穿袍后为「技、终、技、技、终、终」，只能靠队友的普攻补给战技点</td>
-</tr>
-<tr>
-<td>人造陨石球</td>
-<td>质量 ×1.38，边长 ×1.15，弹性 ×0.90</td>
-<td>开拓者质量从 1.22 到 1.6836，边长从 1.10 到 1.265。挡得住通道，也可能挡住友骰</td>
-</tr>
-<tr>
-<td>福灵胶</td>
-<td>弹性 ×1.28，质量 ×0.84</td>
-<td>艾丝妲更容易从柱脚反弹带动后排，也可能滑出下一次车圈</td>
-</tr>
-<tr>
-<td>碎星芳饵</td>
-<td>出手力道 ×1.22，边长 ×0.90</td>
-<td>黑塔在相同拉力下撞得更远，贴边擦过队友时更容易失手</td>
-</tr>
-</tbody>
-</table></div>
-<p>每人一件，倍率乘在各自基数上。存基数和装备 ID，每次穿脱重新计算；界面保留两位小数，物理使用未舍入值。拥有物品时允许空挂。转交一次性完成旧主卸下、新主穿上及旧物入包。受训数值和奇物均在下盘完整生效。</p>
-<p>交接案的「异相刻印」在界面写作「自定义骰 · 编辑骰面」。仅第 2 批可做一次，将永久面序中编号最小的普攻改战技，再叠加服装临时效果。打开预览、接卡后失利再回板，都保留尚未用掉的机会。按「放弃本次」或「替换此面」才消耗；第 2 批胜利后过期。刻印不需要补给。这个词与编辑动作取自原作的自定义骰教学。<a href="https://wiki.biligame.com/sr/%E9%BB%84%E9%87%91%E4%B8%8E%E6%9C%BA%E6%A2%B0%EF%BC%9A%E5%AE%9E%E9%AA%8C%E6%95%99%E5%AD%A6">黄金与机械：实验教学</a></p>
-<h2>光锥和遗器</h2>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>装备</th>
-<th>普通／强化后的骰盘效果</th>
-<th>命中细则</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>天倾（光锥）</td>
-<td>普攻击中 +1／+2；伤害战技每次至多 +1，两档相同</td>
-<td>丹恒加主目标，黑塔加最近的已命中敌人（同距先入场），艾丝妲加首击，开拓者加主目标。辅助类战技、终结技、碰撞和互撞沿用各自数值。所有队员可携带</td>
-</tr>
-<tr>
-<td>莳者的复明义眼（头部）</td>
-<td>生命上限 +2／+3</td>
-<td>战前计入上限并按新上限回满。可给守车人，也可给需要投向前排的黑塔</td>
-</tr>
-<tr>
-<td>圣骑的沉默誓环（手部）</td>
-<td>对其他友方施加的每份护盾 +1／+2</td>
-<td>由施盾者佩戴。三月七给救援舱或队友时生效，只能给自己套盾时沿用战技原值；收盾者佩戴不会改变这次盾值</td>
-</tr>
-</tbody>
-</table></div>
-<p>两件遗器分别借用「宝命长存的莳者」与「净庭教宗的圣骑士」的原作部件。第 5 胜、第 11 胜的选择各独立存为待领项目；可比较名册，接下一卡前完成选择。全趟各装备仅一件，第 9 胜补齐缺少的部件。该作将原作的装备意象换算为棋盘里看得见的整数，不额外计算属性弱点、暴击或套装乘区。<a href="https://wiki.biligame.com/sr/%E5%A4%A9%E5%80%BE">天倾</a> · <a href="https://wiki.biligame.com/sr/%E5%AE%9D%E5%91%BD%E9%95%BF%E5%AD%98%E7%9A%84%E8%8E%B3%E8%80%85">莳者套装</a> · <a href="https://wiki.biligame.com/sr/%E5%87%80%E5%BA%AD%E6%95%99%E5%AE%97%E7%9A%84%E5%9C%A3%E9%AA%91%E5%A3%AB">圣骑士套装</a></p>
-<h2>三种真实付得起的队伍</h2>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>走法</th>
-<th>免费名额与三份补给的用途</th>
-<th>第 12 批实际能做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>三人队</td>
-<td>保留免费招募，免费领福灵胶；三份补给都换不同奇物</td>
-<td>三人各带一件，背包余一件轮换；9 次专训可把三名首发全练至 4 级，后续照常推进。护车时一人留圈，一人提前接应，一人清敌</td>
-</tr>
-<tr>
-<td>四人队</td>
-<td>免费招娜塔莎，免费领博士之袍；三份补给依次换人造陨石球、碎星芳饵、福灵胶</td>
-<td>四人各一件。让娜塔莎贴舱，黑塔领天倾去前面，满员专训容量正好 12 级次</td>
-</tr>
-<tr>
-<td>六人队</td>
-<td>免费招娜塔莎，免费领博士之袍；第 4、8 胜后招开拓者与艾丝妲，第 10 胜后换人造陨石球</td>
-<td>第 9 批可六人同场。只有两人能同时带奇物，全队的优势来自更多实体、更多落点和时钟前的行动位</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>一掷的经济账。</strong> 假设只为诊断暂将骰面等概率，首发三人共有 8 普、6 技、4 终，每人依次读一面时，名义净供点为 (8−6)÷6 = +1/3。给黑塔刻印并穿袍后，三人合计 6 普、7 技、5 终，同一算法变为 −1/6。实际投掷要靠先落稳的友骰供点；概率模型仅用于比较整备取舍。</p>
+<p>遗器只有头部、手部、躯干、脚部、位面球、连结绳六种部位，每个角色每个部位可穿一件。每件随机得到一条幅度较大的正属性和一条幅度较小的负属性，紫色的正词条为 +14%～20%，负词条为 −6%～9%。金色的正词条为 +26%～36%，负词条为 −3%～6%。词条既能改变伤害、防御、生命等战斗属性，也能改变骰子的边长、质量、弹性和投掷力道。六个部位都只按自身词条结算。</p>
+<p>在背包选择遗器和持有人即可装备，已占用部位的旧遗器会回到背包。卸下和转交均免费。</p>
 </article>
 <article class="doc" id="throw" hidden><h2 class="chaptertitle">一掷怎样改变棋盘</h2>
 <p>轮到丹恒时，三月七可能正站在陨石的红圈里。把准星放在三月七靠近圆心的一侧，向圆心方向回拉。松手后，丹恒沿相反方向飞入，把她顶向圈外。这一手能否救人，要看她最后停在哪里。如果她从①翻到同是普攻的③，还会再射一箭。一次投掷依次给玩家看清来向、接触、落面和后果。</p>
@@ -795,14 +544,14 @@
 <article class="doc" id="heroes" hidden><h2 class="chaptertitle">六枚角色骰、十八种面技与状态</h2>
 <p>整备时并排显示“六个实体面”和“下一盘想让他做什么”。例如黑塔的③④⑤都能挥锤，丹恒的⑤⑥都能放终结技。把已满能的丹恒从⑤撞到⑥，就有机会向远端敌人出招。面号、图标和实际技能名字都要留在卡上。</p>
 <h2>角色面板</h2>
-<p>三名首发的固定席位顺序为三月七、丹恒、黑塔。艾丝妲、娜塔莎、开拓者•毁灭作为三名招募候选，按实际加入的顺序占席。角色名、行迹图和技能名字取下文各角色的中文 Wiki。点数、半径和触发条件为骰盘数值。属性／命途用于索引角色和表现武器；十八招的伤害均直接按整数结算。</p>
+<p>三名首发的固定席位顺序为三月七、丹恒、黑塔。艾丝妲、娜塔莎、开拓者•毁灭作为三名可跃迁获得的队员，按实际加入的顺序占席。角色名、行迹图和技能名字取下文各角色的中文 Wiki。点数、半径和触发条件为骰盘数值。属性／命途用于索引角色和表现武器。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
 <th>角色（属性／命途）</th>
-<th style="text-align:right">一级生命</th>
-<th style="text-align:right">基础行动间隔</th>
-<th style="text-align:right">一级战技强度 S</th>
+<th style="text-align: right;">基础生命</th>
+<th style="text-align: right;">基础行动间隔</th>
+<th style="text-align: right;">基础战技强度 S</th>
 <th>①②③④⑤⑥</th>
 <th>质量／弹性／出手力道／边长</th>
 </tr>
@@ -810,56 +559,56 @@
 <tbody>
 <tr>
 <td>三月七•存护（冰／存护）</td>
-<td style="text-align:right">13</td>
-<td style="text-align:right">8.4</td>
-<td style="text-align:right">4</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8.4</td>
+<td style="text-align: right;">4</td>
 <td>普 普 普 普 技 终</td>
 <td>1.00／1.00／1.00／1.00</td>
 </tr>
 <tr>
 <td>丹恒（风／巡猎）</td>
-<td style="text-align:right">14</td>
-<td style="text-align:right">8.8</td>
-<td style="text-align:right">4</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">4</td>
 <td>普 普 技 技 终 终</td>
 <td>0.94／1.08／1.06／0.96</td>
 </tr>
 <tr>
 <td>黑塔（冰／智识，四星人偶）</td>
-<td style="text-align:right">13</td>
-<td style="text-align:right">9.2</td>
-<td style="text-align:right">2</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">9.2</td>
+<td style="text-align: right;">2</td>
 <td>普 普 技 技 技 终</td>
 <td>1.12／0.96／1.00／1.05</td>
 </tr>
 <tr>
 <td>艾丝妲（火／同谐）</td>
-<td style="text-align:right">12</td>
-<td style="text-align:right">8.2</td>
-<td style="text-align:right">2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">2</td>
 <td>普 普 技 技 技 终</td>
 <td>0.85／1.12／1.03／0.94</td>
 </tr>
 <tr>
 <td>娜塔莎（物理／丰饶）</td>
-<td style="text-align:right">14</td>
-<td style="text-align:right">9.6</td>
-<td style="text-align:right">4</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">4</td>
 <td>普 普 普 技 技 终</td>
 <td>1.06／0.88／0.97／1.00</td>
 </tr>
 <tr>
 <td>开拓者•毁灭（物理／毁灭）</td>
-<td style="text-align:right">16</td>
-<td style="text-align:right">9.3</td>
-<td style="text-align:right">4</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">9.3</td>
+<td style="text-align: right;">4</td>
 <td>普 普 技 技 技 终</td>
 <td>1.22／0.90／1.06／1.10</td>
 </tr>
 </tbody>
 </table></div>
-<p>个人能量上限按上表次序为 120、100、110、120、90、120。每盘开局分别带入 72、60、66、72、54、72 点。训练等级及装备不会改变上限。</p>
-<p>专训每升一级，基础生命上限加 2，S 加 1，最高四级。满级、无装备时，以上六人按表顺序的生命上限为 19、20、19、18、20、22，S 为 7、7、5、5、7、7。迟加入的队员按实际加入等级直接套同一公式。全体每盘以新版面板满血开局，护盾、持续治疗、控制、等待进度、面朝方向及能量均按新盘重建。</p>
+<p>个人能量上限按上表次序为 120、100、110、120、90、120。每盘开局分别带入 72、60、66、72、54、72 点。遗器可调整终结技效率与开场能量。</p>
+<p>所有队员在星魂 3 提升战技强度，星魂 5 提高对应角色的终结技数值。全体每盘以新版面板满血开局，护盾、持续治疗、控制、等待进度、面朝方向及能量均按新盘重建。</p>
 <h2>统一索敌</h2>
 <ol>
 <li>支付面技成本后，从施放者停稳的当前位置取样，看阵营、存活和当前是否在盘。所有普攻均为无限距单攻，找最近敌方，基础伤害 2。镜像用对方骰作敌方；三月七和娜塔莎能把己方救援舱列入相应的保护对象。</li>
@@ -867,7 +616,7 @@
 <li>同段群攻或扩散在施放瞬间快照位置、受击名单、各人的命中前血线，并一次结清。受盾时是先扣盾后扣血，计算“半血及以上”只取生命。弹射则每一段重查幸存者，允许第一次目标死后依据其受击位置找下一跳。结算到胜负时立即收盘。</li>
 </ol>
 <h2>三月七•存护</h2>
-<p><strong>把队友放在她的近处。</strong> 她有四个普攻面，是首发中最可靠的供点人。想给救援舱套盾时，最好落在舱的外侧，让距离最近的另一名友方恰好是舱。<a href="美术/角色/三月七.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E4%B8%89%E6%9C%88%E4%B8%83%E2%80%A2%E5%AD%98%E6%8A%A4">中文 Wiki</a></p>
+<p><strong>把队友放在她的近处。</strong> 她有四个普攻面，是首发中最可靠的供点人。想给救援舱套盾时，最好落在舱的外侧，让距离最近的另一名友方恰好是舱。<a href="美术/角色/三月七.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/三月七•存护">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -891,7 +640,7 @@
 </tbody>
 </table></div>
 <h2>丹恒</h2>
-<p><strong>贴前排打战技，借同伴把终结面翻给后排。</strong> 战技和终结瞄准不同的人。要吃到迟缓增伤，留意远处是否还有比目标更远的护卫。<a href="美术/角色/丹恒.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E4%B8%B9%E6%81%92">中文 Wiki</a></p>
+<p><strong>贴前排打战技，借同伴把终结面翻给后排。</strong> 战技和终结瞄准不同的人。要吃到迟缓增伤，留意远处是否还有比目标更远的护卫。<a href="美术/角色/丹恒.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/丹恒">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -916,7 +665,7 @@
 </table></div>
 <p><strong>接触技「破敌锋芒」。</strong> 任一角色投掷期间，丹恒与本掷首个有效相撞的敌方棋子／镜像骰接触时，当即对它造成 2。站着被敌人撞上同样有效。每名丹恒每掷一次，免战技点，施技者不回能。交接包中的“追风刺”在成品铭牌、飘字、日志中统一使用原作秘技名<a href="美术/行迹/丹恒/破敌锋芒.png">「破敌锋芒」</a>，本作将触发条件改成实体相撞。</p>
 <h2>黑塔</h2>
-<p><strong>瞄新一波敌人的空隙。</strong> 在第一只倒地前把两只满血敌人一并纳入半径，黑塔战技往往比她清两个残血更赚。大盘上贴一翼能保住命中，站正中往往两边都够不到。<a href="美术/角色/黑塔.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E9%BB%91%E5%A1%94">中文 Wiki</a></p>
+<p><strong>瞄新一波敌人的空隙。</strong> 在第一只倒地前把两只满血敌人一并纳入半径，黑塔战技往往比她清两个残血更赚。大盘上贴一翼能保住命中，站正中往往两边都够不到。<a href="美术/角色/黑塔.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/黑塔">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -940,7 +689,7 @@
 </tbody>
 </table></div>
 <h2>艾丝妲</h2>
-<p><strong>找能串起来的敌人，也给慢队员留一个邻位。</strong> 弹射的首击可以投向独立敌人，让它连续承伤。将她留在中继附近，更容易让两名队友在调度车前取得行动。<a href="美术/角色/艾丝妲.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E8%89%BE%E4%B8%9D%E5%A6%B2">中文 Wiki</a></p>
+<p><strong>找能串起来的敌人，也给慢队员留一个邻位。</strong> 弹射的首击可以投向独立敌人，让它连续承伤。将她留在中继附近，更容易让两名队友在调度车前取得行动。<a href="美术/角色/艾丝妲.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/艾丝妲">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -964,7 +713,7 @@
 </tbody>
 </table></div>
 <h2>娜塔莎</h2>
-<p><strong>去有伤员的一翼。</strong> 战技会优先看到离自己最近的伤员。她自己正缺血时自己距离为零，容易把治疗留给自己；满血开投则可去贴近险些破裂的舱。<a href="美术/角色/娜塔莎.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E5%A8%9C%E5%A1%94%E8%8E%8E">中文 Wiki</a></p>
+<p><strong>去有伤员的一翼。</strong> 战技会优先看到离自己最近的伤员。她自己正缺血时自己距离为零，容易把治疗留给自己；满血开投则可去贴近险些破裂的舱。<a href="美术/角色/娜塔莎.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/娜塔莎">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -988,7 +737,7 @@
 </tbody>
 </table></div>
 <h2>开拓者•毁灭</h2>
-<p><strong>落在能把一只敌人当作圆心的位置。</strong> 扩散圈跟着主目标走。可以站在范围边缘，打到自身索敌圈以外的后排。三种敌方棋子相互顶住时更容易打满副目标。<a href="美术/角色/开拓者.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/%E5%BC%80%E6%8B%93%E8%80%85%E2%80%A2%E6%AF%81%E7%81%AD">中文 Wiki</a></p>
+<p><strong>落在能把一只敌人当作圆心的位置。</strong> 扩散圈跟着主目标走。可以站在范围边缘，打到自身索敌圈以外的后排。三种敌方棋子相互顶住时更容易打满副目标。<a href="美术/角色/开拓者.png">角色立绘</a> · <a href="https://wiki.biligame.com/sr/开拓者•毁灭">中文 Wiki</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -1048,9 +797,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>装备结算位置。</strong> 先按等级构造面板，再按刻印把首个普攻实体面改为战技，最后按博士之袍把余下最后一个普攻面改为终结。卸袍只撤后一步。人造陨石球乘质量 1.38、弹性 0.90、边长 1.15；福灵胶乘质量 0.84、弹性 1.28；碎星芳饵乘出手力道 1.22、边长 0.90。其余维度沿角色基数。</p>
-<p>「天倾」使佩戴者普攻伤害 +1（强化后 +2）。伤害战技整招仅一次 +1，单攻给主目标、扩散给主目标、弹射给首击、黑塔群攻给最近的一个已命中目标。盾、疗、加速、终结、碰撞技均照表计算。遗器「莳者的复明义眼」增加佩戴者生命上限 2（强化后 3）；「圣骑的沉默誓环」在佩戴者给其他友方角色或舱施盾时加 1（强化后 2），再与旧盾取较高值。自己的盾和消耗旧盾不触发该遗器。光锥和遗器都不改写面号。</p>
-<p><strong>改面后的取舍。</strong> 黑塔若既有刻印又穿博士之袍，六面为“技、终、技、技、技、终”。原装首发三人共有 8 个普攻面、6 个战技面、4 个终结面；换成这个黑塔后变成 6、7、5。仅作手算比较，若每面等可能、每次战技都能支付，三人各停稳一次的名义净点从 (8−6)/6＝+1/3 变为 (6−7)/6＝−1/6。真实局面还要看各自速度、击打位置、翻面和缺点停手。</p>
+<p><strong>全队奇物与装备。</strong> 博士之袍把每位队员最后一个普攻面改为终结面。人造陨石球、福灵胶和碎星芳饵修改全队物性，祝福可叠加。角色穿戴光锥与六部位遗器，战斗使用最终面板。<a href="#loadout">养成规则</a></p>
 <h2>裁判卡</h2>
 <div class="tableframe"><table>
 <thead>
@@ -1069,15 +816,11 @@
 <td>加速后排在 10＋(18−10)×0.70＝15.6。若先在 16 的等待上加速再受迟缓，排在 10＋6×0.70＋2＝16.2。同一种状态在这段等待内重复施加都不再改时刻</td>
 </tr>
 <tr>
-<td>四级黑塔佩戴已强化天倾。两只目标均在 4.1 内，较近者 5/10，较远者 4/10</td>
-<td>战技近敌受 5＋2＋1＝8，远敌受 5。若换成普攻，只有近敌受 2＋2＝4。升级光锥仅多加在普攻</td>
-</tr>
-<tr>
-<td>二级物理开拓者有 1 点共享点，在 (0,0) 停于战技面。甲在 (5.2,0)，乙在 (7.9,0)，丙在 (7.91,0)</td>
+<td>星魂 3 的物理开拓者有 1 点共享点，在 (0,0) 停于战技面。甲在 (5.2,0)，乙在 (7.9,0)，丙在 (7.91,0)</td>
 <td>甲压索敌边缘为主目标，受 5；乙压甲的 2.7 边缘，受 2；丙未命中。若甲起点改为 (5.21,0)，无主目标，共享点仍花掉、开拓者仍回能</td>
 </tr>
 <tr>
-<td>娜塔莎满血，最近伤员为 7/14 的舱。一级战技结算后，另一位满能队员被撞翻成终结面</td>
+<td>娜塔莎满血，最近伤员为 7/14 的舱。基础战技结算后，另一位满能队员被撞翻成终结面</td>
 <td>舱变 11/14，不挂持续治疗；队伍少 1 战技点、娜塔莎回 30 点能量，至多到 90。队友终结取自己的能量，队伍即使为 0 点也可释放</td>
 </tr>
 </tbody>
@@ -1249,9 +992,9 @@
 </table></div>
 </article>
 <article class="doc" id="cards" hidden><h2 class="chaptertitle">十二批委托</h2>
-<p>开局把三张委托同时摆在玩家面前。每张卡展示盘序、每盘胜利条件和危险、预计受训队员与本批奖励。点击一个盘名可看该阵位的缩略图、敌种和坐标。以下「敌情」用在接卡前，「回讯」用在最后一盘胜利后。卡号和阵位号供制作或客服定位，不占游戏内文案空间。</p>
-<p>每批只接一张。任一张完成后都能看到下一批的全部选项。战斗中走到哪一盘，就能从哪一盘的开局重试。回板改选使这张委托从第一盘重新开始。本批三到五张卡共用同一笔里程碑奖励，每卡另有一次角色专训。</p>
-<p><strong>读法。</strong> 「清1 → 站1」表示先完成清剿阵位 1，再完成双点阵位 1。每次换盘恢复全队生命和盘内资源。下表把卡的基础受训人列在盘序之后。出发前按本批重复对象与等级规则替换成实际姓名，详见表末。<a href="#boards">阵位及结算规则</a> · <a href="#campaign">首通、结局及节奏</a> · <a href="关卡/关卡数据.json">制作数据</a></p>
+<p>开局把三张委托同时摆在玩家面前。每张卡展示盘序、每盘胜利条件和危险、本卡实际发放的资源与份数。点击一个盘名可看该阵位的缩略图、敌种和坐标。以下「敌情」用在接卡前，「回讯」用在最后一盘胜利后。卡号和阵位号供制作或客服定位，不占游戏内文案空间。</p>
+<p>每批只接一张。任一张完成后都能看到下一批给出的三张卡。战斗中走到哪一盘，就能从哪一盘的开局重试。回板改选使这张委托从第一盘重新开始。每一盘主线胜利都会结算资源。</p>
+<p><strong>读法。</strong> 「清1 → 站1」表示先完成清剿阵位 1，再完成双点阵位 1。每次换盘恢复全队生命和盘内资源。<a href="#boards">阵位及结算规则</a> · <a href="#campaign">首通、结局及节奏</a> · <a href="关卡/关卡数据.json">制作数据</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -1291,104 +1034,90 @@
 </tbody>
 </table></div>
 <h2>第 1 批　基座舱段 · 调度台失联</h2>
-<p>胜后开放一次刻印，在第二批整备时决定。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 01A 基座遇袭 | 清1 · 黑塔 | 前一波挤在基座入口，后二波会绕到队伍身侧。把近战顶向同伴能一次削弱两名敌人。 | 接待区的门终于能从里面打开。第一队科员正沿墙返回调度台。 |
-| 01B 远哨试枪 | 精1 · 丹恒 | 右侧远程会持续射击。可以先夺回射界，也可以抢在跃劈前击倒精英。 | 远哨撤去封锁，闸后的科员把舱门的位置传回了调度台。 |
-| 01C 护住调度台 | 舱1 · 三月七 | 舱能被推走。近战先到，远程在右侧。守住舱并取满六分。 | 救援舱靠上调度台，舱内的科员接过了第一份转移名单。 |</p>
+| 01A 基座遇袭 | 清1 | 前一波挤在基座入口，后二波会绕到队伍身侧。把近战顶向同伴能一次削弱两名敌人。 | 接待区的门终于能从里面打开。第一队科员正沿墙返回调度台。 |
+| 01B 远哨试枪 | 精1 | 右侧远程会持续射击。可以先夺回射界，也可以抢在跃劈前击倒精英。 | 远哨撤去封锁，闸后的科员把舱门的位置传回了调度台。 |
+| 01C 护住调度台 | 舱1 | 舱能被推走。近战先到，远程在右侧。守住舱并取满六分。 | 救援舱靠上调度台，舱内的科员接过了第一份转移名单。 |</p>
 <h2>第 2 批　基座舱段 · 寻找通路</h2>
-<p>领取光锥「天倾」，并开放光锥位。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 02A 舱门复位 | 清2 → 站1 · 黑塔 | 右舷三波敌人清掉后，还要派人分别站住两端开关。 | 舱门两侧的指示灯转绿，担架队从门下穿过。 |
-| 02B 右舷突袭 | 精2 → 清2 · 黑塔 | 第一盘护卫可被撞向精英。第二盘的守军绕到阵后，需要回身。 | 右舷走廊清空。刚刚被困在拐角的科员打开了手电。 |
-| 02C 近端供电 | 舱1 → 站2 · 黑塔 | 先护住调度舱，再把占着西站的近战推出圈。东站开局空着。 | 近端灯带重新亮起，两队科员终于能看见彼此的位置。 |</p>
+| 02A 舱门复位 | 清2 → 站1 | 右舷三波敌人清掉后，还要派人分别站住两端开关。 | 舱门两侧的指示灯转绿，担架队从门下穿过。 |
+| 02B 右舷突袭 | 精2 → 清2 | 第一盘护卫可被撞向精英。第二盘的守军绕到阵后，需要回身。 | 右舷走廊清空。刚刚被困在拐角的科员打开了手电。 |
+| 02C 近端供电 | 舱1 → 站2 | 先护住调度舱，再把占着西站的近战推出圈。东站开局空着。 | 近端灯带重新亮起，两队科员终于能看见彼此的位置。 |</p>
 <h2>第 3 批　基座舱段 · 召回离队人员</h2>
-<p>本批授予一次专训。下一批结束可得通用补给。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 03A 隔舱双哨 | 精2 → 精3 · 丹恒 | 头一名精英与护卫贴得很近，第二名却隔柱守在远翼。 | 两道岗哨都撤了。走在最前面的科员回头招呼后队跟上。 |
-| 03B 中央中继 | 站1 → 舱2 · 三月七 | 先分兵复电。第二盘要收回一翼迎敌，左舱门前已有近战。 | 中继把名单送到侧舱，医护人员接到了下一位等待转移的科员。 |
-| 03C 两翼清场 | 清3 → 精3 · 丹恒 | 清三波时两翼都要处理。最后的远程即使生还，击倒主敌也能开门。 | 两边的警报相继停下，走廊尽头留出了一条通路。 |</p>
+| 03A 隔舱双哨 | 精2 → 精3 | 头一名精英与护卫贴得很近，第二名却隔柱守在远翼。 | 两道岗哨都撤了。走在最前面的科员回头招呼后队跟上。 |
+| 03B 中央中继 | 站1 → 舱2 | 先分兵复电。第二盘要收回一翼迎敌，左舱门前已有近战。 | 中继把名单送到侧舱，医护人员接到了下一位等待转移的科员。 |
+| 03C 两翼清场 | 清3 → 精3 | 清三波时两翼都要处理。最后的远程即使生还，击倒主敌也能开门。 | 两边的警报相继停下，走廊尽头留出了一条通路。 |</p>
 <h2>第 4 批　基座舱段 · 打开隔离门</h2>
-<p>获得一份通用补给。名单向收容舱段移交。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 04A 恢复舱压 | 站2 → 站3 · 黑塔 | 先夺回西站，再守一近一远的两个站。满格的站仍可能被敌人夺走。 | 两处舱压读数稳定。等候转运的科员穿过了隔离门。 |
-| 04B 仓库抢修 | 舱3 → 站2 · 黑塔 | 借窄门保护舱，随后跨到左右两台。近战在西站等着。 | 仓库门卸下应急锁，转运所需的器材已经推到门口。 |
-| 04C 守门突围 | 清3 → 精4 · 丹恒 | 先从两翼清出人群，再绕柱击倒闸后的精英。固定火地在窄门右侧。 | 守门敌人倒下，担架、器材和步行队从同一扇闸门通过。 |</p>
+| 04A 恢复舱压 | 站2 → 站3 | 先夺回西站，再守一近一远的两个站。满格的站仍可能被敌人夺走。 | 两处舱压读数稳定。等候转运的科员穿过了隔离门。 |
+| 04B 仓库抢修 | 舱3 → 站2 | 借窄门保护舱，随后跨到左右两台。近战在西站等着。 | 仓库门卸下应急锁，转运所需的器材已经推到门口。 |
+| 04C 守门突围 | 清3 → 精4 | 先从两翼清出人群，再绕柱击倒闸后的精英。固定火地在窄门右侧。 | 守门敌人倒下，担架、器材和步行队从同一扇闸门通过。 |</p>
 <h2>第 5 批　收容舱段 · 接手车库</h2>
-<p>开放遗器位，从两件遗器中选一件。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 05A 取回车钥 | 站3 → 精4 · 丹恒 | 两人分别通电后，精英仍卡着车库窄门。远程护卫可留到开门以后。 | 车钥交到驾驶员手里，第一辆转运车开始通电。 |
-| 05B 窄门护车 | 清4 → 车1 · 三月七 | 先打通窄口，再争起点。把近战推出车圈，留住己方队员，下一刻车就能走。 | 第一车物资穿过门框，留在起点的人向下一队挥手。 |
-| 05C 双台抢修 | 舱3 → 站3 · 黑塔 | 护舱时适合在窄门挡路，抢修时要分配人手给左前和右后两个台面充能。 | 值班员从两台同时收到回讯，恢复了车库的转运清单。 |
-| 05D 击退守卫 | 清2 → 精2 · 丹恒 | 引开右侧的三波守军，末盘的护卫与精英贴在一起，可借互撞集中输出。 | 仓库门前的守卫撤下，科员把捆扎好的器材逐件装车。 |</p>
+| 05A 取回车钥 | 站3 → 精4 | 两人分别通电后，精英仍卡着车库窄门。远程护卫可留到开门以后。 | 车钥交到驾驶员手里，第一辆转运车开始通电。 |
+| 05B 窄门护车 | 清4 → 车1 | 先打通窄口，再争起点。把近战推出车圈，留住己方队员，下一刻车就能走。 | 第一车物资穿过门框，留在起点的人向下一队挥手。 |
+| 05C 双台抢修 | 舱3 → 站3 | 护舱时适合在窄门挡路，抢修时要分配人手给左前和右后两个台面充能。 | 值班员从两台同时收到回讯，恢复了车库的转运清单。 |
+| 05D 击退守卫 | 清2 → 精2 | 引开右侧的三波守军，末盘的护卫与精英贴在一起，可借互撞集中输出。 | 仓库门前的守卫撤下，科员把捆扎好的器材逐件装车。 |</p>
 <h2>第 6 批　收容舱段 · 转运开始</h2>
-<p>本批授予一次专训。下一批结束强化光锥。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 06A 转运演习 | 车1 → 车2 → 车3 · 三月七 | 三次发车分别卡在起点、中继和出口。末盘起点没有守军，可以留人发车、提前派人清路。 | 驾驶员完成三次接力调度，后方车队跟上了第一辆车的间距。 |
-| 06B 错位中继 | 站3 → 精5 → 站4 · 黑塔 | 先占前后台，再击倒火带右侧的精英。最后两个远台同刻满格即可。一边已满又没有敌人时，可抽人去另一边。 | 中继重新播出下一节车厢的编号，这回两端听到的是同一个号码。 |
-| 06C 风暴突围 | 精3 → 舱2 → 首1 · 丹恒 | 绕过远翼护卫后，先护侧舱，末盘首领会锁住最远队员脚下的地面。 | 守军的封锁解除，避开的火区旁留出了一条可以推担架的走廊。 |
-| 06D 聚敌清场 | 清1 → 精2 → 清4 · 黑塔 | 先试敌棋互撞，再把护卫撞向精英，最后用狭门把三波敌人聚到一起。 | 最后一队守军倒在窄门外，转运队把门保持在全开位置。 |</p>
+| 06A 转运演习 | 车1 → 车2 → 车3 | 三次发车分别卡在起点、中继和出口。末盘起点没有守军，可以留人发车、提前派人清路。 | 驾驶员完成三次接力调度，后方车队跟上了第一辆车的间距。 |
+| 06B 错位中继 | 站3 → 精5 → 站4 | 先占前后台，再击倒火带右侧的精英。最后两个远台同刻满格即可。一边已满又没有敌人时，可抽人去另一边。 | 中继重新播出下一节车厢的编号，这回两端听到的是同一个号码。 |
+| 06C 风暴突围 | 精3 → 舱2 → 首1 | 绕过远翼护卫后，先护侧舱，末盘首领会锁住最远队员脚下的地面。 | 守军的封锁解除，避开的火区旁留出了一条可以推担架的走廊。 |
+| 06D 聚敌清场 | 清1 → 精2 → 清4 | 先试敌棋互撞，再把护卫撞向精英，最后用狭门把三波敌人聚到一起。 | 最后一队守军倒在窄门外，转运队把门保持在全开位置。 |</p>
 <h2>第 7 批　收容舱段 · 调整路线</h2>
-<p>「天倾」强化一次。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 07A 双线供电 | 站4 → 精3 → 车2 · 三月七 | 先分两翼守住供电端，再抢主敌和中继车位。一直留在一侧会错过接应。 | 供电接到车线，中继旁的队员看着第一辆车平稳通过。 |
-| 07B 外侧车道 | 清3 → 精4 → 车4 · 三月七 | 左右清场后突过窄门。末盘从右起步，车经中线折向左方。 | 转运车绕过拥堵的内道，走外线抵达了下一个岔口。 |
-| 07C 截断后阵 | 清4 → 站3 → 精3 · 丹恒 | 先清后阵，再把人送往远站。末盘决胜点在左翼的精英。 | 追兵被甩在两道门后，转运队暂时听不见它们的脚步了。 |
-| 07D 交替救援 | 舱2 → 精2 → 舱4 · 三月七 | 第一只舱在左，最后一只在右。首名援兵将从右舱后方出现。 | 两只救援舱先后应答。值班员在转移名单上划了两道记号。 |</p>
+| 07A 双线供电 | 站4 → 精3 → 车2 | 先分两翼守住供电端，再抢主敌和中继车位。一直留在一侧会错过接应。 | 供电接到车线，中继旁的队员看着第一辆车平稳通过。 |
+| 07B 外侧车道 | 清3 → 精4 → 车4 | 左右清场后突过窄门。末盘从右起步，车经中线折向左方。 | 转运车绕过拥堵的内道，走外线抵达了下一个岔口。 |
+| 07C 截断后阵 | 清4 → 站3 → 精3 | 先清后阵，再把人送往远站。末盘决胜点在左翼的精英。 | 追兵被甩在两道门后，转运队暂时听不见它们的脚步了。 |
+| 07D 交替救援 | 舱2 → 精2 → 舱4 | 第一只舱在左，最后一只在右。首名援兵将从右舱后方出现。 | 两只救援舱先后应答。值班员在转移名单上划了两道记号。 |</p>
 <h2>第 8 批　收容舱段 · 移交人员</h2>
-<p>获得一份通用补给。转运队进入支援舱段。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 08A 收容闸门 | 站4 → 车3 → 精5 · 丹恒 | 双点供电后，把车送过受阻出口。末盘精英守右，远程从左侧射击。 | 闸门保持开启，末班转运车也能借这条通路进入支援舱段。 |
-| 08B 侧舱输送 | 舱2 → 清5 → 车3 · 三月七 | 先救左舱，再清两翼三波敌人。车队末段会撞上守在出口的一近一远。 | 侧舱最后一批器材卸到接驳点，车上给伤员腾出了地方。 |
-| 08C 接力供电 | 站2 → 舱4 → 站4 · 黑塔 | 从西站夺回控制后收队保护右舱，最后需要重新分兵守住两处远站。 | 两处中继同时亮起，接手线路的人确认收到转运名单。 |
-| 08D 撤离掩护 | 精4 → 车2 → 舱4 · 三月七 | 先抢闸、再守中继车位，末盘远程从舱的另一侧攻击，援兵将从后方上来。 | 队尾合上舱门。转运组和进入支援舱段的前队重新接通了通讯。 |</p>
+| 08A 收容闸门 | 站4 → 车3 → 精5 | 双点供电后，把车送过受阻出口。末盘精英守右，远程从左侧射击。 | 闸门保持开启，末班转运车也能借这条通路进入支援舱段。 |
+| 08B 侧舱输送 | 舱2 → 清5 → 车3 | 先救左舱，再清两翼三波敌人。车队末段会撞上守在出口的一近一远。 | 侧舱最后一批器材卸到接驳点，车上给伤员腾出了地方。 |
+| 08C 接力供电 | 站2 → 舱4 → 站4 | 从西站夺回控制后收队保护右舱，最后需要重新分兵守住两处远站。 | 两处中继同时亮起，接手线路的人确认收到转运名单。 |
+| 08D 撤离掩护 | 精4 → 车2 → 舱4 | 先抢闸、再守中继车位，末盘远程从舱的另一侧攻击，援兵将从后方上来。 | 队尾合上舱门。转运组和进入支援舱段的前队重新接通了通讯。 |</p>
 <h2>第 9 批　支援舱段 · 进入月台区域</h2>
-<p>获得第五批没有选择的另一件遗器。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 09A 交叉封锁 | 清3 → 站4 → 精5 · 丹恒 | 三次都要选一翼先处理。到最后一盘，远程活着也能凭精英倒下而解围。 | 通往月台的第一处交叉口清开了，队伍能从两翼合流。 |
-| 09B 边门突袭 | 精3 → 清5 → 首2 · 丹恒 | 隔翼精英和泊位三波之后，首领从侧面跃扫。红扇出现时队伍最好留出退路。 | 边门的门扇缓缓升起，候车人员第一次看见外面的月台。 |
-| 09C 双泊位护车 | 车3 → 精2 → 车4 · 三月七 | 先从左前送到右后，再打掉紧贴的护卫。第二趟车从右舷向左折返。 | 两处泊位都收到了转运车，空车循原线返回接应。 |
-| 09D 并行供电 | 站3 → 舱5 → 站5 · 黑塔 | 中段的救援舱会把两翼人员拉回中线。末盘西站受远程占据，东站更远。 | 月台两排站灯同步点亮，后来的科员能沿亮灯的那一侧排队。 |
-| 09E 孤台抢修 | 舱4 → 站3 → 精4 · 丹恒 | 先保护右侧受夹击的救援舱，抢修两台后绕柱直取门后的精英。 | 孤台恢复呼叫，尚未撤离的小队报上了自己的位置。 |</p>
+| 09A 交叉封锁 | 清3 → 站4 → 精5 | 三次都要选一翼先处理。到最后一盘，远程活着也能凭精英倒下而解围。 | 通往月台的第一处交叉口清开了，队伍能从两翼合流。 |
+| 09B 边门突袭 | 精3 → 清5 → 首2 | 隔翼精英和泊位三波之后，首领从侧面跃扫。红扇出现时队伍最好留出退路。 | 边门的门扇缓缓升起，候车人员第一次看见外面的月台。 |
+| 09C 双泊位护车 | 车3 → 精2 → 车4 | 先从左前送到右后，再打掉紧贴的护卫。第二趟车从右舷向左折返。 | 两处泊位都收到了转运车，空车循原线返回接应。 |
+| 09D 并行供电 | 站3 → 舱5 → 站5 | 中段的救援舱会把两翼人员拉回中线。末盘西站受远程占据，东站更远。 | 月台两排站灯同步点亮，后来的科员能沿亮灯的那一侧排队。 |
+| 09E 孤台抢修 | 舱4 → 站3 → 精4 | 先保护右侧受夹击的救援舱，抢修两台后绕柱直取门后的精英。 | 孤台恢复呼叫，尚未撤离的小队报上了自己的位置。 |</p>
 <h2>第 10 批　支援舱段 · 两端接驳</h2>
-<p>获得一份通用补给。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 10A 折返栈桥 | 车4 → 站3 → 车5 · 三月七 | 两趟车的起点相反，中段要分守两台。末车先横移再拐向出口。 | 折返段放行，进入栈桥的后队听见了前方发车的提示音。 |
-| 10B 远端拦截 | 精3 → 会1 → 精5 · 丹恒 | 先后两场讨伐都可只打精英，中间的大盘必须清完十敌。 | 远端警戒线退到月台以外，科员把空出的通道留给担架。 |
-| 10C 急救转运 | 舱5 → 精2 → 车3 · 三月七 | 救援舱在左，紧贴的护卫能帮你打精英，最后一车需要有人先去出口接应。 | 伤员抵达月台一端，随行人员把接诊名单递给等候的人。 |
-| 10D 拆除近哨 | 清4 → 精4 → 首2 · 丹恒 | 窄门适合聚怪，但守在侧翼的首领会在地面留下火。末盘要留出救人的方向。 | 近哨的警报停了。担架队可以沿最短的距离走向站台。 |
-| 10E 双区复位 | 站4 → 舱3 → 站5 · 黑塔 | 从双翼退回窄门保护舱，再送人去远端供电。满站失守会掉一格。 | 两区读数连续回报正常，调度员恢复了手头的发车表。 |</p>
+| 10A 折返栈桥 | 车4 → 站3 → 车5 | 两趟车的起点相反，中段要分守两台。末车先横移再拐向出口。 | 折返段放行，进入栈桥的后队听见了前方发车的提示音。 |
+| 10B 远端拦截 | 精3 → 会1 → 精5 | 先后两场讨伐都可只打精英，中间的大盘必须清完十敌。 | 远端警戒线退到月台以外，科员把空出的通道留给担架。 |
+| 10C 急救转运 | 舱5 → 精2 → 车3 | 救援舱在左，紧贴的护卫能帮你打精英，最后一车需要有人先去出口接应。 | 伤员抵达月台一端，随行人员把接诊名单递给等候的人。 |
+| 10D 拆除近哨 | 清4 → 精4 → 首2 | 窄门适合聚怪，但守在侧翼的首领会在地面留下火。末盘要留出救人的方向。 | 近哨的警报停了。担架队可以沿最短的距离走向站台。 |
+| 10E 双区复位 | 站4 → 舱3 → 站5 | 从双翼退回窄门保护舱，再送人去远端供电。满站失守会掉一格。 | 两区读数连续回报正常，调度员恢复了手头的发车表。 |</p>
 <h2>第 11 批　支援舱段 · 最后的封锁</h2>
-<p>选择一件已有遗器强化一次。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 11A 月台解锁 | 站5 → 精4 → 车3 · 三月七 | 先使两台同步，再穿窄口，最后守军全在车道终点。从起点可先派一人去接。 | 月台闸口亮起通行灯，接应的人从车头望见了候车线。 |
-| 11B 三站接驳 | 车2 → 舱3 → 车4 · 三月七 | 中继有人压车，守舱要借窄门，最后从相反方向开车折返。 | 三处接驳位都报了平安，后方知道该把下一辆车送往哪边。 |
-| 11C 中继供能 | 站3 → 会2 → 站4 · 黑塔 | 先占前后台，再清十敌。最后布阵时，上一盘擅长分翼的队员都能留在各自一边。 | 电力从中继送抵月台，两端的道岔都回到了可用位置。 |
-| 11D 侧翼突击 | 清5 → 精5 → 首2 · 丹恒 | 第一盘末波回到左侧，第二盘主敌转右，最后侧翼首领会点最远队员。 | 侧翼的重火力终于沉寂，最后一排候车人员也能进入站台。 |
-| 11E 两舱清障 | 舱5 → 站4 → 清5 · 黑塔 | 保住舱再分守两点，最后三波敌人从左右侧依次补入。不要把所有人留在同一边。 | 最后一节过道清空了，两舱人员在月台入口合成一列。 |</p>
+| 11A 月台解锁 | 站5 → 精4 → 车3 | 先使两台同步，再穿窄口，最后守军全在车道终点。从起点可先派一人去接。 | 月台闸口亮起通行灯，接应的人从车头望见了候车线。 |
+| 11B 三站接驳 | 车2 → 舱3 → 车4 | 中继有人压车，守舱要借窄门，最后从相反方向开车折返。 | 三处接驳位都报了平安，后方知道该把下一辆车送往哪边。 |
+| 11C 中继供能 | 站3 → 会2 → 站4 | 先占前后台，再清十敌。最后布阵时，上一盘擅长分翼的队员都能留在各自一边。 | 电力从中继送抵月台，两端的道岔都回到了可用位置。 |
+| 11D 侧翼突击 | 清5 → 精5 → 首2 | 第一盘末波回到左侧，第二盘主敌转右，最后侧翼首领会点最远队员。 | 侧翼的重火力终于沉寂，最后一排候车人员也能进入站台。 |
+| 11E 两舱清障 | 舱5 → 站4 → 清5 | 保住舱再分守两点，最后三波敌人从左右侧依次补入。不要把所有人留在同一边。 | 最后一节过道清空了，两舱人员在月台入口合成一列。 |</p>
 <h2>第 12 批　支援舱段 · 登上月台</h2>
-<p>最后一次专训入账，生成本趟撤离记录。 卡面逐盘显示上表的胜利条件。</p>
-<p>| 委托 | 盘序 · 基础专训 | 接卡前的敌情 | 完成后的回讯 |
+<p>| 委托 | 盘序 | 接卡前的敌情 | 完成后的回讯 |
 | --- | --- | --- |
-| 12A 月台护送 | 站5 → 精4 → 车5 · 三月七 | 接通信号、打穿窄门、送最后一车走完四段。终点圈有人争夺时车会停。 | 最后一辆车抵达月台。站在出口接应的人接住了车门把手。 |
-| 12B 双台发车 | 舱4 → 精3 → 站5 · 黑塔 | 救出右舱后夺回闸门。发车前两个台要在同一行动刻到达三格。 | 两台同时发出确认音。调度员按下发车键，小队越过了月台线。 |
-| 12C 守卫截击 | 精4 → 清4 → 首3 · 丹恒 | 先突闸、清守军，最后直取首领。定点火圈留在地上，队友仍能被推出去。 | 守在月台上的首领倒下。最后一队科员穿过它原先封住的门。 |
-| 12D 清理泊位 | 舱5 → 精2 → 会3 · 黑塔 | 保护转移舱、击倒近卫精英，再清空大盘十敌。两翼都清理完毕才能靠站。 | 左右泊位依次亮绿，驾驶员将撤离车稳稳停到接引标线旁。 |
-| 12E 接力撤离 | 站4 → 车2 → 舱5 · 三月七 | 先供电、再送车，末盘舱活着且拿够六分就能撤离。近战被推开时可先移舱。 | 最后一只救援舱扣上月台卡槽。舱门开启，里面的人也赶上了这趟车。 |</p>
-<h2>卡面何时确定受训人</h2>
-<p>按本批 A 至 E（小批到 C 或 D 为止）的固定顺序，先由末盘选基础受训人。相同基础人选第二次出现时，从当前已招的艾丝妲、娜塔莎、物理开拓者中，按入队顺序挑本批尚未分到卡的一人。没有这样的新人，保留基础人选。然后将已达四级的受训人改派给全队最低等级者，同级按入队先后。全员四级则显示「专训已满」，本批里程碑仍照发。每卡只升一人一级。</p>
-<p>例如第九批 A 末盘为精英，B 末盘为首领，两张的基础受训人同为丹恒。若队里已有艾丝妲、丹恒未满级，A 可显示丹恒，B 优先显示艾丝妲。继续浏览或查看装备不会消耗专训。在板上招人后重新计算本批所有卡，接卡时锁住显示结果。结算重进按同一成功记录展示。</p>
+| 12A 月台护送 | 站5 → 精4 → 车5 | 接通信号、打穿窄门、送最后一车走完四段。终点圈有人争夺时车会停。 | 最后一辆车抵达月台。站在出口接应的人接住了车门把手。 |
+| 12B 双台发车 | 舱4 → 精3 → 站5 | 救出右舱后夺回闸门。发车前两个台要在同一行动刻到达三格。 | 两台同时发出确认音。调度员按下发车键，小队越过了月台线。 |
+| 12C 守卫截击 | 精4 → 清4 → 首3 | 先突闸、清守军，最后直取首领。定点火圈留在地上，队友仍能被推出去。 | 守在月台上的首领倒下。最后一队科员穿过它原先封住的门。 |
+| 12D 清理泊位 | 舱5 → 精2 → 会3 | 保护转移舱、击倒近卫精英，再清空大盘十敌。两翼都清理完毕才能靠站。 | 左右泊位依次亮绿，驾驶员将撤离车稳稳停到接引标线旁。 |
+| 12E 接力撤离 | 站4 → 车2 → 舱5 | 先供电、再送车，末盘舱活着且拿够六分就能撤离。近战被推开时可先移舱。 | 最后一只救援舱扣上月台卡槽。舱门开启，里面的人也赶上了这趟车。 |</p>
+<h2>委托回讯</h2>
 <p><strong>文案触发。</strong> 一份多盘委托只在最末盘播放表中回讯。其余盘完成显示「本盘完成」和下一盘目标。中途失败显示原因，返回委托板时取消这张卡未结案的回讯。撤离记录按成功顺序保存每张卡的回讯，玩家可以重读。</p>
 </article>
 <article class="doc" id="boards" hidden><h2 class="chaptertitle">摆盘与目标</h2>
@@ -1873,11 +1602,11 @@
 <tr>
 <td>进入旅程</td>
 <td>一张空间站简图，基座、收容、支援依次亮名。点「查看委托」；一句简报可直接略过</td>
-<td>打开第 1 批三选一。每张卡首行写结果：清除三波、击倒指定目标、守住救援舱并取得 6 分。卡底直接给预计专训</td>
+<td>打开第 1 批三选一。每张卡首行写结果：清除三波、击倒指定目标、守住救援舱并取得 6 分。卡面预告分配的资源、份数与强度</td>
 </tr>
 <tr>
 <td>选好开场</td>
-<td>免费招募和领奇物挂在「整备」上。直接点「接取」就带当前队伍上场</td>
+<td>从「队伍整备」可查看初始名册与商店。直接点「接取」就带当前队伍上场</td>
 <td>全员面①向上，目标栏展开一行。短脉冲从行动条三月七头像落到她的实体骰，首次提骰在开始拖投或按辅助时发生</td>
 </tr>
 <tr>
@@ -1897,9 +1626,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>首分钟目标为从<strong>首次进盘</strong>到第二次掌握行动，选卡、读角色与主动留在整备的时长另记。全程允许关闭教程，练习不会消耗主线的招募、奖励或存档位置。</p>
+<p>首分钟目标为从<strong>首次进盘</strong>到第二次掌握行动，选卡、读角色与主动留在整备的时长另记。全程允许关闭教程，练习不会消耗主线的资源或存档位置。</p>
 <h2>在一眼里分清三类危险</h2>
-<p>固定俯视斜角，相机看全盘，X 向右，Z 正朝屏幕下方的己方阵地。角色头像、骰面技能图及小面号一同出现。地板纹理低对比，柱遮挡单位时只在其剪影附近淡出；柱脚的实心阻挡圈始终清楚。场景差异来自盘沿与舱窗：基座有医疗舱室门牌，收容盘沿绕行中庭的环廊，支援能看见月台轨道灯逐段点亮。<a href="https://wiki.biligame.com/sr/%E7%A9%BA%E9%97%B4%E7%AB%99%E3%80%8C%E9%BB%91%E5%A1%94%E3%80%8D">空间站区域与地标</a></p>
+<p>固定俯视斜角，相机看全盘，X 向右，Z 正朝屏幕下方的己方阵地。角色头像、骰面技能图及小面号一同出现。地板纹理低对比，柱遮挡单位时只在其剪影附近淡出；柱脚的实心阻挡圈始终清楚。场景差异来自盘沿与舱窗：基座有医疗舱室门牌，收容盘沿绕行中庭的环廊，支援能看见月台轨道灯逐段点亮。<a href="https://wiki.biligame.com/sr/空间站「黑塔」">空间站区域与地标</a></p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -2024,99 +1753,41 @@
 <p>桌面以 1280×720 为最低布局验收样本；手机以 390×844 竖屏及其横屏复核，正文可放大到 150%。交互热区至少 44×44 CSS 像素；棋子重叠时轻点展开候选名册，键盘焦点和触屏均能选到下层骰。暂停、失焦、系统来电均不推进下一次行动。</p>
 </article>
 <article class="doc" id="save" hidden><h2 class="chaptertitle">旅程状态与保存</h2>
-<h2>一次选关从哪里来，回哪里去</h2>
+<p>每趟记录当前难度、种子、批次、委托和盘序。胜利时一起写入战果、三个资源余额、盘序和结算页。重新打开结算只读取已发奖励。失利可以整备后重试，或回板改接。练习使用临时队伍。</p>
+<p>在委托板、两盘之间或战后打开整备，跃迁、购买、刷新、兑换和换装都会即时保存。存档里保留角色星魂、光锥叠影及归属、全队奇物与祝福、每件遗器的双属性和持有人，以及商店的三件现货、下次刷新费用。重新打开当前战斗从该盘保存的阵容与种子开始。两盘间的整备随下一盘出战。</p>
+<h3>旧版存档转换</h3>
+<p>已经入账的资源及历史收据依原值保留。既有旅程的后续委托继续使用它的三币报价、候选和敌方强度。首次读取角色等级制的旧旅程时，保留种子、难度、批次、委托和盘序。正在进行的战斗沿用盘前锁定的旧装备、骰面和角色等级。重试或进入下一盘时启用新养成数据。已结案的委托和当前委托中留存的每盘胜利，各补发 160 星琼、120 宇宙碎片和 20 开拓力。转换与余额一同保存。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
-<th>玩家所在页</th>
-<th>可用动作</th>
-<th>保存后的返回点</th>
+<th>原有进度</th>
+<th>转换结果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>标题</td>
-<td>标题可从 1–20 级自由选级后进入空间站，默认 10 级。旅程保存所选等级和难度曲线版本。既有存档以「旧版曲线」标识，继续后沿用原倍率；标题显示旅程难度和批次；「新旅程」可重新选级，确认后替换旧旅程</td>
-<td>保留原旅程；进入练习建立临时战斗</td>
+<td>已入队角色</td>
+<td>每高于 1 级的一级折合 1 星魂。已经刻印骰面的角色额外获得 1 星魂。</td>
 </tr>
 <tr>
-<td>委托板／整备</td>
-<td>在本批平铺的 3–5 卡间比较，与整备台来回切换；确认招募、换装、改面分别即时保存</td>
-<td>回当前批，确认过的操作已入账，预览随关闭丢弃</td>
+<td>天倾、奇物、遗器</td>
+<td>天倾保留持有人，原阶数转为叠影。已获奇物全队生效。头部、手部遗器保留部位与持有人，原 1 阶转为紫色，2 阶转为金色，各生成一正一负两条属性。</td>
 </tr>
 <tr>
-<td>接卡</td>
-<td>查看所有盘的目标、敌阵、顺序及末盘专训对象；完成待领的遗器选择后确认出发</td>
-<td>锁定全队与装备、卡片、受训者、盘序及本盘初始种子</td>
+<td>未用的免费招募、通用补给、仍开放的骰面编辑</td>
+<td>每次免费招募、每份补给、每次编辑机会各折合 160 星琼。</td>
 </tr>
 <tr>
-<td>战斗／暂停</td>
-<td>看技能或日志、设置、重试此盘、返回标题、去练习，或放弃委托改选</td>
-<td>继续时回到本盘布阵。明确写出「本卡已过 1/3 盘；下次从第 2 盘开局」</td>
+<td>未用的免费奇物领取</td>
+<td>折合 200 宇宙碎片，可购买店内任一件奇物。</td>
 </tr>
 <tr>
-<td>盘间简报</td>
-<td>胜利同步写入下一盘索引。可立即下一盘或退出</td>
-<td>下次直接打开下一盘的盘前简报，保留卡锁定。无补给、专训或整备入口</td>
-</tr>
-<tr>
-<td>本卡战败</td>
-<td>显示一个确定原因，提供「重试第 N 盘」「回本批委托」「去练习」</td>
-<td>读档回到战败页。重试同盘；改选清除本卡盘内进度，回板可重新整备</td>
-</tr>
-<tr>
-<td>卡末结算</td>
-<td>展示受训前后值及本批实收，再去下一批</td>
-<td>读档展示同一张结算单；再次点继续不重复发奖</td>
-</tr>
-<tr>
-<td>撤离记录</td>
-<td>三段路线、五种触发方式之一、最终角色装备、受训详情、最后关键动作。可回标题或新开旅程</td>
-<td>回标题仍可再看。新趟需一次确认，会替换当前旅程；设置和已读教学继续保留</td>
+<td>待领取或待强化的遗器</td>
+<td>待领取折合 10 开拓力，待强化折合 40 开拓力，可分别兑换两件紫色或金色遗器。</td>
 </tr>
 </tbody>
 </table></div>
-<p>暂停下的「放弃本委托」显示确切代价，例如「放弃后，第 8 批仍可任选；本卡前两盘需要重打」。战中暂停后重开、刷新或读档，回到本次尝试的同一开局种子。结算失利后选「重试本盘」会在同一队伍与布局上派生新的骰子种子；尝试序号随档保存。敌方倍率按已存的旅程种子、难度和批次还原，同一盘重试沿用相同编制。进练习前保留原页的返回点；练习提供清剿、精英、首领、会战、守舱、护车、双点、镜像八项预设，每次重新进入都按固定未养成阵容。会战用六人，镜像双方三月七和丹恒，其余用三位首发。练习可以重新摆盘，单独出战和返回旅程都不改变委托账本。</p>
-<h2>储存一趟所需的信息</h2>
-<div class="tableframe"><table>
-<thead>
-<tr>
-<th>数据层</th>
-<th>内容与写入点</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>全局设置</td>
-<td>界面字号、音量、减少动态效果、辅助投偏好及已读教程。独立于旅程</td>
-</tr>
-<tr>
-<td>旅程</td>
-<td>格式版本、旅程 ID、写入修订号、初始种子、已选择的作战难度、阶段及当前批、十二卡收据、章节标记、当前结算单</td>
-</tr>
-<tr>
-<td>队伍</td>
-<td>固定入队顺序、每人等级、物品唯一 ID 与持有人、强化档、补给余额、免费招募／奇物额度、待选遗器、刻印事件状态及目标</td>
-</tr>
-<tr>
-<td>卡与盘前快照</td>
-<td>卡号、当前盘序、锁定的专训对象、当时全队和装备、盘面布局与地形版本、本盘尝试次数、派生的种子。存档不采样空中骰子的中间姿态</td>
-</tr>
-<tr>
-<td>战后证据</td>
-<td>每卡最终目标类型与成果、最后关键动作、投数、剩余生命、存活人数、战技点和尝试次数，以及末盘上场名册。结算合并后一并持久化</td>
-</tr>
-</tbody>
-</table></div>
-<p>一次卡末胜利以「旅程 ID ＋ 批次」作唯一奖励键。一个原子写入同时记录胜利、专训、补给或待选奖励、当前页；第 12 批同笔写撤离记录。若最后一人或救援舱先倒下，战败分支没有奖励键。双击、刷新、重复收到物理胜利事件，都读已经写入的收据。第 5／11 胜的实收是一次待选资格，选定物品与消费资格同笔提交，不能越过未处理资格开下一卡。</p>
 <p>本地持久存储按事务更新，先比较修订号，另一个标签页已经推进时恢复新版本并说明「本趟已在另一个页面更新」。若环境仅支持单标签会话存储，用「进度仅在此标签页保留」常驻提示；完全禁止写入时改用内存，仍可完成整趟，标题与暂停都说明关闭页面的影响。读取损坏时优先回到上一个校验通过的提交；无可恢复版本时展示「此前旅程无法读取」，由玩家选择新开。旧 demo 存档和本作使用独立命名空间。</p>
-<h3>四个容易出错的断点</h3>
-<ol>
-<li>第 2 批未动刻印，进第二盘战败并回板。进度回到卡首，能选本批所有卡，仍可决定刻印。已刻过则持有人和永久面号保留。</li>
-<li>第 4 胜刚写入立刻关窗。继续只展示一次专训和 1 份补给。从下一批整备新招，等级是 2。</li>
-<li>第 8 批第二盘结束，从下一盘简报去单场镜像。练习败北再回主线，回第 8 批第三盘，锁队与受训人仍是接卡时那份。</li>
-<li>第 12 批末盘最后一击后立即刷新。撤离单含 12 张卡及末次专训。重复回看显示同样的队员、物品和撤离经过。</li>
-</ol>
 </article>
 <article class="doc" id="visual" hidden><h2 class="chaptertitle">战场美术与声音</h2>
 <p><a href="美术/美术图鉴.html">离线美术图鉴</a>包含六名队员的立绘和头像、十八枚骰面技能图标、丹恒碰撞技图标、五种实体敌棋、四件奇物、一枚光锥、两件遗器、空间站外观与七组动作分镜。点击角色立绘或行迹图标即可打开随包图片；点击「动作」可联机查看该技能的原作演示。每张图片的本地路径、原图地址、中文条目、像素尺寸和 SHA-256 均列在<a href="美术/素材来源.json">素材来源清单</a>。开拓者使用星的物理毁灭形态；头像从条目原图中固定取星的一帧。</p>
@@ -2257,7 +1928,35 @@
 <li>断网双击本目录的 HTML，抽查六张角色立绘、十九枚技能相关图标、四件奇物、三件其他装备、五名敌人和七张动作分镜。需要联机的链接均落到原作条目或原作演示文件。</li>
 </ol>
 </article>
-<article class="doc" id="curve" hidden><h2 class="chaptertitle">难度曲线</h2>
+<article class="doc" id="curve" hidden><h2 class="chaptertitle">历史三币规则的难度曲线</h2>
+<p>本节记录此前每盘同时发放三种资源时的曲线 v3 标定，当时按固定的标准及替代路线实战。当前旅程每批提供一张单资源挑战和两张双资源委托，选关与资源比较见<a href="体验/三资源等值基准.md">三资源等值基准</a>。下表及图中的通关比例均保留原试验条件。</p>
+<p>1–10 级设计目标每级降低 3 个百分点，从 97% 降到 70%。11–20 级每级降低 6 个百分点，20 级为 10%。逐档实测通关率、样本量和误差见<a href="体验/新版养成难度标定.md">历史三币规则难度标定</a>和<a href="体验/新版养成难度实测.json">原始战报</a>。</p>
+<section id="measured-curve">
+<h3>标准路线的整趟通关率</h3>
+<p><img loading="lazy" src="体验/新版养成通关率.png" alt="历史三币规则标准路线各档实测通关率、设计目标和 95% 区间"></p>
+<div class="tableframe"><table><thead><tr><th>难度</th><th>通关 / 趟数</th><th>实测通关率</th><th>设计目标</th><th>95% 区间</th></tr></thead><tbody>
+<tr><td>1</td><td>32/32</td><td>100.0%</td><td>97.0%</td><td>89.3%–100.0%</td></tr>
+<tr><td>2</td><td>32/32</td><td>100.0%</td><td>94.0%</td><td>89.3%–100.0%</td></tr>
+<tr><td>3</td><td>29/32</td><td>90.6%</td><td>91.0%</td><td>75.8%–96.8%</td></tr>
+<tr><td>4</td><td>27/32</td><td>84.4%</td><td>88.0%</td><td>68.2%–93.1%</td></tr>
+<tr><td>5</td><td>22/32</td><td>68.8%</td><td>85.0%</td><td>51.4%–82.0%</td></tr>
+<tr><td>6</td><td>25/32</td><td>78.1%</td><td>82.0%</td><td>61.2%–89.0%</td></tr>
+<tr><td>7</td><td>26/32</td><td>81.3%</td><td>79.0%</td><td>64.7%–91.1%</td></tr>
+<tr><td>8</td><td>25/32</td><td>78.1%</td><td>76.0%</td><td>61.2%–89.0%</td></tr>
+<tr><td>9</td><td>22/32</td><td>68.8%</td><td>73.0%</td><td>51.4%–82.0%</td></tr>
+<tr><td>10</td><td>22/32</td><td>68.8%</td><td>70.0%</td><td>51.4%–82.0%</td></tr>
+<tr><td>11</td><td>16/32</td><td>50.0%</td><td>64.0%</td><td>33.6%–66.4%</td></tr>
+<tr><td>12</td><td>16/32</td><td>50.0%</td><td>58.0%</td><td>33.6%–66.4%</td></tr>
+<tr><td>13</td><td>14/32</td><td>43.8%</td><td>52.0%</td><td>28.2%–60.7%</td></tr>
+<tr><td>14</td><td>11/32</td><td>34.4%</td><td>46.0%</td><td>20.4%–51.7%</td></tr>
+<tr><td>15</td><td>10/32</td><td>31.3%</td><td>40.0%</td><td>18.0%–48.6%</td></tr>
+<tr><td>16</td><td>9/32</td><td>28.1%</td><td>34.0%</td><td>15.6%–45.4%</td></tr>
+<tr><td>17</td><td>7/32</td><td>21.9%</td><td>28.0%</td><td>11.0%–38.8%</td></tr>
+<tr><td>18</td><td>7/32</td><td>21.9%</td><td>22.0%</td><td>11.0%–38.8%</td></tr>
+<tr><td>19</td><td>3/32</td><td>9.4%</td><td>16.0%</td><td>3.2%–24.2%</td></tr>
+<tr><td>20</td><td>4/32</td><td>12.5%</td><td>10.0%</td><td>5.0%–28.1%</td></tr>
+</tbody></table></div></section>
+<details><summary>历史曲线 v2 的实测记录（v1.0.0 养成）</summary>
 <p>标准路线的通关结果为 10 级 43/64（67.2%）、15 级 31/64（48.4%）、20 级 8/64（12.5%）。10–20 级的目标每级下降 6 个百分点，从 70% 降至 10%。每个点按完成全部 30 盘的旅程数计算。</p>
 <p><img loading="lazy" src="体验/难度曲线.png" alt="标准路线各难度的整趟通关率、设计目标和 Wilson 95% 区间" /></p>
 <h2>10–20 级</h2>
@@ -2356,7 +2055,7 @@
 <p>16 级保留了前一轮的敌方倍率。两批不同种子在同一强度下分别通关 21/64 和 31/64，合计 52/128（40.6%，95% 区间 32.5%–49.3%）。它是这次逐档验证中偏离目标最多的一档。</p>
 <p>设计目标落在各自区间内的档位为 10/11。目标位于区间之外的档位为 16 级。逐档区间反映各档的抽样误差。同一路线在不同难度复用相同种子。人工通关率需另行实测。</p>
 <h2>1–9 级的强度外推</h2>
-<p>低档按 10 至 20 级的平均强度斜率向下延伸，为入门玩家留出余量。下表列出新旅程第 12 批的中心倍率及整程抽查结果。1–9 级没有指定通关率目标。</p>
+<p>低档按 10 至 20 级的平均强度斜率向下延伸，为入门玩家留出余量。下表列出当时第 12 批的中心倍率及整程抽查结果。1–9 级没有指定通关率目标。</p>
 <div class="tableframe"><table>
 <thead>
 <tr>
@@ -2719,11 +2418,12 @@ node tests/curve-audit.cjs --levels=10,15,20 --count=32 --ordered=8 --route=alte
 node tests/curve-audit.cjs --levels=10,15,20 --count=32 --ordered=0 --route=standard --stream=validation --offset=320 --workers=4 --out=锚点复核.json
 </code></pre>
 <p>核验指纹 <code>e294465705e638eb30b68b10aff6f86e606b8a1d8ffbcc7c2c6a8a687032c5df</code>。 <a href="体验/难度曲线实测.json">逐盘原始战报</a></p>
-</article>
+</details></article>
 <article class="doc" id="autobattle" hidden><h2 class="chaptertitle">自动战斗与难度</h2>
+<p>本节的实测样本和装备算例来自 v1.0.0。当前分支的战后养成见<a href="#loadout">整备与成长</a>。</p>
 <h2>怎样使用自动战斗</h2>
-<p>标题页可自由选择 1–20 级，默认 10 级。新旅程按当前战术 AI 的整程通关率标定，委托简报显示当批敌方倍率。既有旅程保留原等级和倍率，最早未记录等级的存档按旧版 1 级恢复。练习可以独立选级。<a href="#curve">当前各级目标、实测与误差</a></p>
-<p>「查看建议」在棋盘上标出瞄点、来向和力度，也会显示本手实际推演的假想投数。轻松局面会提示「按盘面直接估分」。点「辅助投一掷」就会执行已显示的投法；提骰等操作改变盘面后会重新计算。「自动战斗」连续接手本盘，玩家随时可以停止或暂停。委托、招募、装备、重试均由玩家决定。</p>
+<p>标题页可自由选择 1–20 级，默认 10 级。新旅程显示当前难度全程可能的敌方倍率，包括单资源挑战的生命和伤害加成。委托简报显示本卡实际倍率。既有旅程保留开局的倍率曲线。按旧规则发放三种货币的旅程同时标注「三币旧规则」。最早未记录等级的存档按历史曲线 v1 的 1 级恢复。练习独立选级。<a href="#curve">历史三币规则的各级目标与实测</a></p>
+<p>「查看建议」在棋盘上标出瞄点、来向和力度，也会显示本手实际推演的假想投数。轻松局面会提示「按盘面直接估分」。点「辅助投一掷」就会执行已显示的投法；提骰等操作改变盘面后会重新计算。「自动战斗」连续接手本盘，玩家随时可以停止或暂停。委托、跃迁、兑换、装备和重试均由玩家决定。</p>
 <h2>当前策略能看多远</h2>
 <p>初版只评估眼前一手。它会比较落点、来向和力度，也会估算敌人互撞、翻起同伴、收尾点的危险与占圈情况。靠前的几个投法会在附近微调，并按两种侧偏估算稳定性。它不会把候选交给刚体引擎走完敌方行动后再比较下一手。</p>
 <p>新版保留这一层快速估分，增加以下决策。</p>
@@ -3034,6 +2734,7 @@ node tests/opening-decisions.cjs openings.json
 </code></pre>
 </article>
 <article class="doc" id="energy" hidden><h2 class="chaptertitle">终结技能量</h2>
+<p>本节的实测样本和装备算例来自 v1.0.0。当前分支的战后养成见<a href="#loadout">整备与成长</a>。</p>
 <p>丹恒带着 60/100 能量进场。两次普通攻击可充满。若在 85/100 时先落到⑤，这一面只补足 15 点。随后平推丹恒仍是⑤，他会保留满能。再把他翻到⑥，或在他的主动回合投出任意终结面，才会施放「洞天幻化，长梦一觉」。如果本次没有击倒敌人，他施放后留下 5 点。</p>
 <h2>六名角色的原作数值</h2>
 <p>本表采用游戏中实际选用的基础形态，按零星魂计算。普攻和战技列为完成一次施放的基础值。</p>
@@ -3203,8 +2904,9 @@ node tests/opening-decisions.cjs openings.json
 <p>两组各打赢 93 盘。每百掷的真实终结技从 13.60 降至 10.12，平均每盘从 13.13 增至 13.49 掷。该数据用于校准终结释放频率，玩家手投的命中率和各难度通关率需分别统计。</p>
 </article>
 <article class="doc" id="qa" hidden><h2 class="chaptertitle">平衡与验收</h2>
+<p>本节的实测样本和装备算例来自 v1.0.0。当前分支的战后养成见<a href="#loadout">整备与成长</a>。</p>
 <h2>自动战斗实测</h2>
-<p>20 级难度、基准路线、资源余量和重试记录见<a href="#curve">当前难度曲线实测</a>。下方为初版手投预算，实际自动投数随难度、阵容和路径变化；真人首通时长仍需按文末观察方法记录。</p>
+<p>20 级难度、基准路线、资源余量和重试记录见<a href="#curve">历史三币规则的难度实测</a>。下方为初版手投预算，实际自动投数随难度、阵容和路径变化；真人首通时长仍需按文末观察方法记录。</p>
 <h2>两三个小时怎么花</h2>
 <p>首通完成任意 12 份委托，盘数固定为 7 + 11 + 12。以「轮到我动」至「下次我能动」为一个决策周期，包含观察、瞄准、物理碰撞和队列里插入的敌招。早、中、晚预算为平均每盘 9／11／13 次主动投掷，共 63 + 121 + 156 = <strong>340 掷</strong>。被撞出的追加招不会重复计入投数。</p>
 <div class="tableframe"><table>
@@ -3295,8 +2997,8 @@ node tests/opening-decisions.cjs openings.json
 <td>首领场先达胜利后冻结余下结算；清剿前两波待动作收尾再补敌，未停稳骰不能提前命中新波</td>
 </tr>
 <tr>
-<td>第 9 批选关页，分别用 3／4／6 人及含满级、空装备位的合法阶段快照打开</td>
-<td>专训预告按入队与满级规则，结算数值与接卡快照相符。正常主线最早第 9 批才可能满编</td>
+<td>第 9 批委托板，分别用 3／4／6 名队员、有无装备的合法旅程快照打开</td>
+<td>每份委托显示实际资源、分配份数与合计。每盘胜利实收与详情页对应盘次相符，合计等于各盘收入之和。</td>
 </tr>
 <tr>
 <td>第 5 胜未选遗器就退出；第 11 胜决定强化后刷新两次</td>
@@ -3304,7 +3006,7 @@ node tests/opening-decisions.cjs openings.json
 </tr>
 <tr>
 <td>任选 12 卡至终局，并分别检查五个末卡的最后一盘</td>
-<td>每路走 30 盘，所有末卡抵达月台；日记只写实走委托，末次专训入账一次</td>
+<td>每路走 30 盘，所有末卡抵达月台；日记只写实走委托，末盘约定的资源入账一次</td>
 </tr>
 </tbody>
 </table></div>
@@ -3347,9 +3049,16 @@ node tests/opening-decisions.cjs openings.json
 </tbody>
 </table></div>
 <p>本设计的可核验交付是关卡数据、资源账本、规则和美术引用。首通耗时、失误率、连锁可读性及再次游玩意愿在完成游戏制作后按上表实测。</p>
-</article><footer>星穹铁道骰子版　/　空间站撤离　·　游戏设计手册</footer></main></div><script type="application/json" id="leveldata">{"schema":1,"units":"X向右。Z向己方。距离与半径按未装备三月七边长。时间为行动值。首动含准备时间","placements":{"normalSide":15,"largeSide":23,"hero":[[-2.55,3.55],[2.4,4.1],[0,3.6],[-4.4,5.3],[-0.8,5.7],[4.6,5.4]],"largeHero":[[-6.8,5.6],[5.8,5.5],[0,5.5],[-3.8,7.7],[2.7,8.3],[7.8,8.1]],"heroFirst":[1,2.5,4.2,4.8,5.5,6.2],"normalEnemyRadius":0.7,"eliteRadius":0.9,"bossRadius":1.05},"enemyNames":{"近":"虚卒•掠夺者","远":"虚卒•篡改者","精":"虚卒•践踏者","援":"自动机兵•齿狼","首":"外宇宙之炎"},"objectiveReinforcements":{"cap":3,"firstSerial":3,"healthHeavy":9,"heavyInterval":10.5,"ordinaryInterval":11.3,"gates":"随布局，从第一个成功补入后轮转。上限已满不递增","role":"n%4==3 取援，否则 n%3==1 取远，否则取近","firstAfterSpawn":"4.3 + n%3 + (援?2.1:0.565)。援另与全队反应窗口下限取较晚"},"modes":{"清":{"kind":"清剿","roles":["近/近/远","近/远/近","远/近/近"],"hp":[3,3,3],"first":[6.54,7.56,8.57],"interval":[10.8,11.1,11.4],"goal":"全灭三波共九敌"},"精":{"kind":"精英","roles":["精","远"],"hp":[29,4],"first":[8.2,8.15],"interval":[7,11],"goal":"击倒精英"},"首":{"kind":"首领","roles":["首","近"],"hp":[44,4],"first":[11.5,8.15],"interval":[10.5,11],"goal":"击倒首领"},"舱":{"kind":"守舱","roles":["近","远"],"hp":[6,6],"first":[2.67,2.87],"interval":[11.3,11.3],"goal":"舱与至少一名队员存活并取得六分","podHealth":14,"podRadius":0.88,"podMass":1.3,"mobScore":1,"heavyScore":3,"spawnFirst":10,"spawnInterval":8.2},"车":{"kind":"护车","roles":["近","远"],"hp":[4,3],"first":[5.87,6.87],"interval":[11.3,11.3],"goal":"车走完四段","radius":3,"tickFirst":5.5,"tickInterval":6.5,"spawnFirst":10,"spawnInterval":11.5},"站":{"kind":"双点","roles":["近","远"],"hp":[4,3],"first":[5.87,6.87],"interval":[11.3,11.3],"goal":"同刻结算完两站都满三格","radius":2.55,"tickFirst":6,"tickInterval":6.5,"spawnFirst":10,"spawnInterval":11.5},"会":{"kind":"会战","roles":["近","近","远","近","精","远","近","近","远","远"],"hp":[5,5,4,5,16,4,5,5,4,4],"first":[7.4,7.84,8.28,8.71,10.56,9.59,10.03,10.47,10.9,11.34],"interval":[12,12.16,12.32,12.48,10.2,12.8,12.96,13.12,13.28,13.44],"goal":"全灭十敌"}},"layouts":{"清1":{"title":"打散前排","prompt":"两名近战并肩。从其中一名外侧回拉，看看另一名会不会也受伤。","pillars":[[2.1,-0.5,0.8]],"waves":[[[-3.7,-2.5],[-1.4,-3.5],[1,-2.4]],[[1.6,2.1],[3.6,1.2],[3.6,3.6]],[[-3,2.6],[-0.7,2],[1.5,3.3]]]},"清2":{"title":"右舷回身","prompt":"第一波从右舷进，第二波在左近侧补入。把最后停下的队友留给下一波。","pillars":[[-2.5,0.5,0.8]],"waves":[[[1,-2.5],[3,-3],[5,-3.2]],[[-3,2],[-5.4,2.8],[-3.3,4.1]],[[3.3,0.6],[0.8,0.5],[1.2,2.3]]]},"清3":{"title":"柱侧夹击","prompt":"第一波分两翼，末波的前后两人可互撞。","pillars":[[0,-0.1,0.9]],"waves":[[[-4.5,-1.8],[3.5,-3],[5.4,-4]],[[-5,1],[-3.8,-1.9],[3,0.4]],[[3.9,-4.2],[3.8,-2],[1.8,-0.4]]]},"清4":{"title":"窄门散开","prompt":"先把柱前两人向门里推，第二波会从柱后两边进场。","pillars":[[-2.15,-0.2,0.85],[2.15,-0.2,0.85]],"waves":[[[-0.1,-2.1],[0.1,-4.3],[4.9,-3.3]],[[-4.5,-3],[4.7,-3.2],[2.8,-5.2]],[[0,-3.8],[-1.1,-1.9],[1.1,-2.4]]]},"清5":{"title":"横过泊位","prompt":"左前敌棋和右后远程相隔很远。清完右侧之后，末波回到左侧月台边。","pillars":[[-3.5,0,0.85],[3.2,-2,0.8]],"waves":[[[-5,-2.7],[-2,-3.8],[5,-5]],[[3.8,0.6],[5.8,-2.1],[4.2,2.4]],[[-5.1,-4.6],[-5,-2.6],[-3,-2.4]]]},"精1":{"title":"闸前精英","prompt":"精英在中线，远程暴露在右侧。想快速突围可以直取精英。","pillars":[[-1.1,-0.2,0.85],[3.15,2.4,0.8]],"permanentFire":[-3.4,1.05,2],"enemies":[[0,-3.2],[3.8,-1.8]]},"精2":{"title":"紧贴护卫","prompt":"远程在精英身旁，试着让它撞上精英，再用范围战技覆盖两者。","pillars":[[2.8,0.4,0.85]],"permanentFire":[-4.3,0,2],"enemies":[[1.5,-3.7],[-0.3,-3.2]]},"精3":{"title":"远翼护卫","prompt":"精英与远程分居两翼。追另一翼的远程会耽误打断重劈。","pillars":[[0,0.1,0.85],[0,-4.8,0.8]],"permanentFire":[-1.6,-1.6,2],"enemies":[[-4,-3],[4.8,-3.4]]},"精4":{"title":"窄门截击","prompt":"精英站在两柱之后。投到侧面可绕过柱身，但会靠近固定火地。","pillars":[[-2.2,-0.2,0.85],[2.2,-0.2,0.85]],"permanentFire":[4.6,-1.3,2],"enemies":[[0,-4],[4.9,-4.2]]},"精5":{"title":"侧舷火带","prompt":"精英在右、远程在左。借左翼队友供点后要留意火地的下一次灼烧。","pillars":[[-2.8,-0.2,0.85],[3.1,1.4,0.8]],"permanentFire":[-4,1.1,2],"enemies":[[3.6,-3.8],[-4.5,-3.3]]},"舱1":{"title":"调度台","prompt":"舱与近战之间留有插入一枚骰子的空位。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"pod":[0,1.65],"enemies":[[-2.6,0.15],[2.3,-3.2]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"舱2":{"title":"侧舱脱险","prompt":"左舱面前有近战，右侧远程还能继续消耗。向右轻推舱，或把前手落在近战面前。","pillars":[[1.8,0,0.8],[-3.8,-3.5,0.8]],"pod":[-2.8,1.5],"enemies":[[-4.6,-0.2],[3,-2.2]],"gates":[[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6],[5.1,3.9]]},"舱3":{"title":"窄门接伤","prompt":"近战沿走廊径直接舱。在窄门拦人能为舱争取时间。","pillars":[[-2.1,0,0.8],[2.1,0,0.8]],"pod":[0,1.7],"enemies":[[-0.2,-2.4],[4.3,-2.7]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"舱4":{"title":"远程交火","prompt":"舱在右边，第一名援兵从同侧后方进。击倒眼前敌人后，可以先转移舱体避开夹击。","pillars":[[-2.7,-1.1,0.8],[3.9,-3.9,0.8]],"pod":[3.5,1.4],"enemies":[[5.4,-0.1],[-2.5,-4.3]],"gates":[[5.1,3.9],[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6]]},"舱5":{"title":"末班救援","prompt":"舱在中线偏左，远程正对舱门，第一名援兵从左后方到。保住舱的同时留一个人迎接援军。","pillars":[[1.9,-0.7,0.8],[-4,-3.4,0.8]],"pod":[-1.8,1],"enemies":[[0.9,-2.7],[-2.3,-4.5]],"gates":[[-4.8,4.6],[4.8,-4.6],[5.1,3.9],[-5.2,-3.6]]},"车1":{"title":"出发争圈","prompt":"近战开局就在起点圈里。抢在第一次调度前把它顶出圈。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[-4.7,0.6],[3.6,-4.1]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"车2":{"title":"中继接应","prompt":"远程站在中继，提前过去的队友可以改掉它的目标。起点仍需要人。","pillars":[[4.5,2.2,0.8],[-3.8,-3.8,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[1.5,-3.4],[0,-1]],"gates":[[4.8,-4.6],[-5.2,-3.6],[-4.8,4.6],[5.1,3.9]]},"车3":{"title":"出口封锁","prompt":"出口有两名守军，起点没有守军。前面的人去清路，留在后面的队友负责第一次发车。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[4.1,-1.3],[5.9,-3.4]],"gates":[[4.8,-4.6],[5.1,3.9],[-5.2,-3.6],[-4.8,4.6]]},"车4":{"title":"右舷折返","prompt":"车从右起行，中线折到左后方。中继附近两名敌人可借力互撞。","pillars":[[-3.1,-1.8,0.8],[3.8,1.4,0.8]],"route":[[4.6,2.4],[2,1.7],[0.4,-0.2],[-1.9,-2.4],[-4.5,-3.6]],"enemies":[[1.3,-2.2],[3,-3.2]],"gates":[[-5.2,-3.6],[5.1,3.9],[4.8,-4.6],[-4.8,4.6]]},"车5":{"title":"月台到站","prompt":"车先沿己方阵前横移，再拐向月台。出口一近一远，赶走圈中的敌人就能抢到车次。","pillars":[[-3.4,-2.7,0.8],[2.9,1.5,0.8]],"route":[[-4.7,2.3],[-2.3,2.2],[0,1.3],[2.1,-0.7],[4.55,-1.55]],"enemies":[[3.2,-1.6],[5.7,-4.2]],"gates":[[4.8,-4.6],[5.1,3.9],[-4.8,4.6],[-5.2,-3.6]]},"站1":{"title":"两翼通联","prompt":"东站有近战，西站的远程还在圈外。两站同时到三格即可接通。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"points":[[-3.2,0.95],[3.2,-0.65]],"enemies":[[3.75,-2.2],[-2.3,-3.5]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"站2":{"title":"左台失守","prompt":"近战开局占住西站。先救西站还是先派一人踏上空着的东站？","pillars":[[0,-1.7,0.8],[4.1,3.4,0.8]],"points":[[-3.2,0.95],[3.2,-0.65]],"enemies":[[-3.5,-0.45],[2.6,-4.6]],"gates":[[-5.2,-3.6],[4.8,-4.6],[5.1,3.9],[-4.8,4.6]]},"站3":{"title":"错位中继","prompt":"左站在前、右站在后，两边同一时刻结算。先处理远翼能省一次换防。","pillars":[[-1.1,-0.5,0.8],[3.7,2.8,0.8]],"points":[[-4,1],[3.9,-2.4]],"enemies":[[4.8,-1.4],[-4.9,-2.5]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"站4":{"title":"两翼长线","prompt":"中线有两根柱，两站相距甚远。一个人离开已满的站，另一站尚须有人留守。","pillars":[[-1.7,-0.2,0.8],[1.7,-0.2,0.8]],"points":[[-4.7,-0.8],[4.7,-1.1]],"enemies":[[-4.8,-2.7],[4.6,-3.2]],"gates":[[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6],[5.1,3.9]]},"站5":{"title":"支援台同步","prompt":"西站靠起始阵地，东站在远端。西边的远程已入圈，先抢回哪一侧由玩家决定。","pillars":[[1.2,-0.6,0.8],[-3.7,-3.8,0.8]],"points":[[-4,0.55],[3.7,-2.7]],"enemies":[[4.9,-4.3],[-4.5,-1.4]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"首1":{"title":"中央锁地","prompt":"首领点名最远队员。把她推到红圈外后，记住原处要烧两次。","pillars":[[-3.15,-0.3,0.85],[3.15,0.3,0.85]],"enemies":[[0,-3.2],[3.8,-1.8]]},"首2":{"title":"侧翼跃扫","prompt":"近卫在另一翼，首领跃扫覆盖角度很广。两人分开落位更容易救出被点名者。","pillars":[[0,-0.9,0.85],[2.9,1.3,0.85]],"enemies":[[-3.8,-3.1],[4.2,-2.3]]},"首3":{"title":"月台截击","prompt":"首领守住门中线，近卫在侧前方。让远翼留出推开同伴的空地，再集中对守卫输出。","pillars":[[-2.4,0.2,0.85],[2.4,0.2,0.85]],"enemies":[[0.6,-4.1],[3.9,-2.8]]},"会1":{"title":"远端拦防","prompt":"中央有精英，两翼还有四名远程。精英倒下时先数剩余守军。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,0],[-5,-3.8],[-8.1,-6.2],[-2.3,-3.5],[0,-3.8],[2.5,-6.4],[1.8,-2.7],[7.25,-0.5],[6,-4.3],[8.6,-6.3]]},"会2":{"title":"通联夹击","prompt":"右翼两名远程并列，左边两个近战隔柱前后排。留一手处理另一翼的消耗。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,-0.4],[-8.3,-3.2],[-6.8,-5.6],[-2.5,-1.6],[0,-3.4],[2.8,-5.6],[2.1,-2.2],[7.4,-0.2],[7.2,-4.2],[9,-4.1]]},"会3":{"title":"泊位清场","prompt":"西侧近战成线，东侧远程后撤。打掉中线精英后，两路各有一处收尾目标。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,0.2],[-8,-2.6],[-8,-5.1],[-2.1,-3.2],[0,-2.8],[2.3,-5.7],[2.2,-2.4],[7.6,0.2],[6.8,-4.1],[8.8,-6.2]]}},"cards":[{"id":"01A","batch":1,"chapter":1,"name":"基座遇袭","boards":["清1"],"intel":"前一波挤在基座入口，后二波会绕到队伍身侧。把近战顶向同伴能一次削弱两名敌人。","report":"接待区的门终于能从里面打开。第一队科员正沿墙返回调度台。","trainingBase":"黑塔"},{"id":"01B","batch":1,"chapter":1,"name":"远哨试枪","boards":["精1"],"intel":"右侧远程会持续射击。可以先夺回射界，也可以抢在跃劈前击倒精英。","report":"远哨撤去封锁，闸后的科员把舱门的位置传回了调度台。","trainingBase":"丹恒"},{"id":"01C","batch":1,"chapter":1,"name":"护住调度台","boards":["舱1"],"intel":"舱能被推走。近战先到，远程在右侧。守住舱并取满六分。","report":"救援舱靠上调度台，舱内的科员接过了第一份转移名单。","trainingBase":"三月七"},{"id":"02A","batch":2,"chapter":1,"name":"舱门复位","boards":["清2","站1"],"intel":"右舷三波敌人清掉后，还要派人分别站住两端开关。","report":"舱门两侧的指示灯转绿，担架队从门下穿过。","trainingBase":"黑塔"},{"id":"02B","batch":2,"chapter":1,"name":"右舷突袭","boards":["精2","清2"],"intel":"第一盘护卫可被撞向精英。第二盘的守军绕到阵后，需要回身。","report":"右舷走廊清空。刚刚被困在拐角的科员打开了手电。","trainingBase":"黑塔"},{"id":"02C","batch":2,"chapter":1,"name":"近端供电","boards":["舱1","站2"],"intel":"先护住调度舱，再把占着西站的近战推出圈。东站开局空着。","report":"近端灯带重新亮起，两队科员终于能看见彼此的位置。","trainingBase":"黑塔"},{"id":"03A","batch":3,"chapter":1,"name":"隔舱双哨","boards":["精2","精3"],"intel":"头一名精英与护卫贴得很近，第二名却隔柱守在远翼。","report":"两道岗哨都撤了。走在最前面的科员回头招呼后队跟上。","trainingBase":"丹恒"},{"id":"03B","batch":3,"chapter":1,"name":"中央中继","boards":["站1","舱2"],"intel":"先分兵复电。第二盘要收回一翼迎敌，左舱门前已有近战。","report":"中继把名单送到侧舱，医护人员接到了下一位等待转移的科员。","trainingBase":"三月七"},{"id":"03C","batch":3,"chapter":1,"name":"两翼清场","boards":["清3","精3"],"intel":"清三波时两翼都要处理。最后的远程即使生还，击倒主敌也能开门。","report":"两边的警报相继停下，走廊尽头留出了一条通路。","trainingBase":"丹恒"},{"id":"04A","batch":4,"chapter":1,"name":"恢复舱压","boards":["站2","站3"],"intel":"先夺回西站，再守一近一远的两个站。满格的站仍可能被敌人夺走。","report":"两处舱压读数稳定。等候转运的科员穿过了隔离门。","trainingBase":"黑塔"},{"id":"04B","batch":4,"chapter":1,"name":"仓库抢修","boards":["舱3","站2"],"intel":"借窄门保护舱，随后跨到左右两台。近战在西站等着。","report":"仓库门卸下应急锁，转运所需的器材已经推到门口。","trainingBase":"黑塔"},{"id":"04C","batch":4,"chapter":1,"name":"守门突围","boards":["清3","精4"],"intel":"先从两翼清出人群，再绕柱击倒闸后的精英。固定火地在窄门右侧。","report":"守门敌人倒下，担架、器材和步行队从同一扇闸门通过。","trainingBase":"丹恒"},{"id":"05A","batch":5,"chapter":2,"name":"取回车钥","boards":["站3","精4"],"intel":"两人分别通电后，精英仍卡着车库窄门。远程护卫可留到开门以后。","report":"车钥交到驾驶员手里，第一辆转运车开始通电。","trainingBase":"丹恒"},{"id":"05B","batch":5,"chapter":2,"name":"窄门护车","boards":["清4","车1"],"intel":"先打通窄口，再争起点。把近战推出车圈，留住己方队员，下一刻车就能走。","report":"第一车物资穿过门框，留在起点的人向下一队挥手。","trainingBase":"三月七"},{"id":"05C","batch":5,"chapter":2,"name":"双台抢修","boards":["舱3","站3"],"intel":"护舱时适合在窄门挡路，抢修时要分配人手给左前和右后两个台面充能。","report":"值班员从两台同时收到回讯，恢复了车库的转运清单。","trainingBase":"黑塔"},{"id":"05D","batch":5,"chapter":2,"name":"击退守卫","boards":["清2","精2"],"intel":"引开右侧的三波守军，末盘的护卫与精英贴在一起，可借互撞集中输出。","report":"仓库门前的守卫撤下，科员把捆扎好的器材逐件装车。","trainingBase":"丹恒"},{"id":"06A","batch":6,"chapter":2,"name":"转运演习","boards":["车1","车2","车3"],"intel":"三次发车分别卡在起点、中继和出口。末盘起点没有守军，可以留人发车、提前派人清路。","report":"驾驶员完成三次接力调度，后方车队跟上了第一辆车的间距。","trainingBase":"三月七"},{"id":"06B","batch":6,"chapter":2,"name":"错位中继","boards":["站3","精5","站4"],"intel":"先占前后台，再击倒火带右侧的精英。最后两个远台同刻满格即可。一边已满又没有敌人时，可抽人去另一边。","report":"中继重新播出下一节车厢的编号，这回两端听到的是同一个号码。","trainingBase":"黑塔"},{"id":"06C","batch":6,"chapter":2,"name":"风暴突围","boards":["精3","舱2","首1"],"intel":"绕过远翼护卫后，先护侧舱，末盘首领会锁住最远队员脚下的地面。","report":"守军的封锁解除，避开的火区旁留出了一条可以推担架的走廊。","trainingBase":"丹恒"},{"id":"06D","batch":6,"chapter":2,"name":"聚敌清场","boards":["清1","精2","清4"],"intel":"先试敌棋互撞，再把护卫撞向精英，最后用狭门把三波敌人聚到一起。","report":"最后一队守军倒在窄门外，转运队把门保持在全开位置。","trainingBase":"黑塔"},{"id":"07A","batch":7,"chapter":2,"name":"双线供电","boards":["站4","精3","车2"],"intel":"先分两翼守住供电端，再抢主敌和中继车位。一直留在一侧会错过接应。","report":"供电接到车线，中继旁的队员看着第一辆车平稳通过。","trainingBase":"三月七"},{"id":"07B","batch":7,"chapter":2,"name":"外侧车道","boards":["清3","精4","车4"],"intel":"左右清场后突过窄门。末盘从右起步，车经中线折向左方。","report":"转运车绕过拥堵的内道，走外线抵达了下一个岔口。","trainingBase":"三月七"},{"id":"07C","batch":7,"chapter":2,"name":"截断后阵","boards":["清4","站3","精3"],"intel":"先清后阵，再把人送往远站。末盘决胜点在左翼的精英。","report":"追兵被甩在两道门后，转运队暂时听不见它们的脚步了。","trainingBase":"丹恒"},{"id":"07D","batch":7,"chapter":2,"name":"交替救援","boards":["舱2","精2","舱4"],"intel":"第一只舱在左，最后一只在右。首名援兵将从右舱后方出现。","report":"两只救援舱先后应答。值班员在转移名单上划了两道记号。","trainingBase":"三月七"},{"id":"08A","batch":8,"chapter":2,"name":"收容闸门","boards":["站4","车3","精5"],"intel":"双点供电后，把车送过受阻出口。末盘精英守右，远程从左侧射击。","report":"闸门保持开启，末班转运车也能借这条通路进入支援舱段。","trainingBase":"丹恒"},{"id":"08B","batch":8,"chapter":2,"name":"侧舱输送","boards":["舱2","清5","车3"],"intel":"先救左舱，再清两翼三波敌人。车队末段会撞上守在出口的一近一远。","report":"侧舱最后一批器材卸到接驳点，车上给伤员腾出了地方。","trainingBase":"三月七"},{"id":"08C","batch":8,"chapter":2,"name":"接力供电","boards":["站2","舱4","站4"],"intel":"从西站夺回控制后收队保护右舱，最后需要重新分兵守住两处远站。","report":"两处中继同时亮起，接手线路的人确认收到转运名单。","trainingBase":"黑塔"},{"id":"08D","batch":8,"chapter":2,"name":"撤离掩护","boards":["精4","车2","舱4"],"intel":"先抢闸、再守中继车位，末盘远程从舱的另一侧攻击，援兵将从后方上来。","report":"队尾合上舱门。转运组和进入支援舱段的前队重新接通了通讯。","trainingBase":"三月七"},{"id":"09A","batch":9,"chapter":3,"name":"交叉封锁","boards":["清3","站4","精5"],"intel":"三次都要选一翼先处理。到最后一盘，远程活着也能凭精英倒下而解围。","report":"通往月台的第一处交叉口清开了，队伍能从两翼合流。","trainingBase":"丹恒"},{"id":"09B","batch":9,"chapter":3,"name":"边门突袭","boards":["精3","清5","首2"],"intel":"隔翼精英和泊位三波之后，首领从侧面跃扫。红扇出现时队伍最好留出退路。","report":"边门的门扇缓缓升起，候车人员第一次看见外面的月台。","trainingBase":"丹恒"},{"id":"09C","batch":9,"chapter":3,"name":"双泊位护车","boards":["车3","精2","车4"],"intel":"先从左前送到右后，再打掉紧贴的护卫。第二趟车从右舷向左折返。","report":"两处泊位都收到了转运车，空车循原线返回接应。","trainingBase":"三月七"},{"id":"09D","batch":9,"chapter":3,"name":"并行供电","boards":["站3","舱5","站5"],"intel":"中段的救援舱会把两翼人员拉回中线。末盘西站受远程占据，东站更远。","report":"月台两排站灯同步点亮，后来的科员能沿亮灯的那一侧排队。","trainingBase":"黑塔"},{"id":"09E","batch":9,"chapter":3,"name":"孤台抢修","boards":["舱4","站3","精4"],"intel":"先保护右侧受夹击的救援舱，抢修两台后绕柱直取门后的精英。","report":"孤台恢复呼叫，尚未撤离的小队报上了自己的位置。","trainingBase":"丹恒"},{"id":"10A","batch":10,"chapter":3,"name":"折返栈桥","boards":["车4","站3","车5"],"intel":"两趟车的起点相反，中段要分守两台。末车先横移再拐向出口。","report":"折返段放行，进入栈桥的后队听见了前方发车的提示音。","trainingBase":"三月七"},{"id":"10B","batch":10,"chapter":3,"name":"远端拦截","boards":["精3","会1","精5"],"intel":"先后两场讨伐都可只打精英，中间的大盘必须清完十敌。","report":"远端警戒线退到月台以外，科员把空出的通道留给担架。","trainingBase":"丹恒"},{"id":"10C","batch":10,"chapter":3,"name":"急救转运","boards":["舱5","精2","车3"],"intel":"救援舱在左，紧贴的护卫能帮你打精英，最后一车需要有人先去出口接应。","report":"伤员抵达月台一端，随行人员把接诊名单递给等候的人。","trainingBase":"三月七"},{"id":"10D","batch":10,"chapter":3,"name":"拆除近哨","boards":["清4","精4","首2"],"intel":"窄门适合聚怪，但守在侧翼的首领会在地面留下火。末盘要留出救人的方向。","report":"近哨的警报停了。担架队可以沿最短的距离走向站台。","trainingBase":"丹恒"},{"id":"10E","batch":10,"chapter":3,"name":"双区复位","boards":["站4","舱3","站5"],"intel":"从双翼退回窄门保护舱，再送人去远端供电。满站失守会掉一格。","report":"两区读数连续回报正常，调度员恢复了手头的发车表。","trainingBase":"黑塔"},{"id":"11A","batch":11,"chapter":3,"name":"月台解锁","boards":["站5","精4","车3"],"intel":"先使两台同步，再穿窄口，最后守军全在车道终点。从起点可先派一人去接。","report":"月台闸口亮起通行灯，接应的人从车头望见了候车线。","trainingBase":"三月七"},{"id":"11B","batch":11,"chapter":3,"name":"三站接驳","boards":["车2","舱3","车4"],"intel":"中继有人压车，守舱要借窄门，最后从相反方向开车折返。","report":"三处接驳位都报了平安，后方知道该把下一辆车送往哪边。","trainingBase":"三月七"},{"id":"11C","batch":11,"chapter":3,"name":"中继供能","boards":["站3","会2","站4"],"intel":"先占前后台，再清十敌。最后布阵时，上一盘擅长分翼的队员都能留在各自一边。","report":"电力从中继送抵月台，两端的道岔都回到了可用位置。","trainingBase":"黑塔"},{"id":"11D","batch":11,"chapter":3,"name":"侧翼突击","boards":["清5","精5","首2"],"intel":"第一盘末波回到左侧，第二盘主敌转右，最后侧翼首领会点最远队员。","report":"侧翼的重火力终于沉寂，最后一排候车人员也能进入站台。","trainingBase":"丹恒"},{"id":"11E","batch":11,"chapter":3,"name":"两舱清障","boards":["舱5","站4","清5"],"intel":"保住舱再分守两点，最后三波敌人从左右侧依次补入。不要把所有人留在同一边。","report":"最后一节过道清空了，两舱人员在月台入口合成一列。","trainingBase":"黑塔"},{"id":"12A","batch":12,"chapter":3,"name":"月台护送","boards":["站5","精4","车5"],"intel":"接通信号、打穿窄门、送最后一车走完四段。终点圈有人争夺时车会停。","report":"最后一辆车抵达月台。站在出口接应的人接住了车门把手。","trainingBase":"三月七"},{"id":"12B","batch":12,"chapter":3,"name":"双台发车","boards":["舱4","精3","站5"],"intel":"救出右舱后夺回闸门。发车前两个台要在同一行动刻到达三格。","report":"两台同时发出确认音。调度员按下发车键，小队越过了月台线。","trainingBase":"黑塔"},{"id":"12C","batch":12,"chapter":3,"name":"守卫截击","boards":["精4","清4","首3"],"intel":"先突闸、清守军，最后直取首领。定点火圈留在地上，队友仍能被推出去。","report":"守在月台上的首领倒下。最后一队科员穿过它原先封住的门。","trainingBase":"丹恒"},{"id":"12D","batch":12,"chapter":3,"name":"清理泊位","boards":["舱5","精2","会3"],"intel":"保护转移舱、击倒近卫精英，再清空大盘十敌。两翼都清理完毕才能靠站。","report":"左右泊位依次亮绿，驾驶员将撤离车稳稳停到接引标线旁。","trainingBase":"黑塔"},{"id":"12E","batch":12,"chapter":3,"name":"接力撤离","boards":["站4","车2","舱5"],"intel":"先供电、再送车，末盘舱活着且拿够六分就能撤离。近战被推开时可先移舱。","report":"最后一只救援舱扣上月台卡槽。舱门开启，里面的人也赶上了这趟车。","trainingBase":"三月七"}],"mirror":{"practiceOnly":true,"boardSide":15,"units":["我三月七","我丹恒","敌三月七","敌丹恒"],"positions":[[-2.3,2.6],[2.3,3],[2.3,-2.6],[-2.3,-3]],"first":[1,3.05,1.05,3],"health":[13,14,13,14],"pillars":[[-2.8,0,0.75],[2.8,0,0.75]]}}</script><script>"use strict";
+</article><footer>星穹铁道骰子版　/　空间站撤离　·　游戏设计手册</footer></main></div><script type="application/json" id="leveldata">{"schema":1,"units":"X向右。Z向己方。距离与半径按未装备三月七边长。时间为行动值。首动含准备时间","placements":{"normalSide":15,"largeSide":23,"hero":[[-2.55,3.55],[2.4,4.1],[0,3.6],[-4.4,5.3],[-0.8,5.7],[4.6,5.4]],"largeHero":[[-6.8,5.6],[5.8,5.5],[0,5.5],[-3.8,7.7],[2.7,8.3],[7.8,8.1]],"heroFirst":[1,2.5,4.2,4.8,5.5,6.2],"normalEnemyRadius":0.7,"eliteRadius":0.9,"bossRadius":1.05},"enemyNames":{"近":"虚卒•掠夺者","远":"虚卒•篡改者","精":"虚卒•践踏者","援":"自动机兵•齿狼","首":"外宇宙之炎"},"objectiveReinforcements":{"cap":3,"firstSerial":3,"healthHeavy":9,"heavyInterval":10.5,"ordinaryInterval":11.3,"gates":"随布局，从第一个成功补入后轮转。上限已满不递增","role":"n%4==3 取援，否则 n%3==1 取远，否则取近","firstAfterSpawn":"4.3 + n%3 + (援?2.1:0.565)。援另与全队反应窗口下限取较晚"},"modes":{"清":{"kind":"清剿","roles":["近/近/远","近/远/近","远/近/近"],"hp":[3,3,3],"first":[6.54,7.56,8.57],"interval":[10.8,11.1,11.4],"goal":"全灭三波共九敌"},"精":{"kind":"精英","roles":["精","远"],"hp":[29,4],"first":[8.2,8.15],"interval":[7,11],"goal":"击倒精英"},"首":{"kind":"首领","roles":["首","近"],"hp":[44,4],"first":[11.5,8.15],"interval":[10.5,11],"goal":"击倒首领"},"舱":{"kind":"守舱","roles":["近","远"],"hp":[6,6],"first":[2.67,2.87],"interval":[11.3,11.3],"goal":"舱与至少一名队员存活并取得六分","podHealth":14,"podRadius":0.88,"podMass":1.3,"mobScore":1,"heavyScore":3,"spawnFirst":10,"spawnInterval":8.2},"车":{"kind":"护车","roles":["近","远"],"hp":[4,3],"first":[5.87,6.87],"interval":[11.3,11.3],"goal":"车走完四段","radius":3,"tickFirst":5.5,"tickInterval":6.5,"spawnFirst":10,"spawnInterval":11.5},"站":{"kind":"双点","roles":["近","远"],"hp":[4,3],"first":[5.87,6.87],"interval":[11.3,11.3],"goal":"同刻结算完两站都满三格","radius":2.55,"tickFirst":6,"tickInterval":6.5,"spawnFirst":10,"spawnInterval":11.5},"会":{"kind":"会战","roles":["近","近","远","近","精","远","近","近","远","远"],"hp":[5,5,4,5,16,4,5,5,4,4],"first":[7.4,7.84,8.28,8.71,10.56,9.59,10.03,10.47,10.9,11.34],"interval":[12,12.16,12.32,12.48,10.2,12.8,12.96,13.12,13.28,13.44],"goal":"全灭十敌"}},"layouts":{"清1":{"title":"打散前排","prompt":"两名近战并肩。从其中一名外侧回拉，看看另一名会不会也受伤。","pillars":[[2.1,-0.5,0.8]],"waves":[[[-3.7,-2.5],[-1.4,-3.5],[1,-2.4]],[[1.6,2.1],[3.6,1.2],[3.6,3.6]],[[-3,2.6],[-0.7,2],[1.5,3.3]]]},"清2":{"title":"右舷回身","prompt":"第一波从右舷进，第二波在左近侧补入。把最后停下的队友留给下一波。","pillars":[[-2.5,0.5,0.8]],"waves":[[[1,-2.5],[3,-3],[5,-3.2]],[[-3,2],[-5.4,2.8],[-3.3,4.1]],[[3.3,0.6],[0.8,0.5],[1.2,2.3]]]},"清3":{"title":"柱侧夹击","prompt":"第一波分两翼，末波的前后两人可互撞。","pillars":[[0,-0.1,0.9]],"waves":[[[-4.5,-1.8],[3.5,-3],[5.4,-4]],[[-5,1],[-3.8,-1.9],[3,0.4]],[[3.9,-4.2],[3.8,-2],[1.8,-0.4]]]},"清4":{"title":"窄门散开","prompt":"先把柱前两人向门里推，第二波会从柱后两边进场。","pillars":[[-2.15,-0.2,0.85],[2.15,-0.2,0.85]],"waves":[[[-0.1,-2.1],[0.1,-4.3],[4.9,-3.3]],[[-4.5,-3],[4.7,-3.2],[2.8,-5.2]],[[0,-3.8],[-1.1,-1.9],[1.1,-2.4]]]},"清5":{"title":"横过泊位","prompt":"左前敌棋和右后远程相隔很远。清完右侧之后，末波回到左侧月台边。","pillars":[[-3.5,0,0.85],[3.2,-2,0.8]],"waves":[[[-5,-2.7],[-2,-3.8],[5,-5]],[[3.8,0.6],[5.8,-2.1],[4.2,2.4]],[[-5.1,-4.6],[-5,-2.6],[-3,-2.4]]]},"精1":{"title":"闸前精英","prompt":"精英在中线，远程暴露在右侧。想快速突围可以直取精英。","pillars":[[-1.1,-0.2,0.85],[3.15,2.4,0.8]],"permanentFire":[-3.4,1.05,2],"enemies":[[0,-3.2],[3.8,-1.8]]},"精2":{"title":"紧贴护卫","prompt":"远程在精英身旁，试着让它撞上精英，再用范围战技覆盖两者。","pillars":[[2.8,0.4,0.85]],"permanentFire":[-4.3,0,2],"enemies":[[1.5,-3.7],[-0.3,-3.2]]},"精3":{"title":"远翼护卫","prompt":"精英与远程分居两翼。追另一翼的远程会耽误打断重劈。","pillars":[[0,0.1,0.85],[0,-4.8,0.8]],"permanentFire":[-1.6,-1.6,2],"enemies":[[-4,-3],[4.8,-3.4]]},"精4":{"title":"窄门截击","prompt":"精英站在两柱之后。投到侧面可绕过柱身，但会靠近固定火地。","pillars":[[-2.2,-0.2,0.85],[2.2,-0.2,0.85]],"permanentFire":[4.6,-1.3,2],"enemies":[[0,-4],[4.9,-4.2]]},"精5":{"title":"侧舷火带","prompt":"精英在右、远程在左。借左翼队友供点后要留意火地的下一次灼烧。","pillars":[[-2.8,-0.2,0.85],[3.1,1.4,0.8]],"permanentFire":[-4,1.1,2],"enemies":[[3.6,-3.8],[-4.5,-3.3]]},"舱1":{"title":"调度台","prompt":"舱与近战之间留有插入一枚骰子的空位。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"pod":[0,1.65],"enemies":[[-2.6,0.15],[2.3,-3.2]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"舱2":{"title":"侧舱脱险","prompt":"左舱面前有近战，右侧远程还能继续消耗。向右轻推舱，或把前手落在近战面前。","pillars":[[1.8,0,0.8],[-3.8,-3.5,0.8]],"pod":[-2.8,1.5],"enemies":[[-4.6,-0.2],[3,-2.2]],"gates":[[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6],[5.1,3.9]]},"舱3":{"title":"窄门接伤","prompt":"近战沿走廊径直接舱。在窄门拦人能为舱争取时间。","pillars":[[-2.1,0,0.8],[2.1,0,0.8]],"pod":[0,1.7],"enemies":[[-0.2,-2.4],[4.3,-2.7]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"舱4":{"title":"远程交火","prompt":"舱在右边，第一名援兵从同侧后方进。击倒眼前敌人后，可以先转移舱体避开夹击。","pillars":[[-2.7,-1.1,0.8],[3.9,-3.9,0.8]],"pod":[3.5,1.4],"enemies":[[5.4,-0.1],[-2.5,-4.3]],"gates":[[5.1,3.9],[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6]]},"舱5":{"title":"末班救援","prompt":"舱在中线偏左，远程正对舱门，第一名援兵从左后方到。保住舱的同时留一个人迎接援军。","pillars":[[1.9,-0.7,0.8],[-4,-3.4,0.8]],"pod":[-1.8,1],"enemies":[[0.9,-2.7],[-2.3,-4.5]],"gates":[[-4.8,4.6],[4.8,-4.6],[5.1,3.9],[-5.2,-3.6]]},"车1":{"title":"出发争圈","prompt":"近战开局就在起点圈里。抢在第一次调度前把它顶出圈。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[-4.7,0.6],[3.6,-4.1]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"车2":{"title":"中继接应","prompt":"远程站在中继，提前过去的队友可以改掉它的目标。起点仍需要人。","pillars":[[4.5,2.2,0.8],[-3.8,-3.8,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[1.5,-3.4],[0,-1]],"gates":[[4.8,-4.6],[-5.2,-3.6],[-4.8,4.6],[5.1,3.9]]},"车3":{"title":"出口封锁","prompt":"出口有两名守军，起点没有守军。前面的人去清路，留在后面的队友负责第一次发车。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"route":[[-4.4,2.65],[-2.25,1.5],[0,0.3],[2.2,-0.95],[4.45,-2.2]],"enemies":[[4.1,-1.3],[5.9,-3.4]],"gates":[[4.8,-4.6],[5.1,3.9],[-5.2,-3.6],[-4.8,4.6]]},"车4":{"title":"右舷折返","prompt":"车从右起行，中线折到左后方。中继附近两名敌人可借力互撞。","pillars":[[-3.1,-1.8,0.8],[3.8,1.4,0.8]],"route":[[4.6,2.4],[2,1.7],[0.4,-0.2],[-1.9,-2.4],[-4.5,-3.6]],"enemies":[[1.3,-2.2],[3,-3.2]],"gates":[[-5.2,-3.6],[5.1,3.9],[4.8,-4.6],[-4.8,4.6]]},"车5":{"title":"月台到站","prompt":"车先沿己方阵前横移，再拐向月台。出口一近一远，赶走圈中的敌人就能抢到车次。","pillars":[[-3.4,-2.7,0.8],[2.9,1.5,0.8]],"route":[[-4.7,2.3],[-2.3,2.2],[0,1.3],[2.1,-0.7],[4.55,-1.55]],"enemies":[[3.2,-1.6],[5.7,-4.2]],"gates":[[4.8,-4.6],[5.1,3.9],[-4.8,4.6],[-5.2,-3.6]]},"站1":{"title":"两翼通联","prompt":"东站有近战，西站的远程还在圈外。两站同时到三格即可接通。","pillars":[[-4,-3.5,0.8],[4,3.5,0.8]],"points":[[-3.2,0.95],[3.2,-0.65]],"enemies":[[3.75,-2.2],[-2.3,-3.5]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"站2":{"title":"左台失守","prompt":"近战开局占住西站。先救西站还是先派一人踏上空着的东站？","pillars":[[0,-1.7,0.8],[4.1,3.4,0.8]],"points":[[-3.2,0.95],[3.2,-0.65]],"enemies":[[-3.5,-0.45],[2.6,-4.6]],"gates":[[-5.2,-3.6],[4.8,-4.6],[5.1,3.9],[-4.8,4.6]]},"站3":{"title":"错位中继","prompt":"左站在前、右站在后，两边同一时刻结算。先处理远翼能省一次换防。","pillars":[[-1.1,-0.5,0.8],[3.7,2.8,0.8]],"points":[[-4,1],[3.9,-2.4]],"enemies":[[4.8,-1.4],[-4.9,-2.5]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"站4":{"title":"两翼长线","prompt":"中线有两根柱，两站相距甚远。一个人离开已满的站，另一站尚须有人留守。","pillars":[[-1.7,-0.2,0.8],[1.7,-0.2,0.8]],"points":[[-4.7,-0.8],[4.7,-1.1]],"enemies":[[-4.8,-2.7],[4.6,-3.2]],"gates":[[-5.2,-3.6],[4.8,-4.6],[-4.8,4.6],[5.1,3.9]]},"站5":{"title":"支援台同步","prompt":"西站靠起始阵地，东站在远端。西边的远程已入圈，先抢回哪一侧由玩家决定。","pillars":[[1.2,-0.6,0.8],[-3.7,-3.8,0.8]],"points":[[-4,0.55],[3.7,-2.7]],"enemies":[[4.9,-4.3],[-4.5,-1.4]],"gates":[[4.8,-4.6],[-5.2,-3.6],[5.1,3.9],[-4.8,4.6]]},"首1":{"title":"中央锁地","prompt":"首领点名最远队员。把她推到红圈外后，记住原处要烧两次。","pillars":[[-3.15,-0.3,0.85],[3.15,0.3,0.85]],"enemies":[[0,-3.2],[3.8,-1.8]]},"首2":{"title":"侧翼跃扫","prompt":"近卫在另一翼，首领跃扫覆盖角度很广。两人分开落位更容易救出被点名者。","pillars":[[0,-0.9,0.85],[2.9,1.3,0.85]],"enemies":[[-3.8,-3.1],[4.2,-2.3]]},"首3":{"title":"月台截击","prompt":"首领守住门中线，近卫在侧前方。让远翼留出推开同伴的空地，再集中对守卫输出。","pillars":[[-2.4,0.2,0.85],[2.4,0.2,0.85]],"enemies":[[0.6,-4.1],[3.9,-2.8]]},"会1":{"title":"远端拦防","prompt":"中央有精英，两翼还有四名远程。精英倒下时先数剩余守军。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,0],[-5,-3.8],[-8.1,-6.2],[-2.3,-3.5],[0,-3.8],[2.5,-6.4],[1.8,-2.7],[7.25,-0.5],[6,-4.3],[8.6,-6.3]]},"会2":{"title":"通联夹击","prompt":"右翼两名远程并列，左边两个近战隔柱前后排。留一手处理另一翼的消耗。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,-0.4],[-8.3,-3.2],[-6.8,-5.6],[-2.5,-1.6],[0,-3.4],[2.8,-5.6],[2.1,-2.2],[7.4,-0.2],[7.2,-4.2],[9,-4.1]]},"会3":{"title":"泊位清场","prompt":"西侧近战成线，东侧远程后撤。打掉中线精英后，两路各有一处收尾目标。","pillars":[[-5.8,-1.8,1.1],[5.8,-1.8,1.1],[-2.9,2.4,0.85],[2.9,2.4,0.85],[0,-6.9,1.15]],"enemies":[[-8,0.2],[-8,-2.6],[-8,-5.1],[-2.1,-3.2],[0,-2.8],[2.3,-5.7],[2.2,-2.4],[7.6,0.2],[6.8,-4.1],[8.8,-6.2]]}},"cards":[{"id":"01A","batch":1,"chapter":1,"name":"基座遇袭","boards":["清1"],"intel":"前一波挤在基座入口，后二波会绕到队伍身侧。把近战顶向同伴能一次削弱两名敌人。","report":"接待区的门终于能从里面打开。第一队科员正沿墙返回调度台。"},{"id":"01B","batch":1,"chapter":1,"name":"远哨试枪","boards":["精1"],"intel":"右侧远程会持续射击。可以先夺回射界，也可以抢在跃劈前击倒精英。","report":"远哨撤去封锁，闸后的科员把舱门的位置传回了调度台。"},{"id":"01C","batch":1,"chapter":1,"name":"护住调度台","boards":["舱1"],"intel":"舱能被推走。近战先到，远程在右侧。守住舱并取满六分。","report":"救援舱靠上调度台，舱内的科员接过了第一份转移名单。"},{"id":"02A","batch":2,"chapter":1,"name":"舱门复位","boards":["清2","站1"],"intel":"右舷三波敌人清掉后，还要派人分别站住两端开关。","report":"舱门两侧的指示灯转绿，担架队从门下穿过。"},{"id":"02B","batch":2,"chapter":1,"name":"右舷突袭","boards":["精2","清2"],"intel":"第一盘护卫可被撞向精英。第二盘的守军绕到阵后，需要回身。","report":"右舷走廊清空。刚刚被困在拐角的科员打开了手电。"},{"id":"02C","batch":2,"chapter":1,"name":"近端供电","boards":["舱1","站2"],"intel":"先护住调度舱，再把占着西站的近战推出圈。东站开局空着。","report":"近端灯带重新亮起，两队科员终于能看见彼此的位置。"},{"id":"03A","batch":3,"chapter":1,"name":"隔舱双哨","boards":["精2","精3"],"intel":"头一名精英与护卫贴得很近，第二名却隔柱守在远翼。","report":"两道岗哨都撤了。走在最前面的科员回头招呼后队跟上。"},{"id":"03B","batch":3,"chapter":1,"name":"中央中继","boards":["站1","舱2"],"intel":"先分兵复电。第二盘要收回一翼迎敌，左舱门前已有近战。","report":"中继把名单送到侧舱，医护人员接到了下一位等待转移的科员。"},{"id":"03C","batch":3,"chapter":1,"name":"两翼清场","boards":["清3","精3"],"intel":"清三波时两翼都要处理。最后的远程即使生还，击倒主敌也能开门。","report":"两边的警报相继停下，走廊尽头留出了一条通路。"},{"id":"04A","batch":4,"chapter":1,"name":"恢复舱压","boards":["站2","站3"],"intel":"先夺回西站，再守一近一远的两个站。满格的站仍可能被敌人夺走。","report":"两处舱压读数稳定。等候转运的科员穿过了隔离门。"},{"id":"04B","batch":4,"chapter":1,"name":"仓库抢修","boards":["舱3","站2"],"intel":"借窄门保护舱，随后跨到左右两台。近战在西站等着。","report":"仓库门卸下应急锁，转运所需的器材已经推到门口。"},{"id":"04C","batch":4,"chapter":1,"name":"守门突围","boards":["清3","精4"],"intel":"先从两翼清出人群，再绕柱击倒闸后的精英。固定火地在窄门右侧。","report":"守门敌人倒下，担架、器材和步行队从同一扇闸门通过。"},{"id":"05A","batch":5,"chapter":2,"name":"取回车钥","boards":["站3","精4"],"intel":"两人分别通电后，精英仍卡着车库窄门。远程护卫可留到开门以后。","report":"车钥交到驾驶员手里，第一辆转运车开始通电。"},{"id":"05B","batch":5,"chapter":2,"name":"窄门护车","boards":["清4","车1"],"intel":"先打通窄口，再争起点。把近战推出车圈，留住己方队员，下一刻车就能走。","report":"第一车物资穿过门框，留在起点的人向下一队挥手。"},{"id":"05C","batch":5,"chapter":2,"name":"双台抢修","boards":["舱3","站3"],"intel":"护舱时适合在窄门挡路，抢修时要分配人手给左前和右后两个台面充能。","report":"值班员从两台同时收到回讯，恢复了车库的转运清单。"},{"id":"05D","batch":5,"chapter":2,"name":"击退守卫","boards":["清2","精2"],"intel":"引开右侧的三波守军，末盘的护卫与精英贴在一起，可借互撞集中输出。","report":"仓库门前的守卫撤下，科员把捆扎好的器材逐件装车。"},{"id":"06A","batch":6,"chapter":2,"name":"转运演习","boards":["车1","车2","车3"],"intel":"三次发车分别卡在起点、中继和出口。末盘起点没有守军，可以留人发车、提前派人清路。","report":"驾驶员完成三次接力调度，后方车队跟上了第一辆车的间距。"},{"id":"06B","batch":6,"chapter":2,"name":"错位中继","boards":["站3","精5","站4"],"intel":"先占前后台，再击倒火带右侧的精英。最后两个远台同刻满格即可。一边已满又没有敌人时，可抽人去另一边。","report":"中继重新播出下一节车厢的编号，这回两端听到的是同一个号码。"},{"id":"06C","batch":6,"chapter":2,"name":"风暴突围","boards":["精3","舱2","首1"],"intel":"绕过远翼护卫后，先护侧舱，末盘首领会锁住最远队员脚下的地面。","report":"守军的封锁解除，避开的火区旁留出了一条可以推担架的走廊。"},{"id":"06D","batch":6,"chapter":2,"name":"聚敌清场","boards":["清1","精2","清4"],"intel":"先试敌棋互撞，再把护卫撞向精英，最后用狭门把三波敌人聚到一起。","report":"最后一队守军倒在窄门外，转运队把门保持在全开位置。"},{"id":"07A","batch":7,"chapter":2,"name":"双线供电","boards":["站4","精3","车2"],"intel":"先分两翼守住供电端，再抢主敌和中继车位。一直留在一侧会错过接应。","report":"供电接到车线，中继旁的队员看着第一辆车平稳通过。"},{"id":"07B","batch":7,"chapter":2,"name":"外侧车道","boards":["清3","精4","车4"],"intel":"左右清场后突过窄门。末盘从右起步，车经中线折向左方。","report":"转运车绕过拥堵的内道，走外线抵达了下一个岔口。"},{"id":"07C","batch":7,"chapter":2,"name":"截断后阵","boards":["清4","站3","精3"],"intel":"先清后阵，再把人送往远站。末盘决胜点在左翼的精英。","report":"追兵被甩在两道门后，转运队暂时听不见它们的脚步了。"},{"id":"07D","batch":7,"chapter":2,"name":"交替救援","boards":["舱2","精2","舱4"],"intel":"第一只舱在左，最后一只在右。首名援兵将从右舱后方出现。","report":"两只救援舱先后应答。值班员在转移名单上划了两道记号。"},{"id":"08A","batch":8,"chapter":2,"name":"收容闸门","boards":["站4","车3","精5"],"intel":"双点供电后，把车送过受阻出口。末盘精英守右，远程从左侧射击。","report":"闸门保持开启，末班转运车也能借这条通路进入支援舱段。"},{"id":"08B","batch":8,"chapter":2,"name":"侧舱输送","boards":["舱2","清5","车3"],"intel":"先救左舱，再清两翼三波敌人。车队末段会撞上守在出口的一近一远。","report":"侧舱最后一批器材卸到接驳点，车上给伤员腾出了地方。"},{"id":"08C","batch":8,"chapter":2,"name":"接力供电","boards":["站2","舱4","站4"],"intel":"从西站夺回控制后收队保护右舱，最后需要重新分兵守住两处远站。","report":"两处中继同时亮起，接手线路的人确认收到转运名单。"},{"id":"08D","batch":8,"chapter":2,"name":"撤离掩护","boards":["精4","车2","舱4"],"intel":"先抢闸、再守中继车位，末盘远程从舱的另一侧攻击，援兵将从后方上来。","report":"队尾合上舱门。转运组和进入支援舱段的前队重新接通了通讯。"},{"id":"09A","batch":9,"chapter":3,"name":"交叉封锁","boards":["清3","站4","精5"],"intel":"三次都要选一翼先处理。到最后一盘，远程活着也能凭精英倒下而解围。","report":"通往月台的第一处交叉口清开了，队伍能从两翼合流。"},{"id":"09B","batch":9,"chapter":3,"name":"边门突袭","boards":["精3","清5","首2"],"intel":"隔翼精英和泊位三波之后，首领从侧面跃扫。红扇出现时队伍最好留出退路。","report":"边门的门扇缓缓升起，候车人员第一次看见外面的月台。"},{"id":"09C","batch":9,"chapter":3,"name":"双泊位护车","boards":["车3","精2","车4"],"intel":"先从左前送到右后，再打掉紧贴的护卫。第二趟车从右舷向左折返。","report":"两处泊位都收到了转运车，空车循原线返回接应。"},{"id":"09D","batch":9,"chapter":3,"name":"并行供电","boards":["站3","舱5","站5"],"intel":"中段的救援舱会把两翼人员拉回中线。末盘西站受远程占据，东站更远。","report":"月台两排站灯同步点亮，后来的科员能沿亮灯的那一侧排队。"},{"id":"09E","batch":9,"chapter":3,"name":"孤台抢修","boards":["舱4","站3","精4"],"intel":"先保护右侧受夹击的救援舱，抢修两台后绕柱直取门后的精英。","report":"孤台恢复呼叫，尚未撤离的小队报上了自己的位置。"},{"id":"10A","batch":10,"chapter":3,"name":"折返栈桥","boards":["车4","站3","车5"],"intel":"两趟车的起点相反，中段要分守两台。末车先横移再拐向出口。","report":"折返段放行，进入栈桥的后队听见了前方发车的提示音。"},{"id":"10B","batch":10,"chapter":3,"name":"远端拦截","boards":["精3","会1","精5"],"intel":"先后两场讨伐都可只打精英，中间的大盘必须清完十敌。","report":"远端警戒线退到月台以外，科员把空出的通道留给担架。"},{"id":"10C","batch":10,"chapter":3,"name":"急救转运","boards":["舱5","精2","车3"],"intel":"救援舱在左，紧贴的护卫能帮你打精英，最后一车需要有人先去出口接应。","report":"伤员抵达月台一端，随行人员把接诊名单递给等候的人。"},{"id":"10D","batch":10,"chapter":3,"name":"拆除近哨","boards":["清4","精4","首2"],"intel":"窄门适合聚怪，但守在侧翼的首领会在地面留下火。末盘要留出救人的方向。","report":"近哨的警报停了。担架队可以沿最短的距离走向站台。"},{"id":"10E","batch":10,"chapter":3,"name":"双区复位","boards":["站4","舱3","站5"],"intel":"从双翼退回窄门保护舱，再送人去远端供电。满站失守会掉一格。","report":"两区读数连续回报正常，调度员恢复了手头的发车表。"},{"id":"11A","batch":11,"chapter":3,"name":"月台解锁","boards":["站5","精4","车3"],"intel":"先使两台同步，再穿窄口，最后守军全在车道终点。从起点可先派一人去接。","report":"月台闸口亮起通行灯，接应的人从车头望见了候车线。"},{"id":"11B","batch":11,"chapter":3,"name":"三站接驳","boards":["车2","舱3","车4"],"intel":"中继有人压车，守舱要借窄门，最后从相反方向开车折返。","report":"三处接驳位都报了平安，后方知道该把下一辆车送往哪边。"},{"id":"11C","batch":11,"chapter":3,"name":"中继供能","boards":["站3","会2","站4"],"intel":"先占前后台，再清十敌。最后布阵时，上一盘擅长分翼的队员都能留在各自一边。","report":"电力从中继送抵月台，两端的道岔都回到了可用位置。"},{"id":"11D","batch":11,"chapter":3,"name":"侧翼突击","boards":["清5","精5","首2"],"intel":"第一盘末波回到左侧，第二盘主敌转右，最后侧翼首领会点最远队员。","report":"侧翼的重火力终于沉寂，最后一排候车人员也能进入站台。"},{"id":"11E","batch":11,"chapter":3,"name":"两舱清障","boards":["舱5","站4","清5"],"intel":"保住舱再分守两点，最后三波敌人从左右侧依次补入。不要把所有人留在同一边。","report":"最后一节过道清空了，两舱人员在月台入口合成一列。"},{"id":"12A","batch":12,"chapter":3,"name":"月台护送","boards":["站5","精4","车5"],"intel":"接通信号、打穿窄门、送最后一车走完四段。终点圈有人争夺时车会停。","report":"最后一辆车抵达月台。站在出口接应的人接住了车门把手。"},{"id":"12B","batch":12,"chapter":3,"name":"双台发车","boards":["舱4","精3","站5"],"intel":"救出右舱后夺回闸门。发车前两个台要在同一行动刻到达三格。","report":"两台同时发出确认音。调度员按下发车键，小队越过了月台线。"},{"id":"12C","batch":12,"chapter":3,"name":"守卫截击","boards":["精4","清4","首3"],"intel":"先突闸、清守军，最后直取首领。定点火圈留在地上，队友仍能被推出去。","report":"守在月台上的首领倒下。最后一队科员穿过它原先封住的门。"},{"id":"12D","batch":12,"chapter":3,"name":"清理泊位","boards":["舱5","精2","会3"],"intel":"保护转移舱、击倒近卫精英，再清空大盘十敌。两翼都清理完毕才能靠站。","report":"左右泊位依次亮绿，驾驶员将撤离车稳稳停到接引标线旁。"},{"id":"12E","batch":12,"chapter":3,"name":"接力撤离","boards":["站4","车2","舱5"],"intel":"先供电、再送车，末盘舱活着且拿够六分就能撤离。近战被推开时可先移舱。","report":"最后一只救援舱扣上月台卡槽。舱门开启，里面的人也赶上了这趟车。"}],"mirror":{"practiceOnly":true,"boardSide":15,"units":["我三月七","我丹恒","敌三月七","敌丹恒"],"positions":[[-2.3,2.6],[2.3,3],[2.3,-2.6],[-2.3,-3]],"first":[1,3.05,1.05,3],"health":[13,14,13,14],"pillars":[[-2.8,0,0.75],[2.8,0,0.75]]}}</script><script type="application/json" id="rewarddata">{"01A":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":160,"fragments":120,"power":0}],"total":{"jade":160,"fragments":120,"power":0}},"01B":{"focus":["power"],"shares":{"jade":0,"fragments":0,"power":5},"boards":[{"jade":0,"fragments":0,"power":70}],"total":{"jade":0,"fragments":0,"power":70}},"01C":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":160,"fragments":0,"power":28}],"total":{"jade":160,"fragments":0,"power":28}},"02A":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":196,"fragments":146,"power":0},{"jade":204,"fragments":154,"power":0}],"total":{"jade":400,"fragments":300,"power":0}},"02B":{"focus":["jade"],"shares":{"jade":5,"fragments":0,"power":0},"boards":[{"jade":490,"fragments":0,"power":0},{"jade":510,"fragments":0,"power":0}],"total":{"jade":1000,"fragments":0,"power":0}},"02C":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":146,"power":34},{"jade":0,"fragments":154,"power":36}],"total":{"jade":0,"fragments":300,"power":70}},"03A":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":180,"power":42},{"jade":0,"fragments":186,"power":44}],"total":{"jade":0,"fragments":366,"power":86}},"03B":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":240,"fragments":0,"power":42},{"jade":248,"fragments":0,"power":44}],"total":{"jade":488,"fragments":0,"power":86}},"03C":{"focus":["fragments"],"shares":{"jade":0,"fragments":5,"power":0},"boards":[{"jade":0,"fragments":450,"power":0},{"jade":0,"fragments":465,"power":0}],"total":{"jade":0,"fragments":915,"power":0}},"04A":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":214,"power":50},{"jade":0,"fragments":220,"power":52}],"total":{"jade":0,"fragments":434,"power":102}},"04B":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":284,"fragments":0,"power":50},{"jade":294,"fragments":0,"power":52}],"total":{"jade":578,"fragments":0,"power":102}},"04C":{"focus":["fragments"],"shares":{"jade":0,"fragments":5,"power":0},"boards":[{"jade":0,"fragments":535,"power":0},{"jade":0,"fragments":550,"power":0}],"total":{"jade":0,"fragments":1085,"power":0}},"05A":{"focus":["jade"],"shares":{"jade":5,"fragments":0,"power":0},"boards":[{"jade":845,"fragments":0,"power":0},{"jade":865,"fragments":0,"power":0}],"total":{"jade":1710,"fragments":0,"power":0}},"05C":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":338,"fragments":254,"power":0},{"jade":346,"fragments":260,"power":0}],"total":{"jade":684,"fragments":514,"power":0}},"05D":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":254,"power":60},{"jade":0,"fragments":260,"power":60}],"total":{"jade":0,"fragments":514,"power":120}},"06A":{"focus":["power"],"shares":{"jade":0,"fragments":0,"power":5},"boards":[{"jade":0,"fragments":0,"power":170},{"jade":0,"fragments":0,"power":175},{"jade":0,"fragments":0,"power":180}],"total":{"jade":0,"fragments":0,"power":525}},"06B":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":392,"fragments":294,"power":0},{"jade":400,"fragments":300,"power":0},{"jade":408,"fragments":306,"power":0}],"total":{"jade":1200,"fragments":900,"power":0}},"06D":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":392,"fragments":0,"power":68},{"jade":400,"fragments":0,"power":70},{"jade":408,"fragments":0,"power":72}],"total":{"jade":1200,"fragments":0,"power":210}},"07A":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":454,"fragments":0,"power":80},{"jade":462,"fragments":0,"power":80},{"jade":472,"fragments":0,"power":82}],"total":{"jade":1388,"fragments":0,"power":242}},"07B":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":454,"fragments":340,"power":0},{"jade":462,"fragments":346,"power":0},{"jade":472,"fragments":354,"power":0}],"total":{"jade":1388,"fragments":1040,"power":0}},"07D":{"focus":["power"],"shares":{"jade":0,"fragments":0,"power":5},"boards":[{"jade":0,"fragments":0,"power":200},{"jade":0,"fragments":0,"power":200},{"jade":0,"fragments":0,"power":205}],"total":{"jade":0,"fragments":0,"power":605}},"08B":{"focus":["jade"],"shares":{"jade":5,"fragments":0,"power":0},"boards":[{"jade":1290,"fragments":0,"power":0},{"jade":1310,"fragments":0,"power":0},{"jade":1335,"fragments":0,"power":0}],"total":{"jade":3935,"fragments":0,"power":0}},"08C":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":516,"fragments":386,"power":0},{"jade":524,"fragments":394,"power":0},{"jade":534,"fragments":400,"power":0}],"total":{"jade":1574,"fragments":1180,"power":0}},"08D":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":386,"power":90},{"jade":0,"fragments":394,"power":92},{"jade":0,"fragments":400,"power":94}],"total":{"jade":0,"fragments":1180,"power":276}},"09A":{"focus":["fragments"],"shares":{"jade":0,"fragments":5,"power":0},"boards":[{"jade":0,"fragments":1085,"power":0},{"jade":0,"fragments":1100,"power":0},{"jade":0,"fragments":1115,"power":0}],"total":{"jade":0,"fragments":3300,"power":0}},"09B":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":578,"fragments":0,"power":102},{"jade":586,"fragments":0,"power":102},{"jade":596,"fragments":0,"power":104}],"total":{"jade":1760,"fragments":0,"power":308}},"09E":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":434,"power":102},{"jade":0,"fragments":440,"power":102},{"jade":0,"fragments":446,"power":104}],"total":{"jade":0,"fragments":1320,"power":308}},"10A":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":480,"power":112},{"jade":0,"fragments":486,"power":114},{"jade":0,"fragments":494,"power":116}],"total":{"jade":0,"fragments":1460,"power":342}},"10C":{"focus":["jade"],"shares":{"jade":5,"fragments":0,"power":0},"boards":[{"jade":1600,"fragments":0,"power":0},{"jade":1620,"fragments":0,"power":0},{"jade":1645,"fragments":0,"power":0}],"total":{"jade":4865,"fragments":0,"power":0}},"10D":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":640,"fragments":480,"power":0},{"jade":648,"fragments":486,"power":0},{"jade":658,"fragments":494,"power":0}],"total":{"jade":1946,"fragments":1460,"power":0}},"11A":{"focus":["power"],"shares":{"jade":0,"fragments":0,"power":5},"boards":[{"jade":0,"fragments":0,"power":305},{"jade":0,"fragments":0,"power":310},{"jade":0,"fragments":0,"power":315}],"total":{"jade":0,"fragments":0,"power":930}},"11B":{"focus":["jade","fragments"],"shares":{"jade":2,"fragments":2,"power":0},"boards":[{"jade":702,"fragments":526,"power":0},{"jade":712,"fragments":534,"power":0},{"jade":720,"fragments":540,"power":0}],"total":{"jade":2134,"fragments":1600,"power":0}},"11D":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":702,"fragments":0,"power":122},{"jade":712,"fragments":0,"power":124},{"jade":720,"fragments":0,"power":126}],"total":{"jade":2134,"fragments":0,"power":372}},"12A":{"focus":["jade","power"],"shares":{"jade":2,"fragments":0,"power":2},"boards":[{"jade":764,"fragments":0,"power":134},{"jade":774,"fragments":0,"power":136},{"jade":782,"fragments":0,"power":136}],"total":{"jade":2320,"fragments":0,"power":406}},"12B":{"focus":["fragments"],"shares":{"jade":0,"fragments":5,"power":0},"boards":[{"jade":0,"fragments":1435,"power":0},{"jade":0,"fragments":1450,"power":0},{"jade":0,"fragments":1465,"power":0}],"total":{"jade":0,"fragments":4350,"power":0}},"12C":{"focus":["fragments","power"],"shares":{"jade":0,"fragments":2,"power":2},"boards":[{"jade":0,"fragments":574,"power":134},{"jade":0,"fragments":580,"power":136},{"jade":0,"fragments":586,"power":136}],"total":{"jade":0,"fragments":1740,"power":406}}}</script><script>"use strict";
 const design=JSON.parse(document.getElementById("leveldata").textContent);
 const $=key=>document.getElementById(key);
+const budgets=JSON.parse($("rewarddata").textContent);
+const currencyNames={jade:"星琼",fragments:"宇宙碎片",power:"开拓力"};
+const focusText=card=>{
+  const preview=budgets[card.id];
+  return preview ? preview.focus.map(key=>currencyNames[key]+" "+preview.shares[key]+" 份").join("、") : "示例未出现";
+};
+const rewardText=wallet=>Object.entries(currencyNames).filter(([key])=>wallet[key]>0).map(([key,label])=>wallet[key]+" "+label).join("、");
 const zones=["基座舱段","收容舱段","支援舱段"];
 const allSections=[...document.querySelectorAll("main > section,main > article")];
 const ui={card:design.cards[0],board:0,seats:3,wave:0};
@@ -3359,16 +3068,17 @@ function setCard(card){
   ui.card=card;ui.board=0;ui.wave=0;
   $("batch").value=card.batch;
   const group=design.cards.filter(c=>c.batch===card.batch);
-  $("card").replaceChildren(...group.map(c=>option(c.id,c.id+"　"+c.name)));
+  $("card").replaceChildren(...group.map(c=>option(c.id,c.id+"　"+c.name+" · "+focusText(c))));
   $("card").value=card.id;
-  const max=card.batch<5?4:card.batch<9?5:6;
+  const max=6;
   ui.seats=Math.min(ui.seats,max);
   $("seats").replaceChildren(...Array.from({length:max-2},(_,i)=>option(i+3,(i+3)+" 人")));
   $("seats").value=ui.seats;
   $("missionName").textContent=card.name;
   $("missionIntel").textContent=card.intel;
   $("atlasArea").textContent=zones[card.chapter-1]+"　/　第 "+card.batch+" 批　/　"+card.id;
-  $("train").textContent=card.trainingBase+"。实际人选按本批的新人提名与已满级改派结算。";
+  const budget=budgets[card.id];
+  $("atlas-total").textContent=budget ? "种子 148　·　"+focusText(card)+"　·　"+(budget.focus.length===1?"敌方生命与伤害 +4%":"标准敌方强度")+"　·　合计 "+rewardText(budget.total) : "种子 148 的本批未抽中此卡。此处可查看关卡与阵位。";
   $("report").textContent=card.report;
   $("boardbuttons").replaceChildren(...card.boards.map((id,index)=>{
     const button=document.createElement("button");
@@ -3381,6 +3091,8 @@ const pointText=p=>"("+p[0]+", "+p[1]+")";
 function textLine(target,title,content){const p=document.createElement("p");let b=document.createElement("b");b.textContent=title+"　";p.append(b,content);target.append(p)}
 function renderBoard(){
   const id=ui.card.boards[ui.board],type=id[0],layout=design.layouts[id],mode=design.modes[type];
+  const offer=budgets[ui.card.id];
+  $("board-reward").textContent=offer?rewardText(offer.boards[ui.board]):"该卡在示例旅程中没有报价。";
   [...$("boardbuttons").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===ui.board));
   $("wavewrap").hidden=!layout.waves;$("wave").value=ui.wave;
   $("layoutId").textContent=id+"　/　"+mode.kind;

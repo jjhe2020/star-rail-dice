@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-for(const file of ['levels','difficulty','journey','physics','combat-rules','engine','tactician']){
+for(const file of ['levels','difficulty','resource-values','journey','physics','combat-rules','engine','tactician']){
   require('../station/'+file+'.js');
 }
 const {Difficulty,Journey:J,Engine,Tactician}=globalThis.Station;
@@ -28,11 +28,11 @@ test('the shipped challenge table reproduces the campaign fit, with a fixed form
   const fitted=require('./curve-fit.cjs').fit(sample.groups,sample.formationSpread,sample.refinement,sample.adjustments);
   assert.deepEqual(fitted,sample.centerPressureLevels10To20);
   for(const [index,pressure] of fitted.entries()){
-    const center=Difficulty.profile(index+10,{batch:12});
+    const center=Difficulty.profile(index+10,{curveVersion:2,batch:12});
     assert.ok(Math.abs(center.health-(1.08+.06*(pressure-10)))<1e-10);
   }
-  const sampleStats=seed=>Difficulty.profile(15,{batch:12,strengthSeed:seed}).attack;
-  const center=Difficulty.profile(15,{batch:12}).attack;
+  const sampleStats=seed=>Difficulty.profile(15,{curveVersion:2,batch:12,strengthSeed:seed}).attack;
+  const center=Difficulty.profile(15,{curveVersion:2,batch:12}).attack;
   assert.notEqual(sampleStats(99),sampleStats(100));
   assert.ok(Math.abs(sampleStats(99)-center)<=.24+1e-10);
 });
@@ -51,7 +51,7 @@ test('the lower nine grades extrapolate the upper ten-grade strength slope in ea
           assert.ok(Math.abs(profile[key]-expected)<1e-10);
         }
       }
-      assert.equal(Difficulty.targetProbability(level),level<10?null:(70-6*(level-10))/100);
+      assert.equal(Difficulty.targetProbability(level,2),level<10?null:(70-6*(level-10))/100);
       previous=profile;
     }
   }
@@ -71,6 +71,28 @@ test('all twenty choices scale living enemies and reinforcements, while keeping 
     previous=stats;
   }
   assert.equal(Difficulty.normalize(-1),10);
+});
+test('new progression grades follow the three campaign anchors and have strictly increasing enemy strength',()=>{
+  const step=(level,batch,strengthSeed)=>(Difficulty.profile(level,{curveVersion:3,batch,strengthSeed}).health-1.08)/.06+10;
+  for(let level=1;level<=20;level++){
+    const first=step(level,1),t=first/24,eighth=7+22*t,last=24+62*t;
+    const formation=(step(level,12,148)-last)/3;
+    assert.ok(Math.abs(formation)<=1);
+    assert.equal(Difficulty.targetProbability(level),level<=10?(100-3*level)/100:(70-6*(level-10))/100);
+    for(let batch=1;batch<=12;batch++){
+      const center=batch<=8?first+(eighth-first)*(batch-1)/7:eighth+(last-eighth)*(batch-8)/4;
+      const spread=batch<=3?.2*batch:batch<=8?.6+.9*(batch-3)/5:1.5+1.5*(batch-8)/4;
+      assert.ok(Math.abs(step(level,batch)-center)<1e-10);
+      assert.ok(Math.abs(step(level,batch,148)-center-formation*spread)<1e-10);
+      for(const seed of [0,148,432,0xffffffff]){
+        const cfg={curveVersion:3,batch,strengthSeed:seed},stats=Difficulty.profile(level,cfg);
+        for(const key of ['health','attack','tempo']){
+          assert.ok(stats[key]>0);
+          if(level>1)assert.ok(stats[key]>Difficulty.profile(level-1,cfg)[key]);
+        }
+      }
+    }
+  }
 });
 test('new journeys remember the level, old journeys keep baseline and retries are reproducible',()=>{
   const s=J.initial(7,'trip',19);

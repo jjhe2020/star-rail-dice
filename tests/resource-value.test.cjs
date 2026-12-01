@@ -1,0 +1,49 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {contexts,budgets,referenceBudget,seedFor,doses}=require("./resource-value.cjs");
+const estimate=require("./fixtures/resource-estimation.cjs"),spend=require("./fixtures/resource-spending.cjs");
+const units={jade:80,fragments:60,power:10};
+test("purchase budgets span currency thresholds and every 16 paired seeds have the specified mean",()=>{
+  const train=new Set(Array.from({length:64},(_,i)=>seedFor("fit",i)));
+  assert.equal(train.size,64);
+  for(let i=0;i<48;i++)assert.ok(!train.has(seedFor("validation",i)));
+  for(const stage of Object.keys(budgets))for(const phase of ["fit","validation"]){
+    const allocated=Array.from({length:64},(_,index)=>referenceBudget(phase,stage,index));
+    for(const k of Object.keys(units)){
+      for(let offset=0;offset<64;offset+=16){
+        const block=allocated.slice(offset,offset+16);
+        assert.equal(block.reduce((sum,r)=>sum+r[k],0)/16,budgets[stage][k]);
+      }
+      const modulus=k==="power"?40:160;
+      assert.equal(new Set(allocated.map(r=>r[k]%modulus)).size,Math.min(modulus,64));
+    }
+  }
+});
+test("buyer equips physical relics and reaches a stable loadout without spending unearned resources",()=>{
+  const J=globalThis.Station.Journey,s=J.initial(123,"buyer");
+  s.relics.push({id:"r1",name:"头部遗器",slot:"头部",rarity:"purple",holder:null,
+    positive:{stat:"size",value:18},negative:{stat:"bounce",value:-7}});
+  spend(s);assert.ok(s.relics[0].holder);
+  Object.assign(s.wallet,budgets.middle);spend(s);
+  assert.ok(s.wallet.jade<J.warpCost&&s.wallet.power<J.relicCosts.purple);
+  assert.ok(s.shop.offers.every(n=>J.goods[n].price>s.wallet.fragments));
+  const settled=JSON.stringify(s);spend(s);assert.equal(JSON.stringify(s),settled);
+});
+function synthetic(phase,adjusted,slopes,badWin=false){
+  return Array.from({length:32},(_,index)=>contexts.map(c=>({context:c.id,seed:seedFor(phase,index),
+    variants:doses(phase,units,adjusted).map(({currency,amount})=>{
+      const gain=currency?slopes[currency]*amount/units[currency]:0;
+      return {currency,amount,win:!(badWin&&currency==="power"),score:.73+gain,throws:15};
+    })}))).flat();
+}
+test("unit changes need supported positive effects and an independent paired confirmation",()=>{
+  const rates={jade:.008,fragments:.016,power:.004};
+  const trained=estimate.fit(synthetic("fit",null,rates),units,contexts);
+  assert.deepEqual(trained.units,{jade:80,fragments:45,power:15});
+  const held=estimate.validate(synthetic("validation",trained.units,rates),units,trained.units,contexts);
+  assert.deepEqual(held.units,trained.units);
+  const rejected=estimate.validate(synthetic("validation",trained.units,{...rates,fragments:.003},true),units,trained.units,contexts);
+  assert.deepEqual(rejected.units,units);
+  const incomplete=synthetic("fit",null,rates);incomplete.pop();
+  assert.throws(()=>estimate.fit(incomplete,units,contexts),/缺少配对情境/);
+});

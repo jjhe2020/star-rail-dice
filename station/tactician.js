@@ -47,12 +47,13 @@
     for(const v of ally.filter(a=>a.kind==="die")){
       const [b,s,g]=faceOdds(v);
       const hasTarget=foe.some(w=>distance(v.x,v.z,w)<4);
-      friendly.set(v,.55+b*(2+v.cone)+s*(hasTarget?3:1.3)+g*(hasTarget?4:2));
+      friendly.set(v,.55+b*S.combat.damageAmount(v,null,2+v.cone)+s*(hasTarget?3:1.3)+g*(hasTarget?4:2));
     }
     return {e,u,foe,ally,pieces,pod,zones,orders,importance,friendly,odds:faceOdds(u),bound:e.side/2-u.size*.54};
   }
-  function hitValue(c,v,n){
+  function hitValue(c,v,n,source=c.u){
     if(!v)return 0;
+    n=S.combat.damageAmount(source,v,n);
     const hp=v.hp+v.shield;
     // Finishing a piece before its next activation saves a whole incoming action.
     return (Math.min(n,hp)+Math.min(1,n/hp)*.7+(n>=hp?2.8:0))*c.importance.get(v);
@@ -63,20 +64,21 @@
       const d=distance(x,z,o),r=reach(d,o.radius);
       if(!r)continue;
       if(o.shape==="fan"&&d>.01&&((x-o.x)*o.dx+(z-o.z)*o.dz)/d<o.cone)continue;
-      loss+=r*o.damage*o.urgency*(o.shape==="target"?.63:1);
+      loss+=r*S.combat.damageAmount(o.owner,c.u,o.damage)*o.urgency*(o.shape==="target"?.63:1);
     }
-    for(const f of c.e.fires)loss+=2*reach(distance(x,z,f),f.radius)/(1+.12*Math.max(0,f.next-c.e.time));
+    for(const f of c.e.fires)loss+=S.combat.damageAmount(null,c.u,2)*reach(distance(x,z,f),f.radius)/(1+.12*Math.max(0,f.next-c.e.time));
     return loss;
   }
   function placement(c,x,z){
     const {u,foe,ally,odds:[b,s,g]}=c;
+    const ultBonus=u.eidolon>=5?2:0;
     let near=null,far=null,d=Infinity,furthest=-1,area=0,areaH=0,haste=0,allHeal=0;
     let shield=null,injured=null,sd=Infinity,hd=Infinity;
     for(const v of foe){
       const l=distance(x,z,v);
       if(l<d){near=v;d=l}if(l>furthest){far=v;furthest=l}
       const inside=reach(l,4.1);
-      if(inside){area+=inside*hitValue(c,v,3);areaH+=inside*hitValue(c,v,u.strength+(v.hp*2>=v.maxHp?2:0));}
+      if(inside){area+=inside*hitValue(c,v,3+ultBonus);areaH+=inside*hitValue(c,v,u.strength+(v.hp*2>=v.maxHp?2:0));}
     }
     if(u.hp<u.maxHp){injured=u;hd=0}
     for(const v of ally){
@@ -84,31 +86,31 @@
       if(l<sd){shield=v;sd=l}
       if(v.hp<v.maxHp&&l<hd){injured=v;hd=l}
       if(v.kind==="die"&&!v.haste)haste+=reach(l,5.8)*clamp((v.next-c.e.time)/4,0,2);
-      if(v.hp<v.maxHp)allHeal+=reach(l,5.8)*healValue(c,v,u.strength+3);
+      if(v.hp<v.maxHp)allHeal+=reach(l,5.8)*healValue(c,v,u.strength+3+ultBonus);
     }
     let skill=0,ultimate=0;
     switch(u.name){
       case "三月七":{
         const target=shield||u;
-        const incoming=c.orders.reduce((n,o)=>n+(o.targets.includes(target.id)?o.damage*o.urgency:0),0);
+        const incoming=c.orders.reduce((n,o)=>n+(o.targets.includes(target.id)?S.combat.damageAmount(o.owner,target,o.damage)*o.urgency:0),0);
         const worth=target===c.pod?1.7:1;
         skill=Math.max(0,u.strength+(target!==u?u.ring:0)-target.shield)*worth*(.42+Math.min(1.6,incoming/3));
         ultimate=area+(near&&d<4.1?2.2:0);break;
       }
       case "丹恒":
         skill=hitValue(c,near,u.strength+Number(u.cone>0))+(near&&!near.slow?1.7*reach(d,3.6):0);
-        ultimate=hitValue(c,far,far?.slow?8:6);break;
+        ultimate=hitValue(c,far,(far?.slow?8:6)+ultBonus);break;
       case "黑塔":
-        skill=areaH;ultimate=area*1.65;break;
+        skill=areaH;ultimate=area*(ultBonus?7/5:1.65);break;
       case "艾丝妲":
         skill=hitValue(c,near,u.strength+Number(u.cone>0))+(near?1.8:0);ultimate=1+haste*1.7;break;
       case "娜塔莎":
         skill=injured?healValue(c,injured,u.strength)+(injured.kind==="die"&&injured.healTicks===0?1:0):0;
-        ultimate=allHeal+healValue(c,u,u.strength+3);break;
+        ultimate=allHeal+healValue(c,u,u.strength+3+ultBonus);break;
       case "开拓者":{
-        const a=hitValue(c,near,u.strength+Number(u.cone>0)), f=hitValue(c,near,u.strength+4);
+        const a=hitValue(c,near,u.strength+Number(u.cone>0)), f=hitValue(c,near,u.strength+4+ultBonus);
         let splash=0,wider=0;
-        if(near)for(const v of foe)if(v!==near){const gap=distance(near.x,near.z,v);splash+=reach(gap,2.7)*hitValue(c,v,2);wider+=reach(gap,3.8)*hitValue(c,v,4)}
+        if(near)for(const v of foe)if(v!==near){const gap=distance(near.x,near.z,v);splash+=reach(gap,2.7)*hitValue(c,v,2);wider+=reach(gap,3.8)*hitValue(c,v,4+ultBonus)}
         skill=reach(d,5.2)*(a+splash);ultimate=reach(d,7.5)*(f+wider);break;
       }
     }
@@ -160,7 +162,7 @@
           if(along2<=0||along2>push+v.radius+w.radius)continue;
           const t2=Math.min(push,along2),gap2=distance(v.x+t2*dx,v.z+t2*dz,w);
           const chance2=clamp((v.radius+w.radius+.35-gap2)/.9,0,1)*clamp(p/.38,0,1);
-          gain+=chance2*(hitValue(c,v,2)+hitValue(c,w,2))*.66;
+          gain+=chance2*(hitValue(c,v,2,null)+hitValue(c,w,2,null))*.66;
         }
         for(const a of c.zones){
           if(!a.foes.includes(v))continue;
@@ -349,7 +351,8 @@
           const urgency=1/(1+.38*Math.max(0,v.next-e.time));
           for(const id of order.targets){
             const target=e.index.get(id),hp=target.hp+target.shield;
-            const risk=Math.min(order.damage,hp)*.50+(order.damage>=hp?6:0);
+            const damage=S.combat.damageAmount(v,target,order.damage);
+            const risk=Math.min(damage,hp)*.50+(damage>=hp?6:0);
             score-=urgency*risk*(target.kind==="pod"?2.4:1);
           }
         }
@@ -373,7 +376,7 @@
     return score;
   }
   function shouldSearch(c){
-    if(c.e.mode==="镜")return true;
+    if(c.e.mode==="镜" || c.u.eidolon>0)return true;
     const low=c.u.hp+c.u.shield<=c.u.maxHp*.55;
     const threatened=c.orders.some(o=>o.targets.length&&o.owner.next-c.e.time<4);
     return low||threatened||c.e.mode==="舱"||c.e.mode==="精"||c.e.mode==="首"||

@@ -12,11 +12,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
     "index.html", "游玩说明.md", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
-    "scripts/package_release.py",
+    "scripts/package_release.py", "scripts/plot_progression_curve.py",
 )
 FILE_TYPES = {
     "demo": {".html", ".js", ".css"},
-    "station": {".js", ".cjs", ".css", ".md", ".txt", ".webp"},
+    "station": {".js", ".cjs", ".css", ".md", ".txt", ".png", ".webp"},
     "完整游戏设计": {".html", ".md", ".json", ".jpg", ".png"},
     "tests": {".cjs", ".py", ".md"},
 }

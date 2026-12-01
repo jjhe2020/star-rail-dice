@@ -237,12 +237,12 @@
       const actor=this.snap.get(e.actor),target=this.snap.get(e.target);
       if(e.type==="face"&&actor)actor.face=e.face;
       if(e.type==="energy"&&target)target.energy=e.energyAfter;
-      if(e.type==="heal"&&target)target.hp=Math.min(target.maxHp,target.hp+e.amount);
+      if(e.type==="heal"&&target)target.hp=Math.min(target.maxHp,S.combat.round(target.hp+e.amount));
       if(e.type==="shield"&&target)target.shield=e.amount;
       if(e.type==="hit"&&target){
         const blocked=Math.min(target.shield||0,e.amount);
-        target.shield=(target.shield||0)-blocked;
-        target.hp=Math.max(0,target.hp-e.amount+blocked);
+        target.shield=S.combat.round((target.shield||0)-blocked);
+        target.hp=Math.max(0,S.combat.round(target.hp-e.amount+blocked));
       }
       if(e.type==="objective"&&this.layout.route){
         const idx=this.layout.route.findIndex(([x,z])=>Math.abs(x-e.x)+Math.abs(z-e.z)<.001);
