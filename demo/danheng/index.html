@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d23">
+  <base href="../../">
+  <title>丹恒试招 · 空间站撤离</title>
+  <link rel="icon" href="完整游戏设计/美术/头像/丹恒.png">
+  <link rel="stylesheet" href="station/battle.css">
+  <link rel="stylesheet" href="demo/danheng/demo.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="游戏导航">
+      <div class="identity"><img src="完整游戏设计/美术/行迹/丹恒/破敌锋芒.png" alt=""><span>空间站撤离</span><small>本地演示</small></div>
+      <a href="index.html?practice=danheng">投骰试玩 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <main>
+      <header class="title-block">
+        <p class="discipline"><span aria-hidden="true">✦</span> 风属性 <i></i> 巡猎</p>
+        <h1>丹恒<span>角色试招</span></h1>
+      </header>
+      <div class="workspace">
+        <section class="stage" aria-label="实战棋盘">
+          <div class="stage-bar">
+            <h2><span class="beacon" aria-hidden="true"></span>试招场</h2>
+            <div class="stage-tools">
+              <button type="button" id="sound" aria-label="静音" aria-pressed="true">声音开</button>
+              <button type="button" id="pause" disabled>暂停</button>
+            </div>
+          </div>
+          <div class="board"><canvas id="arena" aria-label="丹恒与虚卒的试招棋盘"></canvas></div>
+          <div class="target">
+            <img src="完整游戏设计/美术/敌人/虚卒•践踏者.png" alt="">
+            <div class="target-stats">
+              <div class="target-line"><strong>虚卒 · 践踏者</strong><span id="target-status"></span><span id="hp"></span></div>
+              <progress id="health" aria-label="目标生命" max="1" value="1"></progress>
+            </div>
+            <button id="reset" type="button">重置目标</button>
+          </div>
+        </section>
+        <section class="commands" aria-labelledby="skills-title">
+          <div class="command-head">
+            <img src="完整游戏设计/美术/角色/丹恒.png" class="hero-art" alt="">
+            <h2 id="skills-title">云骑枪术</h2>
+          </div>
+          <div class="skills" id="skills"></div>
+          <label class="motion-option" id="motion-option" hidden><input id="full-motion" type="checkbox"> 播放完整模型动作</label>
+          <button type="button" class="sequence" id="sequence" disabled><span aria-hidden="true">▷</span> 连续试招</button>
+          <p id="feedback" role="status" aria-live="polite">正在准备丹恒的动作…</p>
+          <button id="retry" class="retry" type="button" hidden>重试加载</button>
+        </section>
+      </div>
+    </main>
+    <footer>角色及模型版权 © miHoYo <i></i> 模型编辑：神帝宇 <i></i> 试招动作由本项目制作</footer>
+  </div>
+  <div id="cinema" class="bs-cinema" hidden></div>
+  <dialog id="pause-dialog" aria-labelledby="pause-title">
+    <h2 id="pause-title">演出已暂停</h2>
+    <button id="resume" type="button">继续演出</button>
+  </dialog>
+  <noscript>请启用 JavaScript 体验丹恒试招。</noscript>
+  <script src="station/levels.js"></script>
+  <script src="station/difficulty.js"></script>
+  <script src="station/vendor/cannon.min.js"></script>
+  <script src="station/physics.js"></script>
+  <script src="station/combat-rules.js"></script>
+  <script src="station/engine.js"></script>
+  <script src="station/arena.js"></script>
+  <script src="station/cast-soundbank.js"></script>
+  <script src="station/battle-voices.js"></script>
+  <script src="station/battle-screen.js"></script>
+  <script src="station/cast-loader.js"></script>
+  <script src="demo/danheng/demo.js"></script>
+</body>
+</html>

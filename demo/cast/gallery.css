@@ -1,0 +1,27 @@
+.identity img { width: 30px; height: 30px; object-fit: cover; border-radius: 50%; }
+.title-block { padding-block: clamp(14px,2.5vh,28px); }
+#hero-name { font-weight: inherit; }
+.roster { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; margin-bottom: 12px; }
+.roster button { display: flex; gap: 8px; align-items: center; min-height: 46px; min-width: 0; padding: 3px 9px; background: #1a2d33; border: 1px solid var(--line); color: var(--quiet); font-size: 13px; }
+.roster button[aria-pressed=true] { border-color: var(--mint); color: var(--paper); background: #27443f; }
+.roster button:hover:enabled { border-color: #91b7a7; }
+.roster img { width: 34px; height: 34px; object-fit: contain; }
+.vitals { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.unit { flex: 1 1 130px; min-width: 0; font-size: 11px; }
+.unit strong { color: var(--paper); font-weight: 600; }
+.unit .value { color: var(--quiet); }
+.unit span { font-variant-numeric: tabular-nums; }
+.unit progress { margin-top: 4px; height: 3px; }
+.unit[data-side="0"] progress::-webkit-progress-value { background: var(--mint); }
+.unit[data-side="0"] progress::-moz-progress-bar { background: var(--mint); }
+.unit small { color: #f0c697; font-size: 10px; }
+#arena { height: clamp(315px,43vh,510px); }
+@media (max-width:720px) {
+  .roster { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .roster button { min-height: 37px; justify-content: center; padding: 2px 4px; }
+  .roster img { width: 25px; height: 25px; }
+  .stage-tools { gap: 6px; }
+  #arena { height: clamp(220px,36svh,350px); }
+  .vitals { padding: 6px 8px; gap: 6px 8px; }
+  .unit { flex-basis: 92px; }
+}

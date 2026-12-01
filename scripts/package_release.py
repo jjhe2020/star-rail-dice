@@ -15,7 +15,8 @@ ROOT_FILES = (
     "scripts/package_release.py",
 )
 FILE_TYPES = {
-    "station": {".js", ".cjs", ".css", ".md", ".txt"},
+    "demo": {".html", ".js", ".css"},
+    "station": {".js", ".cjs", ".css", ".md", ".txt", ".webp"},
     "完整游戏设计": {".html", ".md", ".json", ".jpg", ".png"},
     "tests": {".cjs", ".py", ".md"},
 }
@@ -66,7 +67,7 @@ def package(version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", nargs="?", default="v1.0.0", help="release tag, e.g. v1.0.0")
+    parser.add_argument("version", nargs="?", default="v1.1.0", help="release tag, e.g. v1.1.0")
     args = parser.parse_args()
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", args.version):
         parser.error("expected a version tag such as v1.0.0 or v1.0.0-rc.1")

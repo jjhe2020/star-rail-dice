@@ -14,6 +14,7 @@
   const img=(kind,name,skill)=>`<img src="${h(S.art(kind,name,skill))}" alt="${h(skill||name||'空间站「黑塔」')}" draggable="false">`;
   const button=(action,label,css='',value='',disabled=false)=>`<button type="button" class="${css}" data-action="${action}" data-value="${h(value)}" ${disabled?'disabled':''}>${h(label)}</button>`;
   let screen=null,busy=false,settlement=null,remotePending=false,toastTimer;
+  const danHengPractice=new URLSearchParams(location.search).get('practice')==='danheng';
   function toast(text){toastNode.textContent=text;toastNode.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove('show'),3600)}
   function refreshScale(){document.documentElement.style.setProperty('--text-zoom',store.settings.fontScale/100);document.body.classList.toggle('reduce',!!store.settings.reducedMotion)}
   function closeDialog(){if(overlay.open)overlay.close();delete overlay.dataset.transit}
@@ -70,7 +71,7 @@
   });
   function title(){
     const s=store.state;
-    return topbar(true)+`<main class="title-scene">${starfield()}<div class="orbit" aria-hidden="true"></div><div class="cover-art">${img('portrait','三月七')}</div><div class="title-wrap"><div class="title-copy"><p class="kicker ivory">空间站「黑塔」　/　撤离演算</p><h1>空间站<br><em>撤离</em></h1><p class="tagline">投出一枚角色骰，撞翻同伴，<br>为最后一班撤离车打开通路。</p>${s?'':difficultyPicker('newDifficulty')}<div class="launch">${button(s?'resume':'new',s?(s.phase==='complete'?'查看撤离记录　 →':'继续旅程　 →'):'进入空间站　 →','gold')}${button('practice-menu','单场练习','ghost')}${s?button('new-preview','新旅程','ghost'):''}</div>${s?`<p class="saved">●　已保存 · ${journeyDifficulty(s)} · 第 ${s.batch} 批 / ${phaseLabel[s.phase]}</p>`:''}${warning()}</div><div class="title-bottom"><div class="trip">${J.zones.map((z,i)=>`<span><i>${['Ⅰ','Ⅱ','Ⅲ'][i]}</i>${z}</span>`).join('')}</div><p>单人战术　·　鼠标 / 触屏 / 键盘</p></div></div></main>`;
+    return topbar(true)+`<main class="title-scene">${starfield()}<div class="orbit" aria-hidden="true"></div><div class="cover-art">${img('portrait','三月七')}</div><div class="title-wrap"><div class="title-copy"><p class="kicker ivory">空间站「黑塔」　/　撤离演算</p><h1>空间站<br><em>撤离</em></h1><p class="tagline">投出一枚角色骰，撞翻同伴，<br>为最后一班撤离车打开通路。</p>${s?'':difficultyPicker('newDifficulty')}<div class="launch">${button(s?'resume':'new',s?(s.phase==='complete'?'查看撤离记录　 →':'继续旅程　 →'):'进入空间站　 →','gold')}${button('practice-menu','单场练习','ghost')}${button('cast-gallery','角色试招','ghost')}${s?button('new-preview','新旅程','ghost'):''}</div>${s?`<p class="saved">●　已保存 · ${journeyDifficulty(s)} · 第 ${s.batch} 批 / ${phaseLabel[s.phase]}</p>`:''}${warning()}</div><div class="title-bottom"><div class="trip">${J.zones.map((z,i)=>`<span><i>${['Ⅰ','Ⅱ','Ⅲ'][i]}</i>${z}</span>`).join('')}</div><p>单人战术　·　鼠标 / 触屏 / 键盘</p></div></div></main>`;
   }
   function shell(inner){return topbar()+`<main class="desk">${warning()}${inner}</main>`}
   function teamStrip(s){return '<div class="party-mini">'+s.members.map(m=>`<span title="${m.name} · 等级 ${m.level}">${img('avatar',m.name)}<small>${m.level}</small></span>`).join('')+'</div>'}
@@ -190,6 +191,7 @@
     if(a==='new-preview'){dialog('开始新的撤离旅程？',difficultyPicker('newDifficulty')+'<p>新的旅程将替换本次撤离记录。界面设置与已读教程会保留。</p>'+button('new','重新出发','primary'));return}
     if(a==='resume'){resume();return}
     if(a==='practice-menu'){toPage('practice');return}
+    if(a==='cast-gallery'){location.href='demo/cast/index.html';return}
     if(a==='practice-start'){view.practiceBoard=v;toPage('practice-fight');return}
     if(a==='board'){toPage('board');return}
     if(a==='armory'){toPage('armory');return}
@@ -215,5 +217,11 @@
   });
   overlay.addEventListener('input',e=>{if(!e.target.closest('#prefs'))return;const el=e.target,val=el.type==='checkbox'?el.checked:Number(el.value);setPrefs({[el.name]:val});if(el.nextElementSibling?.tagName==='OUTPUT')el.nextElementSibling.textContent=val+'%'});
   store.onRemote=async()=>{if(remotePending)return;remotePending=true;try{await store.queue;const rev=store.revision;await store.reload();if(store.revision!==rev){toast('本趟已在另一个页面更新。');if(!['title','practice','practice-fight','practice-result'].includes(view.page))resume();else if(view.page==='title')render()}}finally{remotePending=false}};
-  store.open().then(()=>{let active=false;try{active=store.session?.getItem('station.view.active')==='1'}catch{}if(active&&store.state)resume();else render()}).catch(err=>{app.textContent='空间站启动失败。'+err.message});
+  store.open().then(async()=>{
+    if(danHengPractice){
+      toPage('practice');return;
+    }
+    let active=false;try{active=store.session?.getItem('station.view.active')==='1'}catch{}
+    if(active&&store.state)resume();else render();
+  }).catch(err=>{app.textContent='空间站启动失败。'+err.message});
 })();

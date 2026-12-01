@@ -13,7 +13,7 @@
     return events.map(event=>{
       const e={...event},actor=units.get(e.actor);
       if(e.type==="skill"&&die(actor||{})){
-        cast={name:e.name,actor:e.actor,tier:e.category,hero:actor.name,count:0,previous:null};
+        cast={name:e.name,actor:e.actor,tier:e.category,hero:actor.name,count:0,previous:null,release:e};
         e.ultimate=e.category==="终";
       }else if(["enemy","throw","face","fire","lift","turn","blocked","charge","contact"].includes(e.type)){
         cast=e.type==="contact"&&e.name==="破敌锋芒"&&die(actor||{})?
@@ -21,6 +21,11 @@
       }
       if(cast&&e.actor===cast.actor&&impactTypes.has(e.type)&&(e.type==="status"||e.name===cast.name)){
         e.castName=cast.name;e.tier=cast.tier;e.hero=cast.hero;e.impactIndex=cast.count++;
+        if(cast.release){
+          const recipient={id:e.target,x:e.x,z:e.z};
+          (cast.release.motionTargets ||= []).push({...recipient,type:e.type});
+          cast.release.motionTarget ||= recipient;
+        }
         if(cast.name==="流星群落"){e.previous=cast.previous;cast.previous=e.target}
       }
       return e;
@@ -86,7 +91,7 @@
         this.canvas.width=Math.round(this.w*dpr);this.canvas.height=Math.round(this.h*dpr);
       }
       this.dpr=dpr;const span=this.sides*(this.c+this.s);
-      this.scale=Math.max(.01,Math.min((this.w-18)/(span+1.5),(this.h-18)/(span*this.elev+2.6)));
+      this.scale=Math.max(.01,Math.min((this.w-18)/(span+1.5),(this.h-18)/(span*this.elev+2.6)))*(this.opts.zoom||1);
       this.cx=this.w/2;this.cy=this.h/2+this.scale*.58;
     }
     proj(x,y,z){return [this.cx+this.scale*(x*this.c-z*this.s),this.cy+this.scale*((x*this.s+z*this.c)*this.elev-y*this.liftScale)]}
@@ -227,7 +232,7 @@
       if(!this.playback)return;
       const old=this.playback;this.playback=null;this.poses=null;if(old.cutin)old.options.onCutin?.(null);old.resolve();
     }
-    skipCutin(){if(this.playback?.cutin){this.playback.cutin.spent=this.playback.cutin.length;this.invalidate()}}
+    skipCutin(){if(this.playback?.cutin){this.playback.cutin.skipped=true;this.playback.cutin.spent=this.playback.cutin.length;this.invalidate()}}
     applyEvent(e){
       const actor=this.snap.get(e.actor),target=this.snap.get(e.target);
       if(e.type==="face"&&actor)actor.face=e.face;
@@ -251,28 +256,79 @@
       if(this.paused)return;
       const rate=p.options.presentationSpeed?.()||1;
       if(p.cutin){
-        const cut=p.cutin;cut.spent+=delta*rate;
+        const cut=p.cutin, speech=cut.speech;
+        const audioTime=!cut.skipped?speech?.clock?.():null;
+        cut.spent=audioTime!=null?Math.max(cut.spent,(audioTime-speech.began)*1000*rate):cut.spent+delta*rate;
         if(cut.spent<cut.length){p.options.onCutin?.(cut.event,cut.spent/cut.length);return}
         p.options.onCutin?.(null);p.cutin=null;
+        if(!cut.skipped&&speech?.clock&&Number.isFinite(speech.contactAt))
+          p.voicedCast={event:cut.event,speech};
+      }
+      if(p.motion){
+        // Give each authored bounce a visible contact frame even on a slow
+        // display at 4×. Resume the clip clock after the hit is delivered.
+        const nextContact=p.motion.clip.hitTimes?.[p.motion.nextHit||0];
+        const speech=p.motion.speech;
+        if(speech&&speech.rate!==rate)p.motion.speech=null;
+        const audioTime=p.motion.speech&&p.motion.spent<p.motion.clip.impact?speech.clock():null;
+        // A busy canvas can miss several frames while audio keeps playing.
+        // Use the same clock as the cut-in up to contact, then recover normally.
+        const advanced=audioTime!=null?Math.max(p.motion.spent,p.motion.clip.impact+(audioTime-speech.contactAt)*1000*rate):
+          p.motion.spent+delta*rate;
+        p.motion.spent=p.motion.spent<nextContact?Math.min(advanced,nextContact):advanced;
+        if(p.motion.spent<p.motion.clip.impact)return;
+        if(p.motion.spent>=p.motion.clip.duration){
+          // A slow frame at 4× can cross both contact and recovery at once.
+          // Keep the clip through its recorded hit before releasing the actor.
+          if(p.eventIndex===p.motionIndex)p.motion.spent=p.motion.clip.impact;
+          else p.motion=null;
+        }
       }
       if(p.hold>0){p.hold=Math.max(0,p.hold-delta*rate);if(p.hold>0)return}
-      let t=Math.min(p.duration,p.elapsed+delta/1000*(speed||1));
+      // Hold simulation time on the cast. Its recorded hits land at the authored
+      // contact frame, and the next cast waits for the current recovery to finish.
+      let t=p.motion?p.elapsed:Math.min(p.duration,p.elapsed+delta/1000*(speed||1));
       while(p.eventIndex<p.events.length&&p.events[p.eventIndex].t<=t+.000001){
         const event=p.events[p.eventIndex];
-        if(event.ultimate&&p.options.onCutin&&p.presented!==p.eventIndex){
-          p.presented=p.eventIndex;p.cutin={event,spent:0,length:p.options.reducedMotion?215:1250};
-          p.options.onCutin(event,0);t=event.t;break;
+        if(p.motion && event.type==="skill" && p.motionIndex!==p.eventIndex)break;
+        if(p.motion && event.type==="hit" && p.motion.event.name===event.castName &&
+          p.motion.spent<p.motion.clip.hitTimes?.[event.impactIndex])break;
+        if(event.type==="skill" && p.motionIndex!==p.eventIndex){
+          const hero=this.snap.get(event.actor)?.name;
+          if(p.presented!==p.eventIndex){
+            if(p.options.dialoguePlaying?.()){t=event.t;break}
+            if(event.ultimate&&p.options.onCutin){
+              p.presented=p.eventIndex;p.cutin={event,spent:0,length:p.options.reducedMotion?215:1250};
+              p.options.onCutin(event,0);t=event.t;break;
+            }
+            p.options.onCastVoice?.(hero,event.category);
+          }
+          const clip=!p.options.reducedMotion && this.castMotions?.[hero]?.[event.category];
+          if(clip){
+            p.motionIndex=p.eventIndex;p.motion={clip,event,spent:0};
+            if(p.voicedCast?.event===event)p.motion.speech=p.voicedCast.speech;
+            p.voicedCast=null;
+            p.options.onMotionStart?.(hero,event.category,clip,rate);t=event.t;break;
+          }
         }
         p.eventIndex++;this.applyEvent(event);
         if(impactTypes.has(event.type)||["charge","contact","objective","enemy","fire"].includes(event.type)){
           const duration=p.options.reducedMotion?260:event.tier==="终"?920:event.tier==="技"?730:550;
-          this.effects.push({event,start:this.fxTime,duration,reduced:!!p.options.reducedMotion});
+          const modelStrike=p.motion && p.motion.event.actor===event.actor && p.motion.event.name===event.castName;
+          if(modelStrike){
+            (p.motion.contacts ||= []).push({event,at:p.motion.spent});
+            if(event.type==="hit"&&p.motion.clip.hitTimes)p.motion.nextHit=event.impactIndex+1;
+          }
+          if(modelStrike && event.hero==="丹恒" && event.tier==="终" && event.type==="hit" &&
+            event.impactIndex===0 && event.target===p.motion.event.motionTarget?.id)event.modelImpact=true;
+          this.effects.push({event,start:this.fxTime,duration,reduced:!!p.options.reducedMotion,modelStrike});
         }
         p.options.onEvent?.(event);
-        if(event.tier && (event.tier==="终" || event.castName==="流星群落")){
+        const baseBounce=event.castName==="流星群落"&&!p.motion?.clip.hitTimes;
+        if(event.tier && (event.tier==="终" || baseBounce)){
           const nextImpact=p.events.slice(p.eventIndex).find(e=>e.type!=="energy"&&e.type!=="defeat");
           const last=nextImpact?.castName!==event.castName||nextImpact.actor!==event.actor;
-          if(last||event.castName==="流星群落"){
+          if(last||baseBounce){
             p.hold=p.options.reducedMotion?40:event.tier==="终"?530:165;t=event.t;break;
           }
         }
@@ -291,7 +347,8 @@
         }
       }
       p.options.onTime?.(t);
-      if(!p.hold&&!p.cutin&&p.eventIndex===p.events.length&&p.elapsed>=p.duration)this.stopPlayback();
+      if(!p.hold&&!p.cutin&&!p.motion&&p.eventIndex===p.events.length&&p.elapsed>=p.duration&&
+        !(p.options.waitForDialogueEnd&&p.options.dialoguePlaying?.()))this.stopPlayback();
     }
     destroy(){
       this.dead=true;this.abort.abort();this.observer.disconnect();cancelAnimationFrame(this.raf);this.stopPlayback();this.images.clear();this.textures.clear();
@@ -302,22 +359,39 @@
       if(!this.paused&&!this.playback?.cutin)this.fxTime+=clamp(now-this.lastPaint,0,120)*rate;
       this.lastPaint=now;this.playbackFrame(now);
       const g=this.g;g.setTransform(this.dpr,0,0,this.dpr,0,0);g.clearRect(0,0,this.w,this.h);g.lineJoin="round";g.lineCap="round";
+      const motion=this.playback?.motion;
+      const camera=motion?.clip.camera?.(this,motion);
+      if(camera){
+        const {cx,cy,scale,c,s,elev,liftScale}=this;
+        Object.assign(this,camera);
+        try{this.drawBoard(motion)}
+        finally{Object.assign(this,{cx,cy,scale,c,s,elev,liftScale})}
+      }else this.drawBoard(motion);
+      if(this.playback||this.effects.length)this.invalidate();
+    }
+    drawBoard(motion){
+      const g=this.g;
       this.hits=[];this.labels=[];this.drawFloor();this.drawRim();this.drawZones();
       const entities=[];
       const records=this.poses?Array.from(this.poses.values()).map(p=>({...this.snap.get(p.id),...p})):Array.from(this.snap.values()).filter(u=>u.hp>0&&!u.held);
       this.drawn=new Map(records.map(u=>[u.id,u]));
-      for(const u of records){if(u.kind)this.shadow(u)}
+      if(motion)motion.clip.drawGround?.(this,motion);
+      const visible=motion?records.filter(u=>u.id!==motion.event.actor):records;
+      for(const u of visible){if(u.kind)this.shadow(u)}
       for(const [x,z,r] of this.layout.pillars||[])entities.push({x,z,r,kind:"pillar",y:1.4});
-      entities.push(...records.filter(u=>u.kind));
+      entities.push(...visible.filter(u=>u.kind));
       entities.sort((a,b)=>(a.x*this.s+a.z*this.c)-(b.x*this.s+b.z*this.c)||a.y-b.y);
       for(const u of entities){
+        const react=motion?.clip.react && u.id!=null && u.id===motion.event.motionTarget?.id;
+        if(react){g.save();motion.clip.react(this,motion)}
         if(u.kind==="pillar")this.pillar(u,records);else if(die(u))this.dice(u);else this.token(u);
+        if(react)g.restore();
       }
       this.placeLabels();
       if(this.aim||this.hint)this.drawAim(this.aim||this.hint);
+      if(motion)motion.clip.draw(this,motion);
       this.effects=this.effects.filter(f=>this.fxTime-f.start<f.duration).slice(-25);
       for(const fx of this.effects)this.effect(fx,this.fxTime);
-      if(this.playback||this.effects.length)this.invalidate();
     }
     disk(x,z,r,y,fill,stroke,width=1){
       const [px,py]=this.proj(x,y,z),g=this.g;
@@ -604,7 +678,8 @@
       const left=clamp(px-w/2,3,this.w-w-3), top=clamp(py-39,2,this.h-22);
       capsule(g,left,top,w,20,3,"#10232ae8","#8dcbbd");this.text(left+w/2,top+10,t,"#e3f6d9",11,true);
     }
-    heroImpact(e,from,x,y,t,reduced){
+    heroImpact(e,from,x,y,t,reduced,modelStrike){
+      if(modelStrike && (e.hero==="丹恒"||e.hero==="黑塔") && e.tier==="终")return;
       const g=this.g,grade=e.tier==="终"?1.5:e.tier==="技"?1.08:.73;
       const size=clamp(this.scale,16,53)*grade*(reduced?.73:1);
       const colors={
@@ -659,7 +734,7 @@
         }else{beam(light,4);beam("#ffffff",1.2);if(t>.18)star(x,y,size*.38*pulse,accent)}
       }else if(e.hero==="丹恒"){
         const a=Math.atan2(dy,dx),vx=Math.cos(a),vy=Math.sin(a),nx=-vy,ny=vx;
-        if(t<.72){
+        if(t<.72 && !modelStrike){
           const tip=clamp(t/.36,0,1),cx=sx+dx*tip,cy=sy+dy*tip,L=size*(ult?1.06:.58),wide=size*(ult?.13:.08);
           polygon(g,[[cx+vx*L,cy+vy*L],[cx+nx*wide,cy+ny*wide],[cx-vx*L*1.6,cy-vy*L*1.6],[cx-nx*wide,cy-ny*wide]],light+"cf","#e6fff2",1);
           beam(light,ult?3:1.8,.38,-3);if(!basic)beam("#9ee8d6",1,.40,5);
@@ -727,7 +802,7 @@
       const [x,y]=this.proj(where.x,(where.y||.5)+.45,where.z);
       if(e.hero){
         const origin=this.drawn.get(e.previous)||this.snap.get(e.previous)||src||where;
-        this.heroImpact(e,this.proj(origin.x,(origin.y||.5)+.51,origin.z),x,y,life,fx.reduced);
+        this.heroImpact(e,this.proj(origin.x,(origin.y||.5)+.51,origin.z),x,y,life,fx.reduced,fx.modelStrike);
       }else if(hit&&src&&dst&&src.id!==dst.id&&life<.45){
         const from=this.proj(src.x,src.y||.6,src.z),to=this.proj(dst.x,dst.y||.6,dst.z);
         path(g,[from,to],(src.side===1?"#e39c93":colorOf[src.name])||ink,Math.max(1,2*(1-life)));this.disk(dst.x,dst.z,(dst.radius||.55)+life*.9,.09,null,ink,1.8);

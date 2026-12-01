@@ -92,17 +92,22 @@
   }
 
   class BattleSound {
-    constructor(settings) { this.settings=settings; this.ctx=null; this.voices=[]; this.paused=false; this.lastHit=-2; }
+    constructor(settings) {
+      this.settings=settings;this.ctx=null;this.voices=[];this.paused=false;this.lastHit=-2;
+      this.speed=1;this.lead=null;this.dialogue=null;
+    }
     enable() {
-      if(this.settings.muted || this.paused) return;
+      if(this.paused) return;
       const Audio = window.AudioContext || window.webkitAudioContext;
       if(!Audio) return;
       try {
         if(!this.ctx){
           this.ctx=new Audio();
-          this.mix=this.ctx.createGain(); this.mix.connect(this.ctx.destination);
-          this.bed=this.ctx.createGain(); this.bed.connect(this.mix);
+          this.mix=this.ctx.createGain(); this.mix.gain.value=0;this.mix.connect(this.ctx.destination);
+          this.bed=this.ctx.createGain();this.bed.gain.value=0;this.bed.connect(this.mix);
           this.effects=this.ctx.createGain(); this.effects.connect(this.mix);
+          this.castBus=this.ctx.createGain();this.castBus.connect(this.mix);
+          this.voiceBus=this.ctx.createGain();this.voiceBus.connect(this.mix);
           for(const pitch of [98,147.2]){
             const osc=this.ctx.createOscillator(); osc.type='sine'; osc.frequency.value=pitch; osc.connect(this.bed); osc.start(); this.voices.push(osc);
           }
@@ -116,7 +121,130 @@
       const t=this.ctx.currentTime;
       this.mix.gain.setTargetAtTime(this.settings.muted||this.paused?0:this.settings.master/100,t,.025);
       this.bed.gain.setTargetAtTime(.016*this.settings.music/100,t,.08);
-      this.effects.gain.setTargetAtTime(.15*this.settings.sfx/100,t,.02);
+      const level=this.settings.sfx/100, fade=this.dialogue ? .025 : .11;
+      this.effects.gain.setTargetAtTime((this.dialogue ? .09 : .15)*level,t,fade);
+      this.castBus.gain.setTargetAtTime((this.dialogue ? .31 : .82)*level,t,fade);
+      this.voiceBus.gain.setTargetAtTime(.94*level,t,.02);
+    }
+    setPaused(paused) {
+      if(this.paused===paused)return;
+      this.paused=paused;this.apply();
+      // Freeze the sample read heads (including impact tails) with the board.
+      if(this.ctx)(paused?this.ctx.suspend():this.ctx.resume()).catch(()=>{});
+    }
+    async prepare(heroes) {
+      if(!this.ctx||!heroes.length)return;
+      await Promise.allSettled([Station.castAudio?.prepare(this.ctx,heroes),
+        Station.battleVoices?.prepare(this.ctx,heroes)]);
+    }
+    dialoguePlaying() {
+      return !!this.dialogue&&this.ctx?.state==='running'&&!this.settings.muted&&
+        this.settings.master>0&&this.settings.sfx>0;
+    }
+    speak(buffer,phase,delay=0) {
+      const ctx=this.ctx,previous=this.dialogue;
+      if(!ctx||!buffer||this.paused||this.settings.muted||!this.settings.master||!this.settings.sfx)return;
+      if(previous){
+        previous.gain.gain.setTargetAtTime(0,ctx.currentTime,.006);
+        previous.source.stop(ctx.currentTime+.027);
+        this.dialogue=null;
+      }
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;
+      source.connect(gain);gain.connect(this.voiceBus);
+      source.onended=()=>{
+        source.disconnect();gain.disconnect();
+        if(this.dialogue?.source===source){this.dialogue=null;this.apply()}
+      };
+      this.dialogue={source,gain,phase};this.apply();
+      const at=ctx.currentTime+Math.max(delay,previous ? .024 : 0);
+      source.start(at);
+    }
+    castVoice(hero,tier) {
+      if(!this.ctx||this.paused||this.settings.muted||!this.settings.master||!this.settings.sfx)return;
+      const phase=({普:'basic',技:'skill',终:'release'})[tier];
+      if(phase)this.speak(Station.battleVoices?.get(this.ctx,hero,phase),phase);
+    }
+    timeVoicedCutin(cut) {
+      const speech=cut.speech;
+      speech.rate=this.speed;
+      speech.began=this.ctx.currentTime-cut.spent/(1000*this.speed);
+      speech.contactAt=speech.began+(cut.length+speech.impact)/(1000*this.speed);
+    }
+    updateUltimate(cut,hero,impact,reduced,closing) {
+      const bank=Station.battleVoices,ctx=this.ctx;
+      if(!cut.speech){
+        const release=ctx&&bank?.get(ctx,hero,'release');
+        if(!release){cut.speech={released:true};return}
+        const accent=bank.accent?.(hero)??release.duration*.8;
+        cut.speech={release,accent,impact};
+        if(!reduced&&ctx.state==='running'){
+          cut.speech.clock=()=>ctx.state==='running' ? ctx.currentTime : null;
+          this.timeVoicedCutin(cut);
+        }
+      }
+      const speech=cut.speech;
+      if(speech.released)return;
+      // Cue just the attack. A long phrase can start inside the fixed portrait;
+      // a short attack cry can begin in the swing. Neither extends the cut-in.
+      const untilHit=((closing?0:Math.max(0,cut.length-cut.spent))+impact)/(1000*this.speed);
+      if(closing||(!reduced&&untilHit<=speech.accent)){
+        speech.released=true;
+        const delay=cut.skipped?0:Math.max(0,untilHit-speech.accent);
+        this.speak(speech.release,'release',delay);
+      }
+    }
+    stopLead(phase) {
+      const voice=this.lead;
+      if(!voice||(phase&&voice.phase!==phase))return;
+      this.lead=null;
+      const t=this.ctx.currentTime;
+      voice.gain.gain.cancelScheduledValues(t);
+      voice.gain.gain.setTargetAtTime(0,t,.006);
+      voice.source.stop(t+.03);
+    }
+    sample(hero,tier,phase,seconds=0,elapsed=0) {
+      const ctx=this.ctx,buffer=ctx&&Station.castAudio?.get(ctx,hero,tier,phase);
+      if(!buffer||this.paused)return false;
+      const isLead=phase==='windup'||phase==='intro';
+      if(isLead)this.stopLead();
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;
+      // At high replay speeds use the attack end of the wind-up. Keep the
+      // weight and pitch of the impact while it still lands on the board frame.
+      const rate=phase==='windup'?Math.min(1.55,this.speed*buffer.duration/seconds):
+        phase==='intro'?Math.min(1.4,this.speed):Math.min(1.22,this.speed**.16);
+      const offset=phase==='windup'?Math.max(0,buffer.duration-(seconds-elapsed)*rate/this.speed):0;
+      source.playbackRate.value=rate;
+      source.connect(gain);gain.connect(this.castBus);
+      if(offset>0){
+        gain.gain.setValueAtTime(0,ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(1,ctx.currentTime+.006);
+      }
+      const voice={source,gain,phase,hero,tier,seconds};
+      source.onended=()=>{
+        source.disconnect();gain.disconnect();if(this.lead===voice)this.lead=null;
+      };
+      source.start(0,Math.min(offset,buffer.duration));
+      if(isLead)this.lead=voice;
+      return true;
+    }
+    setSpeed(rate,motion,cut) {
+      if(rate===this.speed)return;
+      this.speed=rate;
+      if(cut?.speech?.clock&&!cut.skipped)this.timeVoicedCutin(cut);
+      if(this.lead?.phase==='intro')this.lead.source.playbackRate.value=Math.min(1.4,rate);
+      if(this.lead?.phase==='windup'&&motion){
+        // Speed is changed from the pause dialog. Re-cue the remaining stroke
+        // on resume against its exact motion time, without replaying its start.
+        const {hero,tier,seconds}=this.lead;
+        this.stopLead();
+        if(motion.spent<motion.clip.impact)this.sample(hero,tier,'windup',seconds,motion.spent/1000);
+      }
+    }
+    windup(hero,tier,clip,rate) {
+      this.speed=rate;
+      if(clip.impact>0)this.sample(hero,tier,'windup',clip.impact/1000);
     }
     tone(freq, end, length, delay=0, gain=1, wave='sine') {
       if(!this.ctx || this.paused || this.settings.muted) return;
@@ -156,7 +284,40 @@
         if(tier==='技')this.tone(pitch*1.35,pitch*.92,.13,.075,.23,'sine');
       }
     }
-    close(){this.voices.forEach(v=>{try{v.stop()}catch{}}); if(this.ctx)this.ctx.close().catch(()=>{}); this.ctx=null}
+    castImpact(event){
+      if(!event.hero||!event.tier)return;
+      const bounce=event.castName==='流星群落';
+      if(event.impactIndex&&!bounce)return;
+      // Dan Heng's collision talent has its own cue and no cast animation.
+      if(event.castName==='破敌锋芒'){this.cast(event.hero,event.tier);return}
+      this.stopLead('windup');
+      const phase=bounce&&event.impactIndex?'bounce'+event.impactIndex:'impact';
+      if(this.sample(event.hero,event.tier,phase))return;
+      if(!event.modelImpact){
+        this.cast(event.hero,event.tier);
+        return;
+      }
+      if(!this.ctx||this.paused||this.settings.muted)return;
+      this.tone(124,48,.16,0,.55,'sine');
+      this.tone(237,108,.075,.008,.16,'triangle');
+      const ctx=this.ctx,t=ctx.currentTime,duration=.145;
+      if(!this.windBuffer){
+        this.windBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+        const samples=this.windBuffer.getChannelData(0);
+        for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+      }
+      const gust=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),envelope=ctx.createGain();
+      gust.buffer=this.windBuffer;filter.type='bandpass';filter.Q.value=.85;
+      filter.frequency.setValueAtTime(3100,t);
+      filter.frequency.exponentialRampToValueAtTime(780,t+duration);
+      envelope.gain.setValueAtTime(.001,t);
+      envelope.gain.exponentialRampToValueAtTime(.42,t+.013);
+      envelope.gain.exponentialRampToValueAtTime(.001,t+duration);
+      gust.connect(filter);filter.connect(envelope);envelope.connect(this.effects);
+      gust.onended=()=>{gust.disconnect();filter.disconnect();envelope.disconnect()};
+      gust.start(t);
+    }
+    close(){this.stopLead();if(this.dialogue){this.dialogue.source.stop();this.dialogue=null}this.voices.forEach(v=>{try{v.stop()}catch{}}); if(this.ctx)this.ctx.close().catch(()=>{}); this.ctx=null}
   }
 
   class BattleScreen {
@@ -490,9 +651,25 @@
       this.nodes.inputline.textContent=phase==='lift'?'提起当前骰，等待落点':'骰子已出手，棋盘正在结算';
       try{
         if(playback?.frames?.length){
+          const heroes=[...new Set(events.filter(e=>e.type==='skill').map(e=>this.find(e.actor)?.name).filter(Boolean))];
+          const preparing=[this.sound.prepare(heroes)];
+          if(!this.settings.reducedMotion && Station.loadCastMotions){
+            const pack=this.arena.castMotions ||= {};
+            preparing.push(...heroes.filter(name=>!pack[name]).map(async name=>{
+              try{Object.assign(pack,await Station.loadCastMotions([name]))}
+              catch(error){console.warn(name+'模型演出加载失败，使用基础演出',error)}
+            }));
+          }
+          await Promise.all(preparing);
+          if(this.destroyed)return;
+          this.sound.setSpeed(this.playbackSpeed);
           const speed=()=>this.settings.reducedMotion?Math.max(12,playback.duration/.14):this.playbackSpeed;
           await this.arena.play(playback.frames,{speed,events,finalState:this.engine,
             presentationSpeed:()=>this.playbackSpeed,reducedMotion:this.settings.reducedMotion,
+            onCastVoice:(hero,tier)=>this.sound.castVoice(hero,tier),
+            onMotionStart:(...args)=>this.sound.windup(...args),
+            dialoguePlaying:()=>this.sound.dialoguePlaying(),
+            waitForDialogueEnd:!!this.outcome,
             onEvent:showEvent,onCutin:(event,progress)=>this.cutin(event,progress)});
         }
       } finally {
@@ -510,7 +687,14 @@
     }
     cutin(event,progress=0){
       const layer=this.nodes.cinema;
+      const cut=this.arena.playback?.cutin;
+      if(cut&&!cut.speech?.released){
+        const hero=this.find(cut.event.actor)?.name;
+        const windup=this.settings.reducedMotion?0:this.arena.castMotions?.[hero]?.终?.impact||0;
+        this.sound.updateUltimate(cut,hero,windup,this.settings.reducedMotion,!event);
+      }
       if(!event){
+        this.sound.stopLead('intro');
         const hadFocus=layer.contains(document.activeElement);
         layer.hidden=true;layer.replaceChildren();
         if(hadFocus&&this.cinemaFocus?.isConnected)this.cinemaFocus.focus({preventScroll:true});
@@ -533,7 +717,7 @@
         if(this.auto)tools.append(button('停止自动',e=>{this.setAuto(false);e.currentTarget.remove()}));
         tools.append(button('暂停',()=>this.openPause()),button('跳过演出　›',()=>this.arena.skipCutin(),'bs-cinema-skip'));
         layer.replaceChildren(rays,sigil,portrait,text,tools);
-        this.sound.cast(actor.name,'终',true);
+        if(!this.sound.sample(actor.name,'终','intro'))this.sound.cast(actor.name,'终',true);
       }
       const still=this.settings.reducedMotion,entry=still?1:Math.min(1,progress/.18),leave=still?1:Math.min(1,(1-progress)/.18);
       layer.style.setProperty('--vis',still?1:Math.min(.40+.60*entry,leave));
@@ -547,7 +731,7 @@
       if(event.type==='energy'){
         this.root.querySelectorAll('[data-energy-id="'+event.target+'"]').forEach(m=>writeEnergy(m,event.energyAfter,event.maxEnergy));
       }
-      if(event.hero&&event.tier&&(!event.impactIndex||event.castName==='流星群落'))this.sound.cast(event.hero,event.tier);
+      this.sound.castImpact(event);
       const cue=event.hero?null:({
         hit:'hit',contact:'hit',heal:'heal',shield:'heal',charge:'charge',
         objective:'clock',fire:'danger',enemy:'danger'
@@ -756,7 +940,7 @@
       this.cancelPlan();
       clearTimeout(this.autoTimer);
       this.pendingShot=null;this.nodes.tooltip.hidden=true;
-      this.arena.setPaused(true); this.sound.paused=true; this.sound.apply();
+      this.arena.setPaused(true);this.sound.setPaused(true);
       const wrap=this.nodes.modalwrap; wrap.hidden=false;
       const panel=el('section','bs-dialog');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);
       const header=el('header','bs-dialog-head'),close=button('×',()=>this.closeDialog(),'bs-dialog-close');
@@ -769,7 +953,8 @@
     closeDialog(){
       if(!this.dialog)return;
       this.nodes.modalwrap.hidden=true;this.nodes.modalwrap.replaceChildren();this.dialog=null;
-      this.arena.setPaused(false);this.sound.paused=false;this.sound.apply();
+      this.sound.setPaused(false);this.sound.setSpeed(this.playbackSpeed,this.arena.playback?.motion,this.arena.playback?.cutin);
+      this.arena.setPaused(false);
       this.arena.setInspect(null);
       if(!this.busy)this.arena.setState(this.engine,{canAim:!this.outcome&&!this.auto});
       this.scheduleAuto();
@@ -782,5 +967,6 @@
       this.arena?.destroy();this.root.remove();
     }
   }
+  Station.BattleSound=BattleSound;
   Station.BattleScreen=BattleScreen;
 })(globalThis.Station ||= {});

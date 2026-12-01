@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101d23">
+  <base href="../../">
+  <title>角色试招 · 空间站撤离</title>
+  <link rel="icon" href="完整游戏设计/美术/头像/三月七.png">
+  <link rel="stylesheet" href="station/battle.css">
+  <link rel="stylesheet" href="demo/danheng/demo.css">
+  <link rel="stylesheet" href="demo/cast/gallery.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="游戏导航">
+      <div class="identity"><img src="完整游戏设计/美术/场景/空间站「黑塔」.png" alt=""><span>空间站撤离</span><small>本地演示</small></div>
+      <a href="index.html">进入游戏 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <main>
+      <header class="title-block"><p class="discipline" id="path"></p><h1><b id="hero-name"></b><span>角色试招</span></h1></header>
+      <div class="roster" id="roster" role="group" aria-label="选择试招角色"></div>
+      <div class="workspace">
+        <section class="stage" aria-labelledby="board-title">
+          <div class="stage-bar">
+            <h2 id="board-title"><span class="beacon" aria-hidden="true"></span>试招场</h2>
+            <div class="stage-tools"><button id="reset" type="button">重置战场</button><button id="sound" type="button" aria-pressed="true">声音开</button><button id="pause" type="button" disabled>暂停</button></div>
+          </div>
+          <div class="board"><canvas id="arena"></canvas></div>
+          <div class="vitals" id="vitals" aria-label="战场单位"></div>
+        </section>
+        <section class="commands" aria-labelledby="skills-title">
+          <div class="command-head"><img class="hero-art" id="hero-art" alt=""><h2 id="skills-title">试放技能</h2></div>
+          <div class="skills" id="skills"></div>
+          <label class="motion-option" id="motion-option" hidden><input id="full-motion" type="checkbox">播放完整模型动作</label>
+          <button class="sequence" id="sequence" type="button" disabled>▷　连续试招</button>
+          <p id="feedback" role="status" aria-live="polite"></p>
+          <button class="retry" id="retry" type="button" hidden>重试加载</button>
+        </section>
+      </div>
+    </main>
+    <footer>角色及模型版权 © miHoYo <i></i> <span id="model-credit"></span> <i></i> 试招动作由本项目制作</footer>
+  </div>
+  <div id="cinema" class="bs-cinema" hidden></div>
+  <dialog id="pause-dialog" aria-labelledby="pause-title"><h2 id="pause-title">演出已暂停</h2><button id="resume" type="button">继续演出</button></dialog>
+  <noscript>请启用 JavaScript 体验角色试招。</noscript>
+  <script src="station/levels.js"></script>
+  <script src="station/difficulty.js"></script>
+  <script src="station/vendor/cannon.min.js"></script>
+  <script src="station/physics.js"></script>
+  <script src="station/combat-rules.js"></script>
+  <script src="station/engine.js"></script>
+  <script src="station/arena.js"></script>
+  <script src="station/cast-loader.js"></script>
+  <script src="station/cast-soundbank.js"></script>
+  <script src="station/battle-voices.js"></script>
+  <script src="station/battle-screen.js"></script>
+  <script src="demo/cast/gallery.js"></script>
+</body>
+</html>
